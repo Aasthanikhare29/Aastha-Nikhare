@@ -4,6 +4,7 @@ import com.portfolio.dto.request.TestimonialRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Testimonial;
 import com.portfolio.service.TestimonialService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +34,12 @@ public class TestimonialController {
     }
 
     @PostMapping("/admin/testimonials")
-    public ResponseEntity<ApiResponse<Testimonial>> create(@RequestBody TestimonialRequest request) {
+    public ResponseEntity<ApiResponse<Testimonial>> create(@Valid @RequestBody TestimonialRequest request) {
         return ResponseEntity.ok(ApiResponse.success(testimonialService.createTestimonial(request), "Testimonial created"));
     }
 
     @PutMapping("/admin/testimonials/{id}")
-    public ResponseEntity<ApiResponse<Testimonial>> update(@PathVariable Long id, @RequestBody TestimonialRequest request) {
+    public ResponseEntity<ApiResponse<Testimonial>> update(@PathVariable Long id, @Valid @RequestBody TestimonialRequest request) {
         return ResponseEntity.ok(ApiResponse.success(testimonialService.updateTestimonial(id, request), "Testimonial updated"));
     }
 

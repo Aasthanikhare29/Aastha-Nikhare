@@ -1,5 +1,8 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.portfolio.util.jackson.CaseStudyImageUrlSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -16,6 +19,7 @@ public class CaseStudy {
     @Column(nullable = false)
     private String title;
 
+    @Column(unique = true)
     private String slug;
 
     @Column(nullable = false)
@@ -24,12 +28,15 @@ public class CaseStudy {
     private String role;
     private String duration;
 
+    @JsonProperty("projectOverview")
     @Column(columnDefinition = "TEXT")
     private String overview;
 
+    @JsonProperty("challenges")
     @Column(columnDefinition = "TEXT")
     private String challenge;
 
+    @JsonProperty("solutions")
     @Column(columnDefinition = "TEXT")
     private String solution;
 
@@ -50,6 +57,8 @@ public class CaseStudy {
     @Column(name = "created_at")
     private LocalDate createdAt;
 
+    @JsonProperty("gallery")
+    @JsonSerialize(contentUsing = CaseStudyImageUrlSerializer.class)
     @OneToMany(mappedBy = "caseStudy", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<CaseStudyGalleryImage> galleryImages = new ArrayList<>();

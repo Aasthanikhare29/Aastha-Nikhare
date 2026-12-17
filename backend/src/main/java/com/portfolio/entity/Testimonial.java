@@ -1,5 +1,6 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,10 +24,12 @@ public class Testimonial {
 
     private Integer rating;
 
+    @JsonProperty("avatar")
     @Column(name = "avatar_url")
     private String avatarUrl;
 
     private Boolean featured;
 
+    @JsonProperty("order")
     private Integer sortOrder;
 }

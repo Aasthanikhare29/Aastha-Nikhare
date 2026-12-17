@@ -4,6 +4,7 @@ import com.portfolio.dto.request.ExperienceRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Experience;
 import com.portfolio.service.ExperienceService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,12 +29,12 @@ public class ExperienceController {
     }
 
     @PostMapping("/admin/experiences")
-    public ResponseEntity<ApiResponse<Experience>> create(@RequestBody ExperienceRequest request) {
+    public ResponseEntity<ApiResponse<Experience>> create(@Valid @RequestBody ExperienceRequest request) {
         return ResponseEntity.ok(ApiResponse.success(experienceService.createExperience(request), "Experience created"));
     }
 
     @PutMapping("/admin/experiences/{id}")
-    public ResponseEntity<ApiResponse<Experience>> update(@PathVariable Long id, @RequestBody ExperienceRequest request) {
+    public ResponseEntity<ApiResponse<Experience>> update(@PathVariable Long id, @Valid @RequestBody ExperienceRequest request) {
         return ResponseEntity.ok(ApiResponse.success(experienceService.updateExperience(id, request), "Experience updated"));
     }
 

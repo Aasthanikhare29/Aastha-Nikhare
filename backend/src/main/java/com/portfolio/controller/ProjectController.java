@@ -4,6 +4,7 @@ import com.portfolio.dto.request.ProjectRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Project;
 import com.portfolio.service.ProjectService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,12 +39,12 @@ public class ProjectController {
     }
 
     @PostMapping("/admin/projects")
-    public ResponseEntity<ApiResponse<Project>> createProject(@RequestBody ProjectRequest request) {
+    public ResponseEntity<ApiResponse<Project>> createProject(@Valid @RequestBody ProjectRequest request) {
         return ResponseEntity.ok(ApiResponse.success(projectService.createProject(request), "Project created"));
     }
 
     @PutMapping("/admin/projects/{id}")
-    public ResponseEntity<ApiResponse<Project>> updateProject(@PathVariable Long id, @RequestBody ProjectRequest request) {
+    public ResponseEntity<ApiResponse<Project>> updateProject(@PathVariable Long id, @Valid @RequestBody ProjectRequest request) {
         return ResponseEntity.ok(ApiResponse.success(projectService.updateProject(id, request), "Project updated"));
     }
 

@@ -1,5 +1,6 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,5 +23,6 @@ public class Skill {
     @Column(name = "icon_color")
     private String iconColor;
 
+    @JsonProperty("order")
     private Integer sortOrder;
 }

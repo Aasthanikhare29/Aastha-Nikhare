@@ -1,5 +1,8 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.portfolio.util.jackson.BlogTagNameSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -16,6 +19,7 @@ public class Blog {
     @Column(nullable = false)
     private String title;
 
+    @Column(unique = true)
     private String slug;
 
     @Column(columnDefinition = "TEXT")
@@ -27,6 +31,7 @@ public class Blog {
     @Column(name = "cover_image")
     private String coverImage;
 
+    @JsonProperty("readingTime")
     @Column(name = "read_time")
     private Integer readTime;
 
@@ -38,6 +43,7 @@ public class Blog {
     @Column(name = "created_at")
     private LocalDate createdAt;
 
+    @JsonSerialize(contentUsing = BlogTagNameSerializer.class)
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
         name = "blog_tags_join",

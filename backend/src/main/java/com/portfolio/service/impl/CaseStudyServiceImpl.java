@@ -1,6 +1,8 @@
 package com.portfolio.service.impl;
 
+import com.portfolio.dto.request.CaseStudyRequest;
 import com.portfolio.entity.CaseStudy;
+import com.portfolio.entity.CaseStudyGalleryImage;
 import com.portfolio.exception.ResourceNotFoundException;
 import com.portfolio.repository.CaseStudyRepository;
 import com.portfolio.service.CaseStudyService;
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,31 +39,47 @@ public class CaseStudyServiceImpl implements CaseStudyService {
 
     @Override
     @Transactional
-    public CaseStudy createCaseStudy(CaseStudy caseStudy) {
-        if (caseStudy.getCreatedAt() == null) caseStudy.setCreatedAt(LocalDate.now());
-        return caseStudyRepository.save(caseStudy);
+    public CaseStudy createCaseStudy(CaseStudyRequest request) {
+        CaseStudy cs = CaseStudy.builder()
+                .title(request.getTitle())
+                .slug(request.getSlug())
+                .client(normalizeClient(request.getClient()))
+                .role(request.getRole())
+                .duration(request.getDuration())
+                .overview(request.getOverview())
+                .challenge(request.getChallenge())
+                .solution(request.getSolution())
+                .results(request.getResults())
+                .coverImage(request.getCoverImage())
+                .projectUrl(request.getProjectUrl())
+                .featured(request.getFeatured() != null ? request.getFeatured() : false)
+                .completionDate(request.getCompletionDate())
+                .createdAt(LocalDate.now())
+                .build();
+        cs.setGalleryImages(buildGallery(cs, request.getGallery()));
+        return caseStudyRepository.save(cs);
     }
 
     @Override
     @Transactional
-    public CaseStudy updateCaseStudy(Long id, CaseStudy updated) {
+    public CaseStudy updateCaseStudy(Long id, CaseStudyRequest request) {
         CaseStudy cs = getCaseStudyById(id);
-        if (updated.getTitle() != null) cs.setTitle(updated.getTitle());
-        if (updated.getSlug() != null) cs.setSlug(updated.getSlug());
-        if (updated.getClient() != null) cs.setClient(updated.getClient());
-        if (updated.getRole() != null) cs.setRole(updated.getRole());
-        if (updated.getDuration() != null) cs.setDuration(updated.getDuration());
-        if (updated.getOverview() != null) cs.setOverview(updated.getOverview());
-        if (updated.getChallenge() != null) cs.setChallenge(updated.getChallenge());
-        if (updated.getSolution() != null) cs.setSolution(updated.getSolution());
-        if (updated.getResults() != null) cs.setResults(updated.getResults());
-        if (updated.getCoverImage() != null) cs.setCoverImage(updated.getCoverImage());
-        if (updated.getProjectUrl() != null) cs.setProjectUrl(updated.getProjectUrl());
-        if (updated.getFeatured() != null) cs.setFeatured(updated.getFeatured());
-        if (updated.getCompletionDate() != null) cs.setCompletionDate(updated.getCompletionDate());
-        if (updated.getGalleryImages() != null) {
+        if (request.getTitle() != null) cs.setTitle(request.getTitle());
+        if (request.getSlug() != null) cs.setSlug(request.getSlug());
+        if (request.getClient() != null) cs.setClient(normalizeClient(request.getClient()));
+        if (request.getRole() != null) cs.setRole(request.getRole());
+        if (request.getDuration() != null) cs.setDuration(request.getDuration());
+        if (request.getOverview() != null) cs.setOverview(request.getOverview());
+        if (request.getChallenge() != null) cs.setChallenge(request.getChallenge());
+        if (request.getSolution() != null) cs.setSolution(request.getSolution());
+        if (request.getResults() != null) cs.setResults(request.getResults());
+        if (request.getCoverImage() != null) cs.setCoverImage(request.getCoverImage());
+        if (request.getProjectUrl() != null) cs.setProjectUrl(request.getProjectUrl());
+        if (request.getFeatured() != null) cs.setFeatured(request.getFeatured());
+        if (request.getCompletionDate() != null) cs.setCompletionDate(request.getCompletionDate());
+        if (request.getGallery() != null) {
             cs.getGalleryImages().clear();
-            cs.getGalleryImages().addAll(updated.getGalleryImages());
+            cs.getGalleryImages().addAll(buildGallery(cs, request.getGallery()));
         }
         return caseStudyRepository.save(cs);
     }
@@ -69,5 +88,23 @@ public class CaseStudyServiceImpl implements CaseStudyService {
     @Transactional
     public void deleteCaseStudy(Long id) {
         caseStudyRepository.delete(getCaseStudyById(id));
+    }
+
+    private String normalizeClient(String client) {
+        return client == null ? "" : client;
+    }
+
+    private List<CaseStudyGalleryImage> buildGallery(CaseStudy cs, List<String> urls) {
+        List<CaseStudyGalleryImage> images = new ArrayList<>();
+        if (urls == null) return images;
+        for (int i = 0; i < urls.size(); i++) {
+            if (urls.get(i) == null || urls.get(i).isBlank()) continue;
+            images.add(CaseStudyGalleryImage.builder()
+                    .caseStudy(cs)
+                    .url(urls.get(i))
+                    .sortOrder(i)
+                    .build());
+        }
+        return images;
     }
 }

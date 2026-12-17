@@ -36,6 +36,7 @@ public class EducationServiceImpl implements EducationService {
                 .degree(request.getDegree())
                 .field(request.getField())
                 .description(request.getDescription())
+                .location(request.getLocation())
                 .startDate(request.getStartDate())
                 .endDate(request.getEndDate())
                 .gpa(request.getGpa())
@@ -53,6 +54,7 @@ public class EducationServiceImpl implements EducationService {
         if (request.getDegree() != null) edu.setDegree(request.getDegree());
         if (request.getField() != null) edu.setField(request.getField());
         if (request.getDescription() != null) edu.setDescription(request.getDescription());
+        if (request.getLocation() != null) edu.setLocation(request.getLocation());
         if (request.getStartDate() != null) edu.setStartDate(request.getStartDate());
         if (request.getEndDate() != null) edu.setEndDate(request.getEndDate());
         if (request.getGpa() != null) edu.setGpa(request.getGpa());

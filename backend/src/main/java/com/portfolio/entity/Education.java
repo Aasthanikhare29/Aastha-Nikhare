@@ -1,5 +1,8 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.portfolio.util.jackson.YearLocalDateSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -22,16 +25,24 @@ public class Education {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    private String location;
+
+    @JsonProperty("startYear")
+    @JsonSerialize(using = YearLocalDateSerializer.class)
     @Column(name = "start_date")
     private LocalDate startDate;
 
+    @JsonProperty("endYear")
+    @JsonSerialize(using = YearLocalDateSerializer.class)
     @Column(name = "end_date")
     private LocalDate endDate;
 
+    @JsonProperty("grade")
     private Double gpa;
 
     @Column(name = "institution_logo")
     private String institutionLogo;
 
+    @JsonProperty("order")
     private Integer sortOrder;
 }

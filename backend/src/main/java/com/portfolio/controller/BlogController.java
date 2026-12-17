@@ -4,6 +4,7 @@ import com.portfolio.dto.request.BlogRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Blog;
 import com.portfolio.service.BlogService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -38,12 +39,12 @@ public class BlogController {
     }
 
     @PostMapping("/admin/blogs")
-    public ResponseEntity<ApiResponse<Blog>> create(@RequestBody BlogRequest request) {
+    public ResponseEntity<ApiResponse<Blog>> create(@Valid @RequestBody BlogRequest request) {
         return ResponseEntity.ok(ApiResponse.success(blogService.createBlog(request), "Blog created"));
     }
 
     @PutMapping("/admin/blogs/{id}")
-    public ResponseEntity<ApiResponse<Blog>> update(@PathVariable Long id, @RequestBody BlogRequest request) {
+    public ResponseEntity<ApiResponse<Blog>> update(@PathVariable Long id, @Valid @RequestBody BlogRequest request) {
         return ResponseEntity.ok(ApiResponse.success(blogService.updateBlog(id, request), "Blog updated"));
     }
 

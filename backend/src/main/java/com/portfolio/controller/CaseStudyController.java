@@ -1,8 +1,10 @@
 package com.portfolio.controller;
 
+import com.portfolio.dto.request.CaseStudyRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.CaseStudy;
 import com.portfolio.service.CaseStudyService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,13 +34,13 @@ public class CaseStudyController {
     }
 
     @PostMapping("/admin/case-studies")
-    public ResponseEntity<ApiResponse<CaseStudy>> create(@RequestBody CaseStudy caseStudy) {
-        return ResponseEntity.ok(ApiResponse.success(caseStudyService.createCaseStudy(caseStudy), "Case study created"));
+    public ResponseEntity<ApiResponse<CaseStudy>> create(@Valid @RequestBody CaseStudyRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(caseStudyService.createCaseStudy(request), "Case study created"));
     }
 
     @PutMapping("/admin/case-studies/{id}")
-    public ResponseEntity<ApiResponse<CaseStudy>> update(@PathVariable Long id, @RequestBody CaseStudy caseStudy) {
-        return ResponseEntity.ok(ApiResponse.success(caseStudyService.updateCaseStudy(id, caseStudy), "Case study updated"));
+    public ResponseEntity<ApiResponse<CaseStudy>> update(@PathVariable Long id, @Valid @RequestBody CaseStudyRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(caseStudyService.updateCaseStudy(id, request), "Case study updated"));
     }
 
     @DeleteMapping("/admin/case-studies/{id}")

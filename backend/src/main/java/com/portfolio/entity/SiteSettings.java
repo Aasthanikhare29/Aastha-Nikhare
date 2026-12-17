@@ -22,7 +22,7 @@ public class SiteSettings {
     @Column(name = "favicon")
     private String favicon;
 
-    @Column(name = "meta_keywords")
+    @Column(name = "meta_keywords", columnDefinition = "TEXT")
     private String metaKeywords;
 
     @Column(name = "google_analytics_id")
@@ -43,7 +43,7 @@ public class SiteSettings {
     @Column(name = "dark_mode_default")
     private Boolean darkModeDefault;
 
-    @Column(name = "footer_text")
+    @Column(name = "footer_text", columnDefinition = "TEXT")
     private String footerText;
 
     @Column(name = "copyright_text")

@@ -1,5 +1,8 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.portfolio.util.jackson.ExperienceSkillNameSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -39,8 +42,11 @@ public class Experience {
     @Column(name = "company_url")
     private String companyUrl;
 
+    @JsonProperty("order")
     private Integer sortOrder;
 
+    @JsonProperty("technologies")
+    @JsonSerialize(contentUsing = ExperienceSkillNameSerializer.class)
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ExperienceSkill> skills = new ArrayList<>();

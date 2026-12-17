@@ -4,6 +4,7 @@ import com.portfolio.dto.request.CertificateRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Certificate;
 import com.portfolio.service.CertificateService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,12 +29,12 @@ public class CertificateController {
     }
 
     @PostMapping("/admin/certificates")
-    public ResponseEntity<ApiResponse<Certificate>> create(@RequestBody CertificateRequest request) {
+    public ResponseEntity<ApiResponse<Certificate>> create(@Valid @RequestBody CertificateRequest request) {
         return ResponseEntity.ok(ApiResponse.success(certificateService.createCertificate(request), "Certificate created"));
     }
 
     @PutMapping("/admin/certificates/{id}")
-    public ResponseEntity<ApiResponse<Certificate>> update(@PathVariable Long id, @RequestBody CertificateRequest request) {
+    public ResponseEntity<ApiResponse<Certificate>> update(@PathVariable Long id, @Valid @RequestBody CertificateRequest request) {
         return ResponseEntity.ok(ApiResponse.success(certificateService.updateCertificate(id, request), "Certificate updated"));
     }
 

@@ -6,6 +6,7 @@ import com.portfolio.repository.ProfileRepository;
 import com.portfolio.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
+    @Transactional
     public Profile updateProfile(ProfileRequest request) {
         Profile profile = getProfile();
         if (request.getName() != null) profile.setName(request.getName());

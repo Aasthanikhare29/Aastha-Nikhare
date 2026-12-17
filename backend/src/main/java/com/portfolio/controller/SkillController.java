@@ -4,6 +4,7 @@ import com.portfolio.dto.request.SkillRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Skill;
 import com.portfolio.service.SkillService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,12 +29,12 @@ public class SkillController {
     }
 
     @PostMapping("/admin/skills")
-    public ResponseEntity<ApiResponse<Skill>> create(@RequestBody SkillRequest request) {
+    public ResponseEntity<ApiResponse<Skill>> create(@Valid @RequestBody SkillRequest request) {
         return ResponseEntity.ok(ApiResponse.success(skillService.createSkill(request), "Skill created"));
     }
 
     @PutMapping("/admin/skills/{id}")
-    public ResponseEntity<ApiResponse<Skill>> update(@PathVariable Long id, @RequestBody SkillRequest request) {
+    public ResponseEntity<ApiResponse<Skill>> update(@PathVariable Long id, @Valid @RequestBody SkillRequest request) {
         return ResponseEntity.ok(ApiResponse.success(skillService.updateSkill(id, request), "Skill updated"));
     }
 

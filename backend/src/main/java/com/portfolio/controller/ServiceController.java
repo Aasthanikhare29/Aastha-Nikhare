@@ -4,6 +4,7 @@ import com.portfolio.dto.request.ServiceRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.PortfolioService;
 import com.portfolio.service.PortfolioServiceService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +34,12 @@ public class ServiceController {
     }
 
     @PostMapping("/admin/services")
-    public ResponseEntity<ApiResponse<PortfolioService>> create(@RequestBody ServiceRequest request) {
+    public ResponseEntity<ApiResponse<PortfolioService>> create(@Valid @RequestBody ServiceRequest request) {
         return ResponseEntity.ok(ApiResponse.success(serviceService.createService(request), "Service created"));
     }
 
     @PutMapping("/admin/services/{id}")
-    public ResponseEntity<ApiResponse<PortfolioService>> update(@PathVariable Long id, @RequestBody ServiceRequest request) {
+    public ResponseEntity<ApiResponse<PortfolioService>> update(@PathVariable Long id, @Valid @RequestBody ServiceRequest request) {
         return ResponseEntity.ok(ApiResponse.success(serviceService.updateService(id, request), "Service updated"));
     }
 

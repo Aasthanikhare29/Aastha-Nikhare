@@ -17,6 +17,8 @@ public class Profile {
     private String title;
 
     private String subtitle;
+
+    @Column(columnDefinition = "TEXT")
     private String bio;
 
     @Column(columnDefinition = "TEXT")

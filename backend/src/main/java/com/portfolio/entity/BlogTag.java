@@ -1,5 +1,6 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.HashSet;
@@ -15,6 +16,7 @@ public class BlogTag {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @JsonIgnore
     @ManyToMany(mappedBy = "tags")
     @Builder.Default
     private Set<Blog> blogs = new HashSet<>();

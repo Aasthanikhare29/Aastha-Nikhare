@@ -1,5 +1,7 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.ArrayList;
@@ -28,7 +30,18 @@ public class PortfolioService {
 
     private Boolean featured;
 
+    @JsonProperty("order")
     private Integer sortOrder;
+
+    @JsonGetter("shortDescription")
+    public String getShortDescriptionJson() {
+        return description;
+    }
+
+    @JsonGetter("fullDescription")
+    public String getFullDescriptionJson() {
+        return description;
+    }
 
     @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

@@ -1,5 +1,9 @@
 package com.portfolio.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.portfolio.util.jackson.ProjectTechnologyNameSerializer;
+import com.portfolio.util.jackson.ProjectFeatureTextSerializer;
+import com.portfolio.util.jackson.ProjectGalleryImageUrlSerializer;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -16,6 +20,7 @@ public class Project {
     @Column(nullable = false)
     private String title;
 
+    @Column(name = "slug", unique = true)
     private String slug;
 
     @Column(columnDefinition = "TEXT")
@@ -51,14 +56,17 @@ public class Project {
     @Column(name = "created_at")
     private LocalDate createdAt;
 
+    @JsonSerialize(contentUsing = ProjectTechnologyNameSerializer.class)
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ProjectTechnology> technologies = new ArrayList<>();
 
+    @JsonSerialize(contentUsing = ProjectGalleryImageUrlSerializer.class)
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ProjectGalleryImage> galleryImages = new ArrayList<>();
 
+    @JsonSerialize(contentUsing = ProjectFeatureTextSerializer.class)
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<ProjectFeature> features = new ArrayList<>();

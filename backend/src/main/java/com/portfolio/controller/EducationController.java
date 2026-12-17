@@ -4,6 +4,7 @@ import com.portfolio.dto.request.EducationRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.Education;
 import com.portfolio.service.EducationService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,12 +29,12 @@ public class EducationController {
     }
 
     @PostMapping("/admin/education")
-    public ResponseEntity<ApiResponse<Education>> create(@RequestBody EducationRequest request) {
+    public ResponseEntity<ApiResponse<Education>> create(@Valid @RequestBody EducationRequest request) {
         return ResponseEntity.ok(ApiResponse.success(educationService.createEducation(request), "Education created"));
     }
 
     @PutMapping("/admin/education/{id}")
-    public ResponseEntity<ApiResponse<Education>> update(@PathVariable Long id, @RequestBody EducationRequest request) {
+    public ResponseEntity<ApiResponse<Education>> update(@PathVariable Long id, @Valid @RequestBody EducationRequest request) {
         return ResponseEntity.ok(ApiResponse.success(educationService.updateEducation(id, request), "Education updated"));
     }
 

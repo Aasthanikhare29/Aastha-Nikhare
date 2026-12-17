@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import {
   Search, Mail, MailOpen, Star, Trash2, Archive, ArchiveRestore,
   Copy, ExternalLink, ChevronDown, MessageSquare, Inbox, AlertTriangle,
-} from "lucide-react";
+  RotateCcw, X,
+} from "../../components/icons/SiteIcons";
 import { messageService, formatDate, addActivity } from "../services/adminDataService";
 import { contactApi } from "../../services/api";
 import { useApiData } from "../hooks/useApiData";
@@ -32,10 +33,10 @@ export default function AdminMessages() {
     try {
       const data = await contactApi.getAll();
       if (Array.isArray(data)) {
-        setData(data);
+        setMessages(data);
         addToast("Messages refreshed", "success");
       } else {
-        setData(messageService.getAll());
+        setMessages(messageService.getAll());
       }
     } catch {
       setRefreshError("Unable to fetch messages. Your session may have expired.");
@@ -110,7 +111,7 @@ export default function AdminMessages() {
     setDeleting(true);
     try {
       await contactApi.delete(deleteTarget.id);
-      setData(messageService.getAll());
+      setMessages(messageService.getAll());
       addToast("Message deleted", "success");
       addActivity("Message deleted", `"${deleteTarget.subject}" from ${deleteTarget.name} was deleted`);
       if (selectedMessage?.id === deleteTarget.id) setSelectedMessage(null);
@@ -149,7 +150,7 @@ export default function AdminMessages() {
           <p className="admin-page-subtitle">{messages.length} total messages &middot; {unreadCount} unread &middot; {starredCount} starred</p>
         </div>
         <button onClick={handleRefresh} className="admin-btn admin-btn-primary" disabled={refreshing}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <RotateCcw size={16} />
           {refreshing ? "Refreshing..." : "Refresh"}
         </button>
       </div>
@@ -203,7 +204,7 @@ export default function AdminMessages() {
               {tab === "Archived" && <Archive size={14} style={{ marginRight: "0.375rem", verticalAlign: "middle" }} />}
               {tab}
               {tab === "Unread" && unreadCount > 0 && (
-                <span style={{ marginLeft: "0.375rem", background: "var(--lavender-deep)", color: "white", fontSize: "0.65rem", padding: "0 6px", borderRadius: 999, fontWeight: 600 }}>{unreadCount}</span>
+                <span style={{ marginLeft: "0.375rem", background: "var(--lavender-deep)", color: "var(--palette-white)", fontSize: "0.65rem", padding: "0 6px", borderRadius: 999, fontWeight: 600 }}>{unreadCount}</span>
               )}
             </button>
           ))}
@@ -239,7 +240,7 @@ export default function AdminMessages() {
                       <tr
                         key={msg.id}
                         onClick={() => openMessage(msg)}
-                        style={{ cursor: "pointer", fontWeight: msg.read ? 400 : 600, background: selectedMessage?.id === msg.id ? "rgba(237, 228, 255, 0.2)" : undefined }}
+                        style={{ cursor: "pointer", fontWeight: msg.read ? 400 : 600, background: selectedMessage?.id === msg.id ? "var(--palette-message-selected)" : undefined }}
                       >
                         <td onClick={(e) => e.stopPropagation()}>
                           <button
@@ -256,7 +257,7 @@ export default function AdminMessages() {
                               width: 28, height: 28, borderRadius: "50%",
                               background: msg.read ? "var(--admin-bg)" : "var(--lavender-deep)",
                               display: "flex", alignItems: "center", justifyContent: "center",
-                              color: msg.read ? "var(--admin-text-secondary)" : "white",
+                              color: msg.read ? "var(--admin-text-secondary)" : "var(--palette-white)",
                               fontSize: "0.7rem", fontWeight: 600, flexShrink: 0,
                             }}>
                               {msg.name?.charAt(0) || "?"}
@@ -328,7 +329,7 @@ export default function AdminMessages() {
                 onClick={() => setSelectedMessage(null)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", color: "var(--admin-text-secondary)", flexShrink: 0 }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <X size={18} />
               </button>
             </div>
 
@@ -337,7 +338,7 @@ export default function AdminMessages() {
                 width: 36, height: 36, borderRadius: "50%",
                 background: selectedMessage.read ? "var(--admin-bg)" : "var(--lavender-deep)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: selectedMessage.read ? "var(--admin-text-secondary)" : "white",
+                color: selectedMessage.read ? "var(--admin-text-secondary)" : "var(--palette-white)",
                 fontSize: "0.8125rem", fontWeight: 600, flexShrink: 0,
               }}>
                 {selectedMessage.name?.charAt(0) || "?"}

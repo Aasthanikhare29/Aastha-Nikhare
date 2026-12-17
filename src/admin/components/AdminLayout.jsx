@@ -19,7 +19,14 @@ const pageTitles = {
   "/admin/messages": "Messages",
   "/admin/profile": "Profile",
   "/admin/resume": "Resume",
+  "/admin/social-links": "Social Links",
   "/admin/settings": "Settings",
+};
+
+const editTitles = {
+  "/admin/projects": "Edit Project",
+  "/admin/case-studies": "Edit Case Study",
+  "/admin/blogs": "Edit Blog Post",
 };
 
 export default function AdminLayout({ children }) {
@@ -44,8 +51,13 @@ export default function AdminLayout({ children }) {
     return () => document.body.classList.remove("admin-body");
   }, []);
 
-  const basePath = "/" + location.pathname.split("/").slice(1, 3).join("/");
-  const title = pageTitles[location.pathname] || pageTitles[basePath] || "Admin";
+  const segments = location.pathname.split("/").filter(Boolean);
+  const basePath = "/" + segments.slice(0, 2).join("/");
+  const title =
+    pageTitles[location.pathname] ||
+    (segments.length > 3 && segments[2] === "edit" ? editTitles[basePath] : null) ||
+    pageTitles[basePath] ||
+    "Admin";
 
   return (
     <div className="admin-layout">
@@ -73,7 +85,7 @@ export default function AdminLayout({ children }) {
           onMenuToggle={() => setMobileOpen(true)}
           collapsed={sidebarCollapsed}
         />
-        <main className="admin-content">
+        <main key={location.pathname} className="admin-content page-entrance">
           {children}
         </main>
       </div>

@@ -1,12 +1,11 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { BookOpen, Target, Lightbulb, Wrench, Star, ArrowLeft, ExternalLink, ArrowUpRight } from "lucide-react";
-import { FiGithub } from "react-icons/fi";
+import { BookOpen, Calendar, GeometricFolder, Target, Lightbulb, Wrench, Star, ArrowLeft, ExternalLink, ArrowUpRight } from "../components/icons/GeometricIcons";
+import { FiGithub } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
 import { publicProjectService } from "../admin/services/adminDataService";
+import TagButton from "../components/ui/TagButton";
 import styles from "./ProjectDetailPage.module.css";
-
-const projects = publicProjectService.getAll();
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -18,15 +17,15 @@ const fadeUp = {
 };
 
 const accentColors = {
-  pink: { bg: "rgba(232, 69, 124, 0.08)", border: "rgba(232, 69, 124, 0.15)", dot: "#e8457c" },
-  lavender: { bg: "rgba(139, 92, 246, 0.08)", border: "rgba(139, 92, 246, 0.15)", dot: "#8b5cf6" },
-  mint: { bg: "rgba(16, 185, 129, 0.08)", border: "rgba(16, 185, 129, 0.15)", dot: "#10b981" },
-  peach: { bg: "rgba(240, 130, 90, 0.08)", border: "rgba(240, 130, 90, 0.15)", dot: "#e8734a" },
+  pink: { bg: "var(--palette-project-detail-page-pink)", border: "var(--palette-project-detail-page-pink-2)", dot: "var(--palette-project-detail-page-pink-3)" },
+  lavender: { bg: "var(--palette-project-detail-page-lavender)", border: "var(--palette-project-detail-page-lavender-2)", dot: "var(--palette-project-detail-page-lavender-3)" },
+  mint: { bg: "var(--palette-project-detail-page-mint)", border: "var(--palette-project-detail-page-mint-2)", dot: "var(--palette-project-detail-page-mint-3)" },
+  peach: { bg: "var(--palette-project-detail-page-peach)", border: "var(--palette-project-detail-page-peach-2)", dot: "var(--palette-project-detail-page-peach-3)" },
 };
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
-  const project = projects.find((p) => p.id === id);
+  const project = publicProjectService.getById(id);
 
   if (!project) {
     return (
@@ -36,15 +35,18 @@ export default function ProjectDetailPage() {
           <p style={{ color: "var(--muted)", margin: "1rem 0 2rem" }}>
             The project you're looking for doesn't exist.
           </p>
-          <Link to="/projects" className={styles.backBtn}>
+          <TagButton as={Link} tone="quiet" to="/projects" className={styles.backBtn}>
             <ArrowLeft size={16} /> Back to Projects
-          </Link>
+          </TagButton>
         </div>
       </div>
     );
   }
 
   const accent = accentColors[project.accent] || accentColors.lavender;
+  const technologies = project.technologies || [];
+  const responsibilities = project.responsibilities || project.features || [];
+  const highlights = project.highlights || [];
 
   return (
     <div className={styles.page}>
@@ -59,15 +61,15 @@ export default function ProjectDetailPage() {
             animate="visible"
           >
             <motion.div variants={fadeUp} custom={0}>
-              <Link to="/projects" className={styles.backBtn}>
+              <TagButton as={Link} tone="quiet" to="/projects" className={styles.backBtn}>
                 <ArrowLeft size={16} /> Back to Projects
-              </Link>
+              </TagButton>
             </motion.div>
 
             <motion.div className={styles.headerMeta} variants={fadeUp} custom={1}>
-              <span className={styles.categoryBadge}>{project.category}</span>
-              <span className={styles.yearBadge}>{project.year}</span>
-              <span className={styles.durationBadge}>{project.duration}</span>
+              {project.category && <span className={styles.categoryBadge}><GeometricFolder size={16} />{project.category}</span>}
+              {project.year && <span className={styles.yearBadge}><Calendar size={16} />{project.year}</span>}
+              {project.duration && <span className={styles.durationBadge}>{project.duration}</span>}
             </motion.div>
 
             <motion.h1 className={styles.title} variants={fadeUp} custom={2}>
@@ -79,21 +81,21 @@ export default function ProjectDetailPage() {
             </motion.p>
 
             <motion.div className={styles.headerTags} variants={fadeUp} custom={4}>
-              {project.technologies.map((tech) => (
+              {(project.technologies || []).map((tech) => (
                 <span key={tech} className={styles.headerTag}>{tech}</span>
               ))}
             </motion.div>
 
             <motion.div className={styles.headerActions} variants={fadeUp} custom={5}>
-              {project.liveUrl !== "#" && (
-                <a href={project.liveUrl} className={styles.actionBtn} target="_blank" rel="noopener noreferrer">
+              {project.liveUrl && project.liveUrl !== "#" && (
+                <TagButton as="a" tone="quiet" href={project.liveUrl} className={styles.actionBtn} target="_blank" rel="noopener noreferrer">
                   <ExternalLink size={16} /> Live Site <ArrowUpRight size={14} />
-                </a>
+                </TagButton>
               )}
-              {project.githubUrl !== "#" && (
-                <a href={project.githubUrl} className={`${styles.actionBtn} ${styles.actionBtnOutline}`} target="_blank" rel="noopener noreferrer">
+              {project.githubUrl && project.githubUrl !== "#" && (
+                <TagButton as="a" tone="quiet" href={project.githubUrl} className={`${styles.actionBtn} ${styles.actionBtnOutline}`} target="_blank" rel="noopener noreferrer">
                   <FiGithub size={16} /> View Code
-                </a>
+                </TagButton>
               )}
             </motion.div>
           </motion.div>
@@ -109,10 +111,12 @@ export default function ProjectDetailPage() {
                 <span className={styles.dot} />
                 <span className={styles.dot} />
                 <span className={styles.dot} />
-                <span className={styles.urlBar}>{project.title.toLowerCase().replace(/\s+/g, "")}.com</span>
+                {project.liveUrl && project.liveUrl !== "#" && (
+                  <span className={styles.urlBar}>{project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+                )}
               </div>
               <img
-                src={project.image}
+                src={project.coverImage || project.image}
                 alt={`${project.title} screenshot`}
                 className={styles.screenshot}
                 loading="lazy"
@@ -135,52 +139,63 @@ export default function ProjectDetailPage() {
                   <span className={styles.sectionLabel}>
                     <BookOpen size={14} strokeWidth={1.5} /> Overview
                   </span>
-                  <p className={styles.overviewText}>{project.longDescription}</p>
+                  <p className={styles.overviewText}>{project.fullDescription || project.longDescription || project.description}</p>
                 </div>
               </AnimatedSection>
 
-              <div className={styles.psGrid}>
-                <AnimatedSection delay={0.1}>
-                  <div className={styles.psCard} style={{ borderTopColor: "#e8457c" }}>
-                    <span className={styles.psLabel}><Target size={14} strokeWidth={1.5} /> The Problem</span>
-                    <p className={styles.psText}>{project.problem}</p>
-                  </div>
-                </AnimatedSection>
-
-                <AnimatedSection delay={0.15}>
-                  <div className={styles.psCard} style={{ borderTopColor: "#8b5cf6" }}>
-                    <span className={styles.psLabel}><Lightbulb size={14} strokeWidth={1.5} /> The Solution</span>
-                    <p className={styles.psText}>{project.solution}</p>
-                  </div>
-                </AnimatedSection>
-              </div>
-
-              <AnimatedSection delay={0.2}>
-                <div className={styles.responsibilitiesBlock}>
-                  <span className={styles.sectionLabel}>
-                    <Wrench size={14} strokeWidth={1.5} /> My Responsibilities
-                  </span>
-                  <div className={styles.respGrid}>
-                    {project.responsibilities.map((r, i) => (
-                      <div key={r} className={styles.respPill}>
-                        <span className={styles.respNum}>{String(i + 1).padStart(2, "0")}</span>
-                        <span>{r}</span>
+              {(project.problem || project.solution) && (
+                <div className={styles.psGrid}>
+                  {project.problem && (
+                    <AnimatedSection delay={0.1}>
+                      <div className={styles.psCard} style={{ borderTopColor: "var(--palette-project-detail-page-pink-3)" }}>
+                        <span className={styles.psLabel}><Target size={14} strokeWidth={1.5} /> The Problem</span>
+                        <p className={styles.psText}>{project.problem}</p>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </AnimatedSection>
+                    </AnimatedSection>
+                  )}
 
-              <AnimatedSection delay={0.25}>
-                <div className={styles.techBlock}>
-                  <span className={styles.sectionLabel}>Technologies Used</span>
-                  <div className={styles.techPills}>
-                    {project.technologies.map((tech) => (
-                      <span key={tech} className={styles.techPill}>{tech}</span>
-                    ))}
-                  </div>
+                  {project.solution && (
+                    <AnimatedSection delay={0.15}>
+                      <div className={styles.psCard} style={{ borderTopColor: "var(--palette-project-detail-page-lavender-3)" }}>
+                        <span className={styles.psLabel}><Lightbulb size={14} strokeWidth={1.5} /> The Solution</span>
+                        <p className={styles.psText}>{project.solution}</p>
+                      </div>
+                    </AnimatedSection>
+                  )}
                 </div>
-              </AnimatedSection>
+              )}
+
+              {responsibilities.length > 0 && (
+                <AnimatedSection delay={0.2}>
+                  <div className={styles.responsibilitiesBlock}>
+                    <span className={styles.sectionLabel}>
+                      <Wrench size={14} strokeWidth={1.5} />
+                      {project.responsibilities ? "My Responsibilities" : "Key Features"}
+                    </span>
+                    <div className={styles.respGrid}>
+                      {responsibilities.map((r, i) => (
+                        <div key={r} className={styles.respPill}>
+                          <span className={styles.respNum}>{String(i + 1).padStart(2, "0")}</span>
+                          <span>{r}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </AnimatedSection>
+              )}
+
+              {technologies.length > 0 && (
+                <AnimatedSection delay={0.25}>
+                  <div className={styles.techBlock}>
+                    <span className={styles.sectionLabel}>Technologies Used</span>
+                    <div className={styles.techPills}>
+                      {technologies.map((tech) => (
+                        <span key={tech} className={styles.techPill}>{tech}</span>
+                      ))}
+                    </div>
+                  </div>
+                </AnimatedSection>
+              )}
             </div>
 
             {/* Sidebar */}
@@ -188,36 +203,44 @@ export default function ProjectDetailPage() {
               <AnimatedSection delay={0.1}>
                 <div className={styles.infoCard}>
                   <h4 className={styles.infoTitle}>Project Details</h4>
-                  <div className={styles.infoRow}>
-                    <span className={styles.infoLabel}>Role</span>
-                    <span className={styles.infoValue}>{project.role}</span>
-                  </div>
-                  <div className={styles.infoRow}>
-                    <span className={styles.infoLabel}>Year</span>
-                    <span className={styles.infoValue}>{project.year}</span>
-                  </div>
-                  <div className={styles.infoRow}>
-                    <span className={styles.infoLabel}>Duration</span>
-                    <span className={styles.infoValue}>{project.duration}</span>
-                  </div>
+                  {project.role && (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Role</span>
+                      <span className={styles.infoValue}>{project.role}</span>
+                    </div>
+                  )}
+                  {project.year && (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Year</span>
+                      <span className={styles.infoValue}>{project.year}</span>
+                    </div>
+                  )}
+                  {project.duration && (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Duration</span>
+                      <span className={styles.infoValue}>{project.duration}</span>
+                    </div>
+                  )}
                 </div>
               </AnimatedSection>
 
-              <AnimatedSection delay={0.15}>
-                <div className={styles.highlightsCard}>
-                  <h4 className={styles.infoTitle}>
-                    <Star size={14} strokeWidth={1.5} /> Key Highlights
-                  </h4>
-                  <div className={styles.highlightsList}>
-                    {project.highlights.map((h) => (
-                      <div key={h} className={styles.highlightItem}>
-                        <span className={styles.highlightDot} style={{ background: accent.dot }} />
-                        <span>{h}</span>
-                      </div>
-                    ))}
+              {highlights.length > 0 && (
+                <AnimatedSection delay={0.15}>
+                  <div className={styles.highlightsCard}>
+                    <h4 className={styles.infoTitle}>
+                      <Star size={14} strokeWidth={1.5} /> Key Highlights
+                    </h4>
+                    <div className={styles.highlightsList}>
+                      {highlights.map((h) => (
+                        <div key={h} className={styles.highlightItem}>
+                          <span className={styles.highlightDot} style={{ background: accent.dot }} />
+                          <span>{h}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </AnimatedSection>
+                </AnimatedSection>
+              )}
             </aside>
 
           </div>

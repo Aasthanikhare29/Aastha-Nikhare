@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, Send, Sparkles } from "lucide-react";
+import { Heart, Mail, Send, Sparkles, Sprout } from "../icons/GeometricIcons";
 import styles from "./Newsletter.module.css";
 
 export default function Newsletter() {
@@ -19,9 +19,9 @@ export default function Newsletter() {
       <div className="container">
         <div className={styles.card}>
           <div className={styles.decor}>
-            <div className={styles.doodle}>✦</div>
-            <div className={`${styles.doodle} ${styles.d2}`}>✿</div>
-            <div className={`${styles.doodle} ${styles.d3}`}>♡</div>
+            <div className={styles.doodle}><Sparkles size={32} /></div>
+            <div className={`${styles.doodle} ${styles.d2}`}><Sprout size={30} /></div>
+            <div className={`${styles.doodle} ${styles.d3}`}><Heart size={30} /></div>
           </div>
           <div className={styles.inner}>
             <div className={styles.iconWrap}>

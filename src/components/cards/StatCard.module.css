@@ -17,8 +17,6 @@
 .card:hover {
   background: var(--glass-bg-hover);
   border: var(--glass-border-hover);
-  box-shadow: var(--glass-shadow-hover);
-  transform: translateY(-3px);
 }
 
 .number {
@@ -35,7 +33,7 @@
   font-family: var(--font-heading);
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }

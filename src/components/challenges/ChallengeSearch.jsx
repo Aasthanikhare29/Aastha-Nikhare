@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { Search, X } from "../icons/GeometricIcons";
 import styles from "./ChallengeSearch.module.css";
 
 export default function ChallengeSearch({ value, onChange }) {

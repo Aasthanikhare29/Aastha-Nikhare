@@ -11,11 +11,11 @@
   font-weight: 500;
   background: var(--cream);
   color: var(--muted);
-  border: 1px solid rgba(38, 35, 43, 0.06);
+  border: 1px solid var(--palette-mist-6);
   transition: var(--transition-fast);
 }
 
 .tag:hover {
   background: var(--lavender);
-  color: var(--dark);
+  color: var(--text);
 }

@@ -38,28 +38,28 @@
   align-items: center;
 }
 
-.close:hover { opacity: 1; background: rgba(0,0,0,0.05); }
+.close:hover { opacity: 1; background: var(--palette-black-5); }
 
 .success {
   background: var(--color-success-light);
   color: var(--color-success);
-  border-color: rgba(47,133,90,0.2);
+  border-color: var(--palette-alert-border-color);
 }
 
 .error {
   background: var(--color-error-light);
   color: var(--color-error);
-  border-color: rgba(197,48,48,0.2);
+  border-color: var(--palette-alert-border-color-2);
 }
 
 .warning {
   background: var(--color-warning-light);
   color: var(--color-warning);
-  border-color: rgba(183,121,31,0.2);
+  border-color: var(--palette-alert-border-color-3);
 }
 
 .info {
   background: var(--color-info-light);
   color: var(--color-info);
-  border-color: rgba(43,108,176,0.2);
+  border-color: var(--palette-alert-border-color-4);
 }

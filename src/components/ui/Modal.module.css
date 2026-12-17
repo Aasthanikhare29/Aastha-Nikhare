@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(26, 22, 37, 0.5);
+  background: var(--palette-plum-50);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -11,7 +11,7 @@
 }
 
 .modal {
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   width: 100%;
@@ -36,7 +36,7 @@
   font-family: var(--font-heading);
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--dark);
+  color: var(--text);
 }
 
 .description {
@@ -49,7 +49,7 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--button-radius);
   border: none;
   background: var(--cream);
   color: var(--muted);
@@ -60,7 +60,7 @@
   transition: var(--transition-fast);
 }
 
-.closeBtn:hover { background: var(--pink); color: var(--dark); }
+.closeBtn:hover { background: var(--pink); color: var(--text); }
 
 .body {
   padding: var(--space-xl);

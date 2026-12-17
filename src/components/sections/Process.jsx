@@ -1,6 +1,6 @@
 import AnimatedSection from "../common/AnimatedSection";
 import processSteps from "../../data/process";
-import { Search, Compass, Palette, Code, CheckCircle, Rocket } from "lucide-react";
+import { Search, Compass, Palette, Code, CheckCircle, Rocket } from "../icons/GeometricIcons";
 import styles from "./Process.module.css";
 
 const iconMap = {
@@ -13,12 +13,12 @@ const iconMap = {
 };
 
 const stepColors = [
-  { bg: "var(--pink-deep)", color: "var(--white)" },
-  { bg: "var(--blue-deep)", color: "var(--white)" },
-  { bg: "var(--lavender-deep)", color: "var(--white)" },
-  { bg: "var(--mint-deep)", color: "var(--white)" },
-  { bg: "#c5940a", color: "var(--white)" },
-  { bg: "var(--peach-deep)", color: "var(--white)" },
+  { bg: "var(--pink-deep)", color: "var(--on-accent)" },
+  { bg: "var(--blue-deep)", color: "var(--on-accent)" },
+  { bg: "var(--lavender-deep)", color: "var(--on-accent)" },
+  { bg: "var(--mint-deep)", color: "var(--on-accent)" },
+  { bg: "var(--palette-process-bg)", color: "var(--on-accent)" },
+  { bg: "var(--peach-deep)", color: "var(--on-accent)" },
 ];
 
 export default function Process() {

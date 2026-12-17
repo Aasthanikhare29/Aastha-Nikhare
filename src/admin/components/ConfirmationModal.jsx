@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, X } from "../../components/icons/SiteIcons";
 
 export default function ConfirmationModal({ isOpen, onClose, onConfirm, title, message, confirmLabel = "Delete", cancelLabel = "Cancel", variant = "danger", loading = false }) {
   const overlayRef = useRef(null);
@@ -24,7 +24,7 @@ export default function ConfirmationModal({ isOpen, onClose, onConfirm, title, m
       ref={overlayRef}
       onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
       style={{
-        position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 9999,
+        position: "fixed", inset: 0, background: "var(--palette-black-40)", zIndex: 9999,
         display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
       }}
       role="dialog" aria-modal="true" aria-label={title}

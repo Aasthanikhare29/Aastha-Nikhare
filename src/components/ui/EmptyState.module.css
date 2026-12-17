@@ -9,7 +9,7 @@
 .icon {
   width: 64px;
   height: 64px;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--lavender);
   color: var(--lavender-deep);
   display: flex;
@@ -23,7 +23,7 @@
   font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
   margin-bottom: var(--space-sm);
 }
 

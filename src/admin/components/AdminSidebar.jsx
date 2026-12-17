@@ -5,7 +5,7 @@ import {
   Briefcase, GraduationCap, MessageSquare, Star, Settings,
   User, FileText, ExternalLink, LogOut, ChevronLeft, ChevronRight,
   Menu, X, Layers, Link as LinkIcon,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { useAdminAuth } from "../context/AdminAuthContext";
 
 const menuItems = [
@@ -51,7 +51,7 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
       <div style={{
         padding: collapsed ? "1rem 0" : "1rem 1.25rem",
         display: "flex", alignItems: "center", justifyContent: collapsed ? "center" : "space-between",
-        borderBottom: "1px solid rgba(255,255,255,0.08)",
+        borderBottom: "1px solid var(--palette-white-8)",
       }}>
         {!collapsed && (
           <Link to="/admin" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "0.625rem" }}>
@@ -59,12 +59,12 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
               width: 32, height: 32, borderRadius: "var(--radius-sm)",
               background: "var(--lavender-deep)", display: "flex",
               alignItems: "center", justifyContent: "center",
-              color: "white", fontWeight: 700, fontSize: "0.875rem",
+              color: "var(--palette-white)", fontWeight: 700, fontSize: "0.875rem",
               fontFamily: "var(--font-heading)",
             }}>AN</div>
             <div>
-              <div style={{ fontSize: "0.8125rem", fontWeight: 600, color: "white", fontFamily: "var(--font-heading)", lineHeight: 1.2 }}>Aastha</div>
-              <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.4)" }}>Admin Panel</div>
+              <div style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--palette-white)", fontFamily: "var(--font-heading)", lineHeight: 1.2 }}>Aastha</div>
+              <div style={{ fontSize: "0.65rem", color: "var(--palette-white-40)" }}>Admin Panel</div>
             </div>
           </Link>
         )}
@@ -74,13 +74,13 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
               width: 32, height: 32, borderRadius: "var(--radius-sm)",
               background: "var(--lavender-deep)", display: "flex",
               alignItems: "center", justifyContent: "center",
-              color: "white", fontWeight: 700, fontSize: "0.875rem",
+              color: "var(--palette-white)", fontWeight: 700, fontSize: "0.875rem",
               fontFamily: "var(--font-heading)",
             }}>AN</div>
           </Link>
         )}
         {!collapsed && (
-          <button onClick={onToggle} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.4)", padding: "4px", display: "flex" }} aria-label="Collapse sidebar">
+          <button onClick={onToggle} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--palette-white-40)", padding: "4px", display: "flex" }} aria-label="Collapse sidebar">
             <ChevronLeft size={16} />
           </button>
         )}
@@ -93,7 +93,7 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
               <div style={{
                 padding: "0.75rem 0.75rem 0.375rem", fontSize: "0.65rem",
                 fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em",
-                color: "rgba(255,255,255,0.25)",
+                color: "var(--palette-white-25)",
               }}>{group.section}</div>
             )}
             {group.items.map((item) => {
@@ -110,8 +110,8 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
                     margin: "1px 0",
                     borderRadius: "var(--radius-sm)",
                     textDecoration: "none",
-                    color: active ? "white" : "rgba(255,255,255,0.55)",
-                    background: active ? "rgba(191, 166, 232, 0.15)" : "transparent",
+                    color: active ? "var(--palette-white)" : "var(--palette-white-55)",
+                    background: active ? "var(--palette-lilac-15)" : "transparent",
                     transition: "all 0.15s ease",
                     justifyContent: collapsed ? "center" : "flex-start",
                     position: "relative",
@@ -135,17 +135,17 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
       </nav>
 
       <div style={{
-        borderTop: "1px solid rgba(255,255,255,0.08)", padding: collapsed ? "0.5rem 0" : "0.75rem",
+        borderTop: "1px solid var(--palette-white-8)", padding: collapsed ? "0.5rem 0" : "0.75rem",
         display: "flex", flexDirection: "column", gap: "2px",
       }}>
         <a href="/" target="_blank" rel="noopener noreferrer" style={{
           display: "flex", alignItems: "center", gap: "0.75rem",
           padding: collapsed ? "0.5rem 0" : "0.5rem 0.75rem",
           borderRadius: "var(--radius-sm)", textDecoration: "none",
-          color: "rgba(255,255,255,0.45)", justifyContent: collapsed ? "center" : "flex-start",
+          color: "var(--palette-white-45)", justifyContent: collapsed ? "center" : "flex-start",
           transition: "all 0.15s ease", fontSize: "0.8125rem",
         }}
-          onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
+          onMouseEnter={(e) => e.currentTarget.style.background = "var(--palette-white-6)"}
           onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
           title={collapsed ? "View Portfolio" : undefined}
         >
@@ -156,11 +156,11 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
           display: "flex", alignItems: "center", gap: "0.75rem",
           padding: collapsed ? "0.5rem 0" : "0.5rem 0.75rem",
           borderRadius: "var(--radius-sm)", textDecoration: "none",
-          color: "rgba(255,255,255,0.45)", justifyContent: collapsed ? "center" : "flex-start",
+          color: "var(--palette-white-45)", justifyContent: collapsed ? "center" : "flex-start",
           transition: "all 0.15s ease", fontSize: "0.8125rem",
           background: "none", border: "none", cursor: "pointer", width: "100%", fontFamily: "var(--font-body)",
         }}
-          onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
+          onMouseEnter={(e) => e.currentTarget.style.background = "var(--palette-white-6)"}
           onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
           title={collapsed ? "Logout" : undefined}
         >
@@ -193,8 +193,8 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
           background: "var(--admin-sidebar-bg)", border: "none",
           cursor: "pointer", zIndex: 101,
           display: "flex", alignItems: "center", justifyContent: "center",
-          color: "rgba(255,255,255,0.5)",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
+          color: "var(--palette-white-50)",
+          boxShadow: "0 2px 8px var(--palette-black-25)",
         }} aria-label="Expand sidebar">
           <ChevronRight size={14} />
         </button>
@@ -203,7 +203,7 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
       {/* Mobile overlay */}
       {mobileOpen && (
         <div style={{
-          position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 200,
+          position: "fixed", inset: 0, background: "var(--palette-black-50)", zIndex: 200,
         }}>
           <div style={{
             position: "absolute", top: 0, left: 0, bottom: 0, width: "280px",
@@ -211,7 +211,7 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
             display: "flex", flexDirection: "column",
           }}>
             <div style={{ padding: "0.75rem", display: "flex", justifyContent: "flex-end" }}>
-              <button onClick={onMobileClose} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.5)", padding: "4px" }} aria-label="Close menu">
+              <button onClick={onMobileClose} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--palette-white-50)", padding: "4px" }} aria-label="Close menu">
                 <X size={20} />
               </button>
             </div>

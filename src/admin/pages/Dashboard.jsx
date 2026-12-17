@@ -4,8 +4,9 @@ import {
   FolderOpen, BookOpen, Layers, MessageSquare, Star, Wrench,
   Plus, PenLine, FileText, ExternalLink, Clock, ArrowUpRight,
   FileEdit,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import StatCard from "../components/StatCard";
+import AdminLoader from "../components/AdminLoader";
 import { getDashboardStats, getActivityLog, messageService, formatDate } from "../services/adminDataService";
 import { projectApi, blogApi } from "../../services/api";
 
@@ -29,7 +30,7 @@ export default function Dashboard() {
     setRecentMessages(messageService.getAll().filter(m => !m.archived).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5));
   }, []);
 
-  if (!stats) return <div className="admin-loading"><div className="admin-spinner" /></div>;
+  if (!stats) return <AdminLoader />;
 
   const quickActions = [
     { label: "Add Project", icon: Plus, color: "lavender", onClick: () => navigate("/admin/projects/new") },
@@ -194,7 +195,7 @@ export default function Dashboard() {
                     width: 32, height: 32, borderRadius: "50%",
                     background: msg.read ? "var(--admin-bg)" : "var(--lavender-deep)",
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    color: msg.read ? "var(--admin-text-secondary)" : "white",
+                    color: msg.read ? "var(--admin-text-secondary)" : "var(--palette-white)",
                     fontSize: "0.75rem", fontWeight: 600, flexShrink: 0,
                   }}>
                     {msg.name?.charAt(0) || "?"}

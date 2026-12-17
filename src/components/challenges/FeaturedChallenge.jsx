@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Clock, ArrowRight, Zap, Trophy } from "lucide-react";
+import { Clock, ArrowRight, Zap, Trophy } from "../icons/GeometricIcons";
 import styles from "./FeaturedChallenge.module.css";
 
 const difficultyColors = {
-  Easy: { bg: "var(--mint)", color: "#2d7a4f" },
-  Medium: { bg: "var(--yellow)", color: "#8a6d00" },
-  Hard: { bg: "var(--coral)", color: "#b33a3a" },
+  Easy: { bg: "var(--mint)", color: "var(--mint-deep)" },
+  Medium: { bg: "var(--yellow)", color: "var(--yellow-deep)" },
+  Hard: { bg: "var(--coral)", color: "var(--color-error)" },
 };
 
 export default function FeaturedChallenge({ challenge }) {
@@ -39,7 +39,6 @@ export default function FeaturedChallenge({ challenge }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          whileHover={{ y: -4 }}
         >
           <Link to={`/blog/${challenge.slug}`} className={styles.link}>
             <div className={styles.imageWrap}>

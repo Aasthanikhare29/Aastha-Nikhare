@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff, LogIn, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, LogIn, Lock, Mail, X } from "../../components/icons/SiteIcons";
 import { useAdminAuth } from "../context/AdminAuthContext";
+import LumaSpin from "../../components/ui/LumaSpin";
 
 export default function Login() {
   const { login, isAuthenticated } = useAdminAuth();
@@ -58,8 +59,8 @@ export default function Login() {
       minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
       background: "var(--admin-bg)", padding: "1rem",
       backgroundImage: `
-        radial-gradient(ellipse 60% 50% at 20% 30%, rgba(237,228,255,0.5) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 40% at 80% 70%, rgba(255,228,239,0.4) 0%, transparent 55%)
+        radial-gradient(ellipse 60% 50% at 20% 30%, var(--palette-login-tone) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 70%, var(--palette-login-tone-2) 0%, transparent 55%)
       `,
     }}>
       <div style={{
@@ -74,7 +75,7 @@ export default function Login() {
             background: "var(--lavender-deep)", display: "inline-flex",
             alignItems: "center", justifyContent: "center", marginBottom: "1rem",
           }}>
-            <LogIn size={24} color="white" />
+            <LogIn size={24} style={{ color: "var(--on-accent)" }} />
           </div>
           <h1 style={{
             fontFamily: "var(--font-heading)", fontSize: "1.25rem", fontWeight: 700,
@@ -92,7 +93,7 @@ export default function Login() {
             color: "var(--color-error)", fontSize: "0.8125rem", marginBottom: "1.25rem",
             display: "flex", alignItems: "center", gap: "0.5rem",
           }}>
-            <span>✕</span> {error}
+            <X size={16} /> {error}
           </div>
         )}
 
@@ -182,7 +183,7 @@ export default function Login() {
           >
             {loading ? (
               <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <span className="admin-spinner" style={{ width: 16, height: 16, borderWidth: 2 }} />
+                <LumaSpin size={16} color="var(--lavender)" thickness={2} />
                 Signing in...
               </span>
             ) : (

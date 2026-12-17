@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Plus, Edit, Trash2, Eye, EyeOff, ChevronUp, ChevronDown, Link, Globe,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { portfolioStorageService, addActivity } from "../services/adminDataService";
 import ConfirmationModal from "../components/ConfirmationModal";
 import { useToast } from "../context/ToastContext";
@@ -200,7 +200,7 @@ export default function AdminSocialLinks() {
         <div
           onClick={(e) => { if (e.target === e.currentTarget) handleCloseModal(); }}
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 9999,
+            position: "fixed", inset: 0, background: "var(--palette-black-40)", zIndex: 9999,
             display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
           }}
           role="dialog" aria-modal="true" aria-label={editTarget ? "Edit Social Link" : "Add Social Link"}

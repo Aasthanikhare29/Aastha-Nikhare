@@ -1,14 +1,13 @@
 import { useState } from "react";
 import {
-  Mail,
   MapPin,
   Sprout,
-  Send,
   Sparkles,
   ExternalLink,
-} from "lucide-react";
+} from "../components/icons/GeometricIcons";
+import { GeometricMail } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
-import PageHero from "../components/common/PageHero";
+import TagButton from "../components/ui/TagButton";
 import { contactApi } from "../services/api";
 import styles from "./ContactPage.module.css";
 
@@ -120,15 +119,9 @@ export default function ContactPage() {
 
   return (
     <div className={styles.page}>
-      <PageHero
-        title="Let's Create Something Meaningful"
-        subtitle="Have a project, opportunity or interesting idea? I'd love to hear about it. Let's turn your idea into something people enjoy using."
-        icon={Mail}
-        variant="contact"
-      />
-
       <div className={styles.content}>
         <div className="container">
+          <h1 className="visually-hidden">Contact</h1>
           <div className={styles.grid}>
             <AnimatedSection>
               <form
@@ -241,14 +234,13 @@ export default function ContactPage() {
                   </div>
                 )}
 
-                <button
+                <TagButton
                   type="submit"
                   className={styles.submitBtn}
                   disabled={submitting}
                 >
-                  <Send size={18} strokeWidth={1.5} />
                   {submitting ? "Sending..." : "Send Message"}
-                </button>
+                </TagButton>
               </form>
             </AnimatedSection>
 
@@ -256,7 +248,7 @@ export default function ContactPage() {
               <div className={styles.contactInfo}>
                 <div className={styles.infoCard}>
                   <span className={styles.infoIcon}>
-                    <Mail size={20} strokeWidth={1.5} />
+                    <GeometricMail size={20} strokeWidth={1.5} />
                   </span>
 
                   <div>
@@ -330,18 +322,6 @@ export default function ContactPage() {
                       Open to UI & Frontend opportunities
                     </span>
                   </div>
-                </div>
-
-                <div className={styles.cta}>
-                  <p className={styles.ctaText}>
-                    Let's turn your idea into something people enjoy
-                    using
-                    <Sparkles size={14} strokeWidth={1.5} />
-                  </p>
-
-                  <p className={styles.ctaHint}>
-                    I typically respond within 24 hours.
-                  </p>
                 </div>
               </div>
             </AnimatedSection>

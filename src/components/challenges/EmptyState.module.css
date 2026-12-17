@@ -13,9 +13,9 @@
   justify-content: center;
   width: 72px;
   height: 72px;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--mint);
-  color: #2d7a4f;
+  color: var(--mint-deep);
   margin-bottom: var(--space-sm);
 }
 
@@ -23,7 +23,7 @@
   font-family: var(--font-heading);
   font-size: 1.3rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
 }
 
 .message {

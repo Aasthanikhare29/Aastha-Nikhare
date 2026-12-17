@@ -1,0 +1,86 @@
+.tag-button {
+  --selected-fill: var(--lavender-deep);
+  --selected-ink: var(--on-accent);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Doubled so page styles can size a primary button but not recolor it. */
+.tag-button.tag-button[data-tone="primary"] {
+  --selected-fill: var(--accent-fill-hover);
+  --selected-ink: var(--accent-fill);
+  gap: 0;
+  border: 1px solid var(--accent);
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
+}
+
+.tag-button__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tag-button__bracket { flex: none; }
+.tag-button__label + .tag-button__bracket { margin-left: 1ch; }
+
+.tag-button__selected {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: inherit;
+  background: var(--selected-fill);
+  color: var(--selected-ink);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 260ms steps(14);
+  pointer-events: none;
+}
+
+/* The text cursor that leads the highlight. */
+.tag-button::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--selected-ink);
+  opacity: 0;
+  transition: left 260ms steps(14), opacity 0s 260ms;
+  pointer-events: none;
+}
+
+.tag-button:is(:focus-visible, :active) .tag-button__selected { clip-path: inset(0); }
+.tag-button:is(:focus-visible, :active)::after {
+  left: 100%;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* Touch screens keep :hover after a tap, so only real pointers use it. */
+@media (hover: hover) {
+  .tag-button:hover .tag-button__selected { clip-path: inset(0); }
+  .tag-button:hover::after {
+    left: 100%;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+}
+
+.tag-button:active { transform: translateY(1px); }
+
+.tag-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tag-button:disabled { cursor: not-allowed; }
+.tag-button:disabled::after,
+.tag-button:disabled .tag-button__selected { display: none; }

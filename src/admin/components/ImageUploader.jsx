@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Upload, X, Image, Loader } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Upload, X, Image, Loader } from "../../components/icons/SiteIcons";
 import { uploadApi } from "../../services/api";
 
 export default function ImageUploader({ value, onChange, label, aspectRatio = "16/9", maxSizeMB = 2, uploadDir }) {
@@ -7,6 +7,10 @@ export default function ImageUploader({ value, onChange, label, aspectRatio = "1
   const [preview, setPreview] = useState(value || "");
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    setPreview(value || "");
+  }, [value]);
 
   const handleFile = async (file) => {
     setError("");
@@ -97,7 +101,7 @@ export default function ImageUploader({ value, onChange, label, aspectRatio = "1
             <button onClick={(e) => { e.stopPropagation(); handleRemove(); }} style={{
               position: "absolute", top: "0.5rem", right: "0.5rem",
               width: 28, height: 28, borderRadius: "50%", border: "none",
-              background: "rgba(0,0,0,0.5)", color: "white", cursor: "pointer",
+              background: "var(--palette-black-50)", color: "var(--palette-white)", cursor: "pointer",
               display: "flex", alignItems: "center", justifyContent: "center",
             }} aria-label="Remove image">
               <X size={14} />

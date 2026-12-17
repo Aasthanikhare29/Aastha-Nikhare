@@ -1,4 +1,4 @@
-import { CheckCircle, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
+import { CheckCircle, AlertCircle, AlertTriangle, Info, X } from "../icons/GeometricIcons";
 import styles from "./Alert.module.css";
 
 const icons = {

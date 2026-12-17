@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FiArrowRight } from "react-icons/fi";
+import { FiArrowRight } from "../icons/GeometricIcons";
 import AnimatedSection from "../common/AnimatedSection";
 import styles from "./CTA.module.css";
 

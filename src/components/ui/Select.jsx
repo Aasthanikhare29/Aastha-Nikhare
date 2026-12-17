@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../icons/GeometricIcons";
 import styles from "./Select.module.css";
 
 export default function Select({

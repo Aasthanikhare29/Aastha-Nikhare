@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageCircle, Reply } from "lucide-react";
+import { MessageCircle, Reply } from "../icons/GeometricIcons";
 import styles from "./ChallengeComments.module.css";
 
 const sampleComments = [

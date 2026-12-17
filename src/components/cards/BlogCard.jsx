@@ -1,4 +1,4 @@
-import { Clock, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight } from "../icons/GeometricIcons";
 import Badge from "../ui/Badge";
 import styles from "./BlogCard.module.css";
 

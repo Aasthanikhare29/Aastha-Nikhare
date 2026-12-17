@@ -1,6 +1,6 @@
 export default function StatCard({ icon: Icon, label, value, color = "lavender", subtitle, onClick }) {
   const bgColors = { pink: "var(--pink)", mint: "var(--mint)", lavender: "var(--lavender)", blue: "var(--blue)", yellow: "var(--yellow)", coral: "var(--coral)", cream: "var(--cream)" };
-  const iconColors = { pink: "var(--pink-deep)", mint: "var(--mint-deep)", lavender: "var(--lavender-deep)", blue: "var(--blue-deep)", yellow: "var(--yellow-deep)", coral: "#e07a7a", cream: "#b0a8b8" };
+  const iconColors = { pink: "var(--pink-deep)", mint: "var(--mint-deep)", lavender: "var(--lavender-deep)", blue: "var(--blue-deep)", yellow: "var(--yellow-deep)", coral: "var(--palette-stat-card-pink)", cream: "var(--palette-stat-card-pink-2)" };
   return (
     <div
       onClick={onClick}

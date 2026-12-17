@@ -4,103 +4,216 @@
 }
 
 .header {
-  text-align: center;
-  margin-bottom: var(--space-4xl);
+  margin-bottom: var(--space-2xl);
 }
 
 .title {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-  font-weight: 700;
-  margin-bottom: var(--space-lg);
+  font-size: var(--section-title);
   letter-spacing: -0.03em;
+  margin-bottom: var(--space-md);
+}
+
+.subtitle,
+.cardDescription {
+  color: var(--muted);
+  line-height: 1.7;
 }
 
 .subtitle {
-  font-size: clamp(1rem, 2vw, 1.15rem);
-  color: var(--muted);
   max-width: 560px;
-  margin: 0 auto;
-  line-height: 1.8;
 }
 
-.grid {
+.carousel {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-xl);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 5fr) minmax(0, 1fr);
+  grid-template-areas: "previous active next";
+  align-items: center;
+  gap: clamp(0.4rem, 2vw, 1.25rem);
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.previous { grid-area: previous; }
+.active {
+  grid-area: active;
+  display: grid;
+  touch-action: pan-y pinch-zoom;
+}
+
+.active[data-direction="next"] { --slide-offset: 18px; }
+.active[data-direction="previous"] { --slide-offset: -18px; }
+.next { grid-area: next; }
+
+.preview,
+.card {
+  --accent: var(--pink);
+  --ink: var(--pink-deep);
+}
+
+[data-accent="blue"] {
+  --accent: var(--blue);
+  --ink: var(--blue-deep);
+}
+
+[data-accent="lavender"] {
+  --accent: var(--lavender);
+  --ink: var(--lavender-deep);
+}
+
+[data-accent="mint"] {
+  --accent: var(--mint);
+  --ink: var(--mint-deep);
+}
+
+.preview {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 148px;
+  padding: var(--space-xs);
+  background: var(--accent);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.preview:hover,
+.controls button:hover {
+  border-color: currentColor;
 }
 
 .card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: var(--radius-xl);
-  padding: var(--space-2xl);
-  border: var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  transition: var(--transition);
-  position: relative;
-  overflow: hidden;
-  height: 280px;
-  display: flex;
-  flex-direction: column;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-}
-
-.cardPink::before { background: linear-gradient(90deg, var(--pink-deep), var(--peach-deep)); }
-.cardBlue::before { background: linear-gradient(90deg, var(--blue-deep), var(--mint-deep)); }
-.cardLavender::before { background: linear-gradient(90deg, var(--lavender-deep), var(--blue-deep)); }
-
-.card:hover {
-  background: var(--glass-bg-hover);
-  border: var(--glass-border-hover);
-  box-shadow: var(--glass-shadow-hover);
-  transform: translateY(-6px);
-}
-
-.cardIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
-  display: flex;
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-md);
-  color: var(--dark);
+  gap: clamp(1rem, 4vw, 2.5rem);
+  min-height: 270px;
+  padding: clamp(0.85rem, 3vw, 1.75rem);
+  background: var(--surface);
+  border: var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+  overflow-wrap: anywhere;
 }
-.cardPink .cardIcon { background: var(--pink); color: #d4649a; }
-.cardBlue .cardIcon { background: var(--blue); color: #5b8ec9; }
-.cardLavender .cardIcon { background: var(--lavender); color: #8b6fc0; }
+
+.current { animation: reveal 220ms ease-out; }
+.inactive { visibility: hidden; }
+
+.cardVisual {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 0.75rem;
+  background-color: var(--accent);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 20%, transparent) 1px, transparent 1px);
+  background-size: 14px 14px;
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+}
+
+.artwork {
+  display: block;
+  inline-size: min(100%, 184px);
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.preview .artwork {
+  inline-size: min(100%, 64px);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: var(--space-md) 0 0;
+  padding: 0;
+}
+
+.skills li {
+  max-width: 100%;
+  padding: 0.25rem 0.55rem;
+  background: var(--accent);
+  color: var(--ink);
+  border-radius: 4px;
+  font-size: 0.78rem;
+}
 
 .cardTitle {
-  font-family: var(--font-heading);
-  font-size: 1.35rem;
-  font-weight: 600;
-  margin-bottom: var(--space-md);
-  letter-spacing: -0.02em;
+  margin-bottom: var(--space-sm);
+  font-size: clamp(1.25rem, 2.8vw, 2rem);
+  letter-spacing: -0.025em;
 }
 
 .cardDescription {
-  font-family: var(--font-body);
-  font-weight: 400;
   font-size: 0.95rem;
-  color: var(--muted);
-  line-height: 1.75;
-  flex: 1;
 }
 
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-    margin: 0 auto;
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  color: var(--text);
+  border: var(--glass-border);
+  border-radius: var(--button-radius);
+  cursor: pointer;
+}
+
+@keyframes reveal {
+  from { opacity: 0.65; transform: translateX(var(--slide-offset, 0)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 680px) {
+  .carousel {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
   }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cardVisual {
+    min-height: 130px;
+  }
+
+  .cardVisual .artwork {
+    inline-size: min(100%, 112px);
+  }
+
+  .preview {
+    min-height: 72px;
+  }
+
+  .preview > span:last-child {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current { animation: none; }
 }

@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import {
   FileText, Eye, Download, Upload, Trash2, EyeOff, ExternalLink,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { portfolioStorageService, addActivity } from "../services/adminDataService";
 import ConfirmationModal from "../components/ConfirmationModal";
+import AdminLoader from "../components/AdminLoader";
 import { useToast } from "../context/ToastContext";
 
 export default function AdminResume() {
@@ -18,7 +19,7 @@ export default function AdminResume() {
     setResume({ ...portfolioStorageService.getResume() });
   }, []);
 
-  if (!resume) return <div className="admin-loading"><div className="admin-spinner" /></div>;
+  if (!resume) return <AdminLoader />;
 
   const handleVisibilityToggle = () => {
     const updated = { ...resume, visible: !resume.visible };

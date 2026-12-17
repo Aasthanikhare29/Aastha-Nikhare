@@ -1,7 +1,8 @@
+import { colors } from "../../styles/colors.js";
 import {
   projectApi, blogApi, skillApi, experienceApi, educationApi,
   testimonialApi, serviceApi, contactApi, certificateApi, settingsApi,
-  caseStudyApi, profileApi, uploadApi,
+  caseStudyApi, profileApi,
 } from "../../services/api";
 
 const STORAGE_KEYS = {
@@ -18,6 +19,7 @@ const STORAGE_KEYS = {
   socialLinks: 'portfolio_socialLinks',
   settings: 'portfolio_settings',
   caseStudies: 'portfolio_caseStudies',
+  certificates: 'portfolio_certificates',
 };
 
 function generateId() {
@@ -29,12 +31,22 @@ function getData(key) {
 }
 
 function setData(key, data) {
-  try { localStorage.setItem(key, JSON.stringify(data)); return true; } catch { return false; }
+  try {
+    const serialized = JSON.stringify(data);
+    if (localStorage.getItem(key) === serialized) return true;
+    localStorage.setItem(key, serialized);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("portfolio:data", { detail: { key } }));
+    }
+    return true;
+  } catch { return false; }
 }
 
 function getAll(key) { const d = getData(key); return Array.isArray(d) ? d : []; }
 
-function getById(key, id) { return getAll(key).find(item => item.id === id) || null; }
+function sameId(a, b) { return a != null && b != null && String(a) === String(b); }
+
+function getById(key, id) { return getAll(key).find(item => sameId(item.id, id)) || null; }
 
 function addItem(key, item) {
   const items = getAll(key);
@@ -43,14 +55,14 @@ function addItem(key, item) {
 }
 
 function updateItem(key, id, updates) {
-  const items = getAll(key); const idx = items.findIndex(item => item.id === id);
+  const items = getAll(key); const idx = items.findIndex(item => sameId(item.id, id));
   if (idx === -1) return null;
   items[idx] = { ...items[idx], ...updates, updatedAt: new Date().toISOString() };
   setData(key, items); return items[idx];
 }
 
 function deleteItem(key, id) {
-  const items = getAll(key); const filtered = items.filter(item => item.id !== id);
+  const items = getAll(key); const filtered = items.filter(item => !sameId(item.id, id));
   if (filtered.length === items.length) return false;
   setData(key, filtered); return true;
 }
@@ -58,8 +70,8 @@ function deleteItem(key, id) {
 function toggleField(key, id, field) { const item = getById(key, id); return item ? updateItem(key, id, { [field]: !item[field] }) : null; }
 
 function reorderItems(key, orderedIds) {
-  const items = getAll(key); const map = {}; items.forEach(item => { map[item.id] = item; });
-  const reordered = orderedIds.map(id => map[id]).filter(Boolean);
+  const items = getAll(key); const map = {}; items.forEach(item => { map[String(item.id)] = item; });
+  const reordered = orderedIds.map(id => map[String(id)]).filter(Boolean);
   setData(key, reordered); return reordered;
 }
 
@@ -99,9 +111,9 @@ const defaultSettings = {
   logo: '',
   defaultProfileImage: 'https://picsum.photos/seed/default-avatar/200/200',
   appearance: {
-    primaryColor: '#1A1625', secondaryColor: '#BFA6E8',
-    accentColors: { pink: '#FFE4EF', mint: '#E0F7EB', lavender: '#EDE4FF', blue: '#E3EEFF', yellow: '#FFF5CC' },
-    backgroundColor: '#FFFFFF', headingFont: 'Sora', bodyFont: 'Inter',
+    primaryColor: colors.plum, secondaryColor: colors.lilac,
+    accentColors: { pink: colors.blush, mint: colors.mint, lavender: colors.lavender, blue: colors.sky, yellow: colors.butter },
+    backgroundColor: colors.white, headingFont: 'Sora', bodyFont: 'Inter',
     borderRadius: '12px', darkMode: false,
   },
   seo: {
@@ -156,26 +168,42 @@ export const portfolioStorageService = {
 };
 
 /* ── API-driven Data Services ──
- * Each service attempts the API first. On failure, falls back to localStorage.
- * Admin pages call these synchronously but the API calls are fire-and-forget
- * to sync data while localStorage provides instant render.
+ * Each service reads localStorage synchronously for instant render and
+ * hydrates it from the API once per session. When the API response is
+ * written, a "portfolio:data" event is dispatched so public components
+ * (via usePublicData) re-render with the fresh data.
  */
 
-function apiFallback(apiFn, storageKey, fallback = []) {
-  apiFn().then(data => { if (data) setData(storageKey, data); }).catch(() => {});
-  return getAll(storageKey).length ? getAll(storageKey) : fallback;
+const fetchedResources = new Set();
+
+function apiOnce(apiFn, storageKey) {
+  if (fetchedResources.has(storageKey)) return;
+  fetchedResources.add(storageKey);
+  Promise.resolve()
+    .then(() => apiFn())
+    .then(data => { if (data != null) setData(storageKey, data); })
+    .catch(() => { fetchedResources.delete(storageKey); });
 }
 
-function apiWrite(apiFn, storageKey, id, item) {
-  apiFn().catch(() => {});
-  if (id && item) updateItem(storageKey, id, item);
-  else if (item) addItem(storageKey, item);
+/* Warm the editable data used by the admin screens. */
+export function syncAdminData() {
+  apiOnce(projectApi.getAll, STORAGE_KEYS.projects);
+  apiOnce(blogApi.getAll, STORAGE_KEYS.blogs);
+  apiOnce(skillApi.getAll, STORAGE_KEYS.skills);
+  apiOnce(experienceApi.getAll, STORAGE_KEYS.experience);
+  apiOnce(educationApi.getAll, STORAGE_KEYS.education);
+  apiOnce(testimonialApi.getAll, STORAGE_KEYS.testimonials);
+  apiOnce(serviceApi.getAll, STORAGE_KEYS.services);
+  apiOnce(certificateApi.getAll, STORAGE_KEYS.certificates);
+  apiOnce(caseStudyApi.getAll, STORAGE_KEYS.caseStudies);
+  apiOnce(profileApi.get, STORAGE_KEYS.profile);
+  apiOnce(settingsApi.get, STORAGE_KEYS.settings);
 }
 
 /* Projects */
 export const projectService = {
   getAll: () => {
-    projectApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.projects, data); }).catch(() => {});
+    apiOnce(projectApi.getAll, STORAGE_KEYS.projects);
     return getAll(STORAGE_KEYS.projects);
   },
   getById: (id) => getById(STORAGE_KEYS.projects, id),
@@ -195,7 +223,7 @@ export const projectService = {
 /* Blogs */
 export const blogService = {
   getAll: () => {
-    blogApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.blogs, data); }).catch(() => {});
+    apiOnce(blogApi.getAll, STORAGE_KEYS.blogs);
     return getAll(STORAGE_KEYS.blogs);
   },
   getById: (id) => getById(STORAGE_KEYS.blogs, id),
@@ -210,7 +238,7 @@ export const blogService = {
 /* Skills */
 export const skillService = {
   getAll: () => {
-    skillApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.skills, data); }).catch(() => {});
+    apiOnce(skillApi.getAll, STORAGE_KEYS.skills);
     return getAll(STORAGE_KEYS.skills);
   },
   getById: (id) => getById(STORAGE_KEYS.skills, id),
@@ -225,7 +253,7 @@ export const skillService = {
 /* Experience */
 export const experienceService = {
   getAll: () => {
-    experienceApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.experience, data); }).catch(() => {});
+    apiOnce(experienceApi.getAll, STORAGE_KEYS.experience);
     return getAll(STORAGE_KEYS.experience);
   },
   getById: (id) => getById(STORAGE_KEYS.experience, id),
@@ -238,7 +266,7 @@ export const experienceService = {
 /* Education */
 export const educationService = {
   getAll: () => {
-    educationApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.education, data); }).catch(() => {});
+    apiOnce(educationApi.getAll, STORAGE_KEYS.education);
     return getAll(STORAGE_KEYS.education);
   },
   getById: (id) => getById(STORAGE_KEYS.education, id),
@@ -251,7 +279,7 @@ export const educationService = {
 /* Testimonials */
 export const testimonialService = {
   getAll: () => {
-    testimonialApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.testimonials, data); }).catch(() => {});
+    apiOnce(testimonialApi.getAll, STORAGE_KEYS.testimonials);
     return getAll(STORAGE_KEYS.testimonials);
   },
   getById: (id) => getById(STORAGE_KEYS.testimonials, id),
@@ -267,7 +295,7 @@ export const testimonialService = {
 /* Services */
 export const serviceService = {
   getAll: () => {
-    serviceApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.services, data); }).catch(() => {});
+    apiOnce(serviceApi.getAll, STORAGE_KEYS.services);
     return getAll(STORAGE_KEYS.services);
   },
   getById: (id) => getById(STORAGE_KEYS.services, id),
@@ -281,12 +309,7 @@ export const serviceService = {
 /* Messages */
 export const messageService = {
   getAll: () => {
-    contactApi
-      .getAll()
-      .then((data) => {
-        if (Array.isArray(data)) setData(STORAGE_KEYS.messages, data);
-      })
-      .catch(() => {});
+    apiOnce(contactApi.getAll, STORAGE_KEYS.messages);
     return getAll(STORAGE_KEYS.messages);
   },
   getById: (id) => getById(STORAGE_KEYS.messages, id),
@@ -313,7 +336,7 @@ export const messageService = {
 /* Case Studies */
 export const caseStudyService = {
   getAll: () => {
-    caseStudyApi.getAll().then(data => { if (Array.isArray(data)) setData(STORAGE_KEYS.caseStudies, data); }).catch(() => {});
+    apiOnce(caseStudyApi.getAll, STORAGE_KEYS.caseStudies);
     return getAll(STORAGE_KEYS.caseStudies);
   },
   getById: (id) => getById(STORAGE_KEYS.caseStudies, id),
@@ -378,17 +401,13 @@ import staticProjects from "../../data/projects";
 import staticTestimonials from "../../data/testimonials";
 import staticExperiences from "../../data/experiences";
 import { frontendSkills, designSkills, toolsSkills, softSkills } from "../../data/skills";
-import staticChallenges from "../../data/challenges";
 
 function ensureArray(arr) { return Array.isArray(arr) ? arr : []; }
 
-function mergeWithStatic(service, staticData, idKey = "id", filterInvisible = false) {
-  const stored = ensureArray(service.getAll());
-  if (stored.length > 0) {
-    if (filterInvisible) return stored.filter(item => item.visible !== false);
-    return stored;
-  }
-  return ensureArray(staticData).map(item => ({
+function getProjectsWithBundledEntries() {
+  const stored = ensureArray(projectService.getAll());
+  const storedKeys = new Set(stored.flatMap(({ id, slug }) => [String(id), slug]));
+  const bundled = staticProjects.filter(({ id }) => !storedKeys.has(String(id))).map(item => ({
     ...item,
     published: item.published !== undefined ? item.published : true,
     visible: item.visible !== undefined ? item.visible : true,
@@ -396,23 +415,24 @@ function mergeWithStatic(service, staticData, idKey = "id", filterInvisible = fa
     createdAt: item.createdAt || new Date().toISOString(),
     updatedAt: item.updatedAt || new Date().toISOString(),
   }));
+  return [...stored, ...bundled];
 }
 
 export const publicProjectService = {
   getAll: (onlyPublished = true) => {
-    const projects = mergeWithStatic(projectService, staticProjects);
+    const projects = getProjectsWithBundledEntries();
     return onlyPublished ? projects.filter(p => p.published !== false) : projects;
   },
   getById: (id) => {
-    const projects = mergeWithStatic(projectService, staticProjects);
-    return projects.find(p => p.id === id || p.slug === id) || null;
+    const projects = getProjectsWithBundledEntries();
+    return projects.find(p => String(p.id) === String(id) || p.slug === id) || null;
   },
   getFeatured: () => {
-    const projects = mergeWithStatic(projectService, staticProjects);
+    const projects = getProjectsWithBundledEntries();
     return projects.filter(p => p.published !== false && p.featured);
   },
   getHomepage: (limit = 3) => {
-    const projects = mergeWithStatic(projectService, staticProjects);
+    const projects = getProjectsWithBundledEntries();
     return projects.filter(p => p.published !== false).slice(0, limit);
   },
 };
@@ -432,11 +452,49 @@ export const publicTestimonialService = {
   getFeatured: () => { const all = publicTestimonialService.getAll(); return all.filter(t => t.featured); },
 };
 
+function normalizeExperience(e) {
+  const technologies = Array.isArray(e.technologies) && e.technologies.length
+    ? e.technologies
+    : ensureArray(e.skills).map(s => (typeof s === 'string' ? s : s?.name)).filter(Boolean);
+
+  let date = e.date;
+  if (!date) {
+    const start = e.startDate ? String(e.startDate).slice(0, 4) : '';
+    const end = e.current ? 'Present' : (e.endDate ? String(e.endDate).slice(0, 4) : '');
+    date = [start, end].filter(Boolean).join(' — ');
+  }
+
+  return {
+    ...e,
+    date,
+    technologies,
+    highlight: e.highlight || e.achievement || '',
+  };
+}
+
+function experienceStartYear(experience) {
+  const year = String(experience.startDate || experience.date || "").match(/\b\d{4}\b/);
+  return year ? Number(year[0]) : Infinity;
+}
+
+function compareExperienceDates(first, second) {
+  return (experienceStartYear(first) - experienceStartYear(second))
+    || (first.sortOrder ?? first.order ?? 0) - (second.sortOrder ?? second.order ?? 0);
+}
+
 export const publicExperienceService = {
   getAll: () => {
     const stored = ensureArray(experienceService.getAll());
-    if (stored.length > 0) return stored.filter(e => e.visible !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
-    return ensureArray(staticExperiences).map((e, i) => ({ ...e, visible: true, order: i, current: false, responsibilities: [], employmentType: "Full-time", createdAt: new Date().toISOString() }));
+    if (stored.length > 0) {
+      return stored
+        .filter(e => e.visible !== false)
+        .map(normalizeExperience)
+        .sort(compareExperienceDates);
+    }
+    return ensureArray(staticExperiences)
+      .map((e, i) => ({ ...e, visible: true, order: i, current: false, responsibilities: [], employmentType: "Full-time", createdAt: new Date().toISOString() }))
+      .map(normalizeExperience)
+      .sort(compareExperienceDates);
   },
 };
 
@@ -465,29 +523,46 @@ export const publicSkillService = {
   },
 };
 
-export const publicBlogService = {
-  getAll: (onlyPublished = true) => {
-    const stored = ensureArray(blogService.getAll());
-    if (stored.length > 0) {
-      const items = onlyPublished ? stored.filter(b => b.published !== false) : stored;
-      return items.map(b => ({ ...b, date: b.publishDate || b.createdAt || b.date, coverImage: b.coverImage }));
-    }
-    return ensureArray(staticChallenges).map(c => ({
-      id: c.id, slug: c.slug, title: c.title, subtitle: c.subtitle, excerpt: c.excerpt, content: c.content,
-      coverImage: c.coverImage, author: c.author, authorImage: c.authorImage, date: c.date, category: c.category,
-      tags: c.tags, difficulty: c.difficulty, featured: c.featured || false, published: true,
-      readingTime: c.timeLimit || "30 min", createdAt: c.date ? new Date(c.date).toISOString() : new Date().toISOString(),
-    }));
+export const publicProfileService = {
+  get: () => {
+    apiOnce(profileApi.get, STORAGE_KEYS.profile);
+    return portfolioStorageService.getProfile();
   },
-  getBySlug: (slug) => { const blogs = publicBlogService.getAll(false); return blogs.find(b => b.slug === slug) || null; },
-  getFeatured: () => { const blogs = publicBlogService.getAll(); return blogs.filter(b => b.featured); },
-  getCategories: () => { const blogs = publicBlogService.getAll(false); const cats = [...new Set(blogs.map(b => b.category).filter(Boolean))]; return ["All", ...cats.sort()]; },
 };
-
-export const publicProfileService = { get: () => portfolioStorageService.getProfile() };
-export const publicResumeService = { get: () => portfolioStorageService.getResume() };
+export const publicResumeService = {
+  get: () => {
+    const resume = portfolioStorageService.getResume() || {};
+    const profile = publicProfileService.get() || {};
+    return { ...resume, fileUrl: profile.resumeUrl || resume.fileUrl };
+  },
+};
 export const publicSocialService = {
-  getAll: () => { const links = ensureArray(getAll(STORAGE_KEYS.socialLinks)); return links.filter(l => l.visible !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); },
+  getAll: () => {
+    const links = ensureArray(getAll(STORAGE_KEYS.socialLinks)).filter(l => l.visible !== false);
+    const profile = publicProfileService.get() || {};
+    const byPlatform = new Map();
+    links.forEach(l => { if (l.platform) byPlatform.set(l.platform.toLowerCase(), l); });
+    const profileLinks = [
+      ["github", profile.githubUrl],
+      ["linkedin", profile.linkedinUrl],
+      ["twitter", profile.twitterUrl],
+      ["website", profile.websiteUrl],
+      ["email", profile.email ? `mailto:${profile.email}` : null],
+    ];
+    profileLinks.forEach(([platform, url], i) => {
+      if (!url) return;
+      const existing = byPlatform.get(platform) || {};
+      byPlatform.set(platform, {
+        ...existing,
+        id: existing.id || `profile-${platform}`,
+        platform,
+        url,
+        order: typeof existing.order === "number" ? existing.order : 100 + i,
+        visible: true,
+      });
+    });
+    return [...byPlatform.values()].sort((a, b) => (a.order || 0) - (b.order || 0));
+  },
   getByPlatform: (platform) => { const links = publicSocialService.getAll(); return links.find(l => l.platform?.toLowerCase() === platform?.toLowerCase()); },
 };
 
@@ -508,6 +583,6 @@ function convertBlog(b) {
   return {
     title: b.title, slug: b.slug, content: b.content, excerpt: b.excerpt,
     coverImage: b.coverImage, readTime: b.readTime, published: b.published,
-    tags: b.tags ? (typeof b.tags[0] === 'string' ? new Set(b.tags) : new Set(b.tags.map(t => t.name))) : new Set(),
+    tags: Array.isArray(b.tags) ? b.tags.map(t => typeof t === 'string' ? t : t?.name).filter(Boolean) : [],
   };
 }

@@ -7,12 +7,12 @@
 
 .chip {
   padding: 8px 20px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--button-radius);
   font-size: 0.82rem;
   font-weight: 500;
-  background: var(--white);
+  background: var(--surface);
   color: var(--muted);
-  border: 1.5px solid rgba(38, 35, 43, 0.08);
+  border: 1.5px solid var(--palette-mist-8);
   cursor: pointer;
   transition: var(--transition);
   white-space: nowrap;
@@ -20,17 +20,16 @@
 
 .chip:hover {
   border-color: var(--lavender-deep);
-  color: var(--dark);
-  transform: translateY(-1px);
+  color: var(--text);
 }
 
 .active {
-  background: var(--dark);
-  color: var(--white);
-  border-color: var(--dark);
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--surface-raised);
 }
 
 .active:hover {
-  color: var(--white);
-  border-color: var(--dark);
+  color: var(--text);
+  border-color: var(--surface-raised);
 }

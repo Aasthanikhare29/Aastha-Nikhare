@@ -15,8 +15,6 @@
 .card:hover {
   background: var(--glass-bg-hover);
   border: var(--glass-border-hover);
-  box-shadow: var(--glass-shadow-hover);
-  transform: translateY(-2px);
 }
 
 .header {
@@ -31,7 +29,7 @@
   font-family: var(--font-heading);
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
   margin-bottom: 4px;
 }
 

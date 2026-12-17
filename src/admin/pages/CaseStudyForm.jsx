@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Save, Send, ArrowLeft, Plus, X } from "lucide-react";
+import { Save, Send, ArrowLeft, Plus, X } from "../../components/icons/SiteIcons";
 import { caseStudyService, slugify, addActivity } from "../services/adminDataService";
 import ImageUploader from "../components/ImageUploader";
 import TagInput from "../components/TagInput";
@@ -225,7 +225,7 @@ export default function CaseStudyForm() {
               <div key={i} style={{ position: "relative", width: 80, height: 60, borderRadius: "6px", overflow: "hidden", border: "1px solid var(--admin-border)" }}>
                 <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 <button onClick={() => setForm((prev) => ({ ...prev, gallery: prev.gallery.filter((_, j) => j !== i) }))}
-                  style={{ position: "absolute", top: 2, right: 2, width: 20, height: 20, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "white", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }} aria-label="Remove">
+                  style={{ position: "absolute", top: 2, right: 2, width: 20, height: 20, borderRadius: "50%", border: "none", background: "var(--palette-black-50)", color: "var(--palette-white)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }} aria-label="Remove">
                   <X size={12} />
                 </button>
               </div>

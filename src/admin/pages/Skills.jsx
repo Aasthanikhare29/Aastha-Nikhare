@@ -5,7 +5,7 @@ import {
   Star, X, GripVertical, Code, Layout, Monitor, Code2, FileJson,
   Paintbrush, Palette, Pen, MousePointer, Smartphone, Layers,
   GitBranch, Terminal, Zap, MessageSquare, Brain, Sparkles,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { skillService, addActivity } from "../services/adminDataService";
 import { skillApi } from "../../services/api";
 import { useApiData } from "../hooks/useApiData";
@@ -324,7 +324,7 @@ export default function AdminSkills() {
       {modalOpen && (
         <div
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 9999,
+            position: "fixed", inset: 0, background: "var(--palette-black-40)", zIndex: 9999,
             display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
           }}
           onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}

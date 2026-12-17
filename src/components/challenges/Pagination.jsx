@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "../icons/GeometricIcons";
 import styles from "./Pagination.module.css";
 
 export default function Pagination({ currentPage, totalPages, onPageChange }) {

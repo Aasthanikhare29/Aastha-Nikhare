@@ -6,18 +6,14 @@ const API_BASE =
 
 const api = axios.create({
   baseURL: API_BASE,
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
 /* Add admin token to protected requests */
 api.interceptors.request.use(
   function (config) {
-    const token = localStorage.getItem("portfolio_admin_token");
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (config.url.startsWith("/admin/")) {
+      const token = localStorage.getItem("portfolio_admin_token");
+      if (token) config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;

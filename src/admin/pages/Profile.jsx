@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Save, User, Camera, BookOpen, BarChart3, List,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import {
   portfolioStorageService,
   addActivity,
@@ -9,6 +9,7 @@ import {
 import { profileApi } from "../../services/api";
 import ImageUploader from "../components/ImageUploader";
 import TagInput from "../components/TagInput";
+import AdminLoader from "../components/AdminLoader";
 import { useToast } from "../context/ToastContext";
 
 function SectionCard({ title, icon: Icon, children }) {
@@ -35,7 +36,7 @@ export default function AdminProfile() {
     setForm({ ...portfolioStorageService.getProfile() });
   }, []);
 
-  if (!form) return <div className="admin-loading"><div className="admin-spinner" /></div>;
+  if (!form) return <AdminLoader />;
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));

@@ -7,7 +7,7 @@
   background: linear-gradient(135deg, var(--pink) 0%, var(--lavender) 50%, var(--blue) 100%);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 2px solid rgba(191, 166, 232, 0.12);
+  border: 2px solid var(--palette-lilac-12);
 }
 
 .decor {
@@ -65,8 +65,8 @@
   justify-content: center;
   width: 56px;
   height: 56px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  background: var(--glass-bg);
   backdrop-filter: blur(8px);
   color: var(--lavender-deep);
   margin-bottom: var(--space-lg);
@@ -85,7 +85,7 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   margin-bottom: var(--space-md);
-  color: var(--dark);
+  color: var(--text);
 }
 
 .subtitle {
@@ -121,18 +121,18 @@
   width: 100%;
   padding: 12px 14px 12px 40px;
   border-radius: var(--radius-xl);
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid var(--line);
+  background: var(--glass-bg);
   backdrop-filter: blur(8px);
   font-size: 0.9rem;
-  color: var(--dark);
+  color: var(--text);
   outline: none;
   transition: var(--transition);
 }
 
 .input:focus {
-  border-color: var(--white);
-  background: rgba(255, 255, 255, 0.8);
+  border-color: var(--text);
+  background: var(--glass-bg);
 }
 
 .button {
@@ -140,9 +140,9 @@
   align-items: center;
   gap: 6px;
   padding: 12px 24px;
-  border-radius: var(--radius-xl);
-  background: var(--dark);
-  color: var(--white);
+  border-radius: var(--button-radius);
+  background: var(--surface-raised);
+  color: var(--text);
   font-weight: 600;
   font-size: 0.88rem;
   border: none;
@@ -151,10 +151,6 @@
   white-space: nowrap;
 }
 
-.button:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
 
 .success {
   display: flex;
@@ -162,11 +158,11 @@
   gap: var(--space-sm);
   padding: 14px 24px;
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--glass-bg);
   backdrop-filter: blur(8px);
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--dark);
+  color: var(--text);
 }
 
 @media (max-width: 480px) {

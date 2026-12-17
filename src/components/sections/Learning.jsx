@@ -1,5 +1,5 @@
 import AnimatedSection from "../common/AnimatedSection";
-import { BookOpen, Check } from "lucide-react";
+import { BookOpen, Check } from "../icons/GeometricIcons";
 import styles from "./Learning.module.css";
 
 const topics = [

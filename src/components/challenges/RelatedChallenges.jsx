@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight, Zap } from "../icons/GeometricIcons";
 import styles from "./RelatedChallenges.module.css";
 
 const difficultyColors = {
-  Easy: { bg: "var(--mint)", color: "#2d7a4f" },
-  Medium: { bg: "var(--yellow)", color: "#8a6d00" },
-  Hard: { bg: "var(--coral)", color: "#b33a3a" },
+  Easy: { bg: "var(--mint)", color: "var(--mint-deep)" },
+  Medium: { bg: "var(--yellow)", color: "var(--yellow-deep)" },
+  Hard: { bg: "var(--coral)", color: "var(--color-error)" },
 };
 
 export default function RelatedChallenges({ posts }) {

@@ -1,95 +1,48 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight } from "react-icons/fi";
-import { MapPin, GraduationCap, Code, Coffee, Mail } from "lucide-react";
+import { Mail } from "../icons/GeometricIcons";
 import AnimatedSection from "../common/AnimatedSection";
 import Modal from "../ui/Modal";
+import TagButton from "../ui/TagButton";
+import InspectCard from "./InspectCard";
+import { usePublicData } from "../../hooks/usePublicData";
 import { publicProfileService } from "../../admin/services/adminDataService";
 import styles from "./About.module.css";
 
-function useProfile() {
-  const [, setVersion] = useState(0);
-  const profile = publicProfileService.get();
-
-  useEffect(() => {
-    const handler = () => setVersion(v => v + 1);
-    window.addEventListener("storage", handler);
-    window.addEventListener("profileUpdated", handler);
-    return () => {
-      window.removeEventListener("storage", handler);
-      window.removeEventListener("profileUpdated", handler);
-    };
-  }, []);
-
-  return profile;
-}
-
 export default function About() {
-  const profile = useProfile();
+  const profile = usePublicData(() => publicProfileService.get());
   const [letterOpen, setLetterOpen] = useState(false);
 
-  useEffect(() => {
-    const handler = () => setProfile(publicProfileService.get());
-    window.addEventListener("storage", handler);
-    window.addEventListener("profileUpdated", handler);
-    return () => {
-      window.removeEventListener("storage", handler);
-      window.removeEventListener("profileUpdated", handler);
-    };
-  }, []);
-
-  const infoCards = [
-    { icon: MapPin, text: profile.location ? `Based in ${profile.location}` : "Based in Nagpur, India" },
-    { icon: GraduationCap, text: "B.Tech Computer Science" },
-    { icon: Code, text: profile.professionalTitle || "UI and Frontend Developer" },
-    { icon: Coffee, text: profile.funFacts?.[0] || "Powered by curiosity and creativity" },
-  ];
-
   return (
-    <section className={styles.about} id="about">
+    <section className={styles.about} id="about" aria-labelledby="about-title">
       <div className="container">
-        <div className={styles.aboutInner}>
-          <AnimatedSection className={styles.left}>
-            <div className={styles.photoFrame}>
-              <div className={styles.tape} />
-              <img
-                src={profile.profileImage || "https://picsum.photos/seed/aastha-profile/400/400"}
-                alt={profile.fullName || "Aastha Nikhare"}
-                className={styles.photoPlaceholder}
-                loading="lazy"
-              />
-              <span className={styles.handwrittenNote}>that's me!</span>
-            </div>
-          </AnimatedSection>
-
-          <AnimatedSection className={styles.right} delay={0.12}>
-            <h2 className={styles.title}>A Little About Me</h2>
-            <p className={styles.intro}>
-              {profile.aboutDescription || `Hi there! I'm Aastha — a UI and Frontend Developer who loves turning ideas into clean, colorful and responsive digital experiences.`}
+        <AnimatedSection className={styles.aboutInner}>
+          <div className={styles.copy}>
+            <h2 className={styles.title} id="about-title">I design it, then I build it</h2>
+            <p>
+              {profile.aboutDescription || "Hi there! I'm Aastha, a UI and Frontend Developer who loves turning ideas into clean, colorful and responsive digital experiences."}
             </p>
-            <div className={styles.infoCards}>
-              {infoCards.map((card) => (
-                <div className={styles.infoCard} key={card.text}>
-                  <span className={styles.infoIcon}>
-                    <card.icon size={18} strokeWidth={2} />
-                  </span>
-                  <span className={styles.infoText}>{card.text}</span>
-                </div>
-              ))}
+            <p>
+              I take an idea from a first sketch in Figma to a working interface
+              in React. Doing both means the spacing, type and color I choose in
+              the design are the ones that reach the browser.
+            </p>
+            <p>
+              My card is an example. Pick any part of it to see the real values
+              behind it.
+            </p>
+            <div className={styles.actions}>
+              <TagButton as={Link} to="/about" className={styles.moreBtn}>
+                More about me
+              </TagButton>
+              <TagButton tone="quiet" className={styles.letterBtn} onClick={() => setLetterOpen(true)}>
+                <Mail size={18} /> Open letter
+              </TagButton>
             </div>
-            <div className={styles.aboutActions}>
-              <Link to="/about" className={styles.journeyBtn}>
-                More About Me <FiArrowRight />
-              </Link>
-              <button
-                className={styles.letterBtn}
-                onClick={() => setLetterOpen(true)}
-              >
-                <Mail size={18} /> Open Letter
-              </button>
-            </div>
-          </AnimatedSection>
-        </div>
+          </div>
+
+          <InspectCard profile={profile} />
+        </AnimatedSection>
       </div>
 
       <Modal

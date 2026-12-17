@@ -1,0 +1,113 @@
+.slider {
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+
+.testimonial {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.company {
+  color: var(--muted);
+  font: .875rem var(--font-mono);
+}
+
+.testimonial blockquote {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.5;
+}
+
+.controls, .rating {
+  justify-content: flex-start;
+}
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--yellow-deep);
+}
+
+.name,
+.details {
+  display: block;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.details {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: var(--space-md);
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 15px;
+  border: 1px solid var(--lavender-deep);
+  border-radius: 4px;
+  background: var(--lavender);
+  color: var(--text);
+  font: 500 .85rem/1.4 var(--font-mono);
+  cursor: pointer;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dots button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dots button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--muted);
+}
+
+.dots button[aria-current]::before {
+  background: var(--palette-testimonial-slider-background);
+  box-shadow: 0 0 0 3px var(--lavender);
+}
+
+.note,
+.empty {
+  color: var(--muted);
+}
+
+.empty {
+  text-align: center;
+}
+
+.note {
+  font-size: 0.8rem;
+  margin-top: var(--space-sm);
+}
+

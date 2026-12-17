@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, Search, Bell, ExternalLink, LogOut, User, ChevronDown } from "lucide-react";
+import { Menu, Search, Bell, ExternalLink, LogOut, User, ChevronDown } from "../../components/icons/SiteIcons";
 import { useAdminAuth } from "../context/AdminAuthContext";
 
 export default function AdminHeader({ title, onMenuToggle, collapsed }) {
@@ -54,7 +54,7 @@ export default function AdminHeader({ title, onMenuToggle, collapsed }) {
   return (
     <header style={{
       position: "fixed", top: 0, right: 0, left: collapsed ? "var(--admin-sidebar-collapsed)" : "var(--admin-sidebar-w)",
-      height: "var(--admin-header-h)", background: "rgba(255,255,255,0.85)",
+      height: "var(--admin-header-h)", background: "var(--palette-white-85)",
       backdropFilter: "blur(12px)", borderBottom: "1px solid var(--admin-border)",
       zIndex: 50, transition: "left 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -125,7 +125,7 @@ export default function AdminHeader({ title, onMenuToggle, collapsed }) {
               width: 32, height: 32, borderRadius: "50%",
               background: "var(--lavender-deep)", display: "flex",
               alignItems: "center", justifyContent: "center",
-              color: "white", fontSize: "0.75rem", fontWeight: 600,
+              color: "var(--palette-white)", fontSize: "0.75rem", fontWeight: 600,
             }}>
               A
             </div>

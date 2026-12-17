@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { X, Plus } from "lucide-react";
+import { X, Plus } from "../../components/icons/SiteIcons";
 
 export default function TagInput({ tags = [], onChange, placeholder = "Add item...", label }) {
   const [input, setInput] = useState("");
@@ -41,12 +41,12 @@ export default function TagInput({ tags = [], onChange, placeholder = "Add item.
             display: "inline-flex", alignItems: "center", gap: "0.25rem",
             padding: "0.125rem 0.5rem 0.125rem 0.625rem",
             background: "var(--lavender)", borderRadius: "999px",
-            fontSize: "0.75rem", fontWeight: 500, color: "#553c9a",
+            fontSize: "0.75rem", fontWeight: 500, color: "var(--lavender-deep)",
           }}>
             {tag}
             <button onClick={() => removeTag(i)} style={{
               background: "none", border: "none", cursor: "pointer", padding: "1px",
-              display: "flex", color: "#553c9a", opacity: 0.6,
+              display: "flex", color: "var(--lavender-deep)", opacity: 0.6,
             }} aria-label={`Remove ${tag}`}>
               <X size={12} />
             </button>

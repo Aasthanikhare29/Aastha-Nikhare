@@ -2,13 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
+    <link rel="icon" type="image/webp" href="/src/assets/images/expertise-design.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Portfolio of Aastha Nikhare, a UI and Frontend Developer creating colorful, responsive and user-friendly web experiences." />
     <meta property="og:title" content="Aastha Nikhare | UI & Frontend Developer" />
     <meta property="og:description" content="Portfolio of Aastha Nikhare, a UI and Frontend Developer creating colorful, responsive and user-friendly web experiences." />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#FFFCF8" />
+    <meta name="theme-color" content="" />
+    <script>
+      // Resolve the public theme before the first paint.
+      if (!/^\/admin(?:\/|$)/.test(location.pathname)) {
+        let theme;
+        try { theme = localStorage.getItem("portfolio-theme"); } catch {}
+        const saved = theme === "light" || theme === "dark";
+        document.documentElement.dataset.theme = saved ? theme :
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        if (saved) document.documentElement.dataset.themeSaved = "true";
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@300..800&amp;family=Caveat:wght@400;500;600;700&amp;display=swap" />
     <title>Aastha Nikhare | UI & Frontend Developer</title>
   </head>
   <body>

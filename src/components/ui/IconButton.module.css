@@ -25,44 +25,44 @@
 .large { width: 52px; height: 52px; font-size: 1.15rem; }
 
 /* Shapes */
-.circular { border-radius: 50%; }
-.square { border-radius: var(--radius-md); }
+.circular { border-radius: 4px; }
+.square { border-radius: var(--button-radius); }
 
 /* Variants */
 .default {
   background: var(--cream);
   color: var(--muted);
-  border: 1px solid rgba(38,35,43,0.08);
+  border: 1px solid var(--palette-mist-8);
 }
-.default:hover { background: var(--lavender); color: var(--dark); border-color: var(--lavender); }
+.default:hover { background: var(--lavender); color: var(--text); border-color: var(--lavender); }
 
 .soft {
   background: var(--lavender);
-  color: #553c9a;
+  color: var(--lavender-deep);
 }
-.soft:hover { background: #ddd0ff; }
+.soft:hover { background: var(--palette-icon-button-background); }
 
 .outline {
   background: transparent;
   color: var(--muted);
-  border: 1.5px solid var(--border, rgba(38,35,43,0.15));
+  border: 1.5px solid var(--border, var(--palette-mist-15));
 }
-.outline:hover { background: var(--cream); color: var(--dark); border-color: var(--lavender-deep); }
+.outline:hover { background: var(--cream); color: var(--text); border-color: var(--lavender-deep); }
 
 .dark {
-  background: var(--dark);
-  color: var(--white);
+  background: var(--surface-raised);
+  color: var(--text);
 }
-.dark:hover { background: #2d2640; }
+.dark:hover { background: var(--palette-icon-button-background-2); }
 
 .ghost {
   background: transparent;
   color: var(--muted);
 }
-.ghost:hover { background: var(--cream); color: var(--dark); }
+.ghost:hover { background: var(--cream); color: var(--text); }
 
-.pink { background: var(--pink); color: #9b3a6e; }
-.pink:hover { background: #fcd5e5; }
+.pink { background: var(--pink); color: var(--pink-deep); }
+.pink:hover { background: var(--palette-icon-button-background-3); }
 
-.mint { background: var(--mint); color: #276749; }
-.mint:hover { background: #c8f0da; }
+.mint { background: var(--mint); color: var(--mint-deep); }
+.mint:hover { background: var(--palette-icon-button-background-4); }

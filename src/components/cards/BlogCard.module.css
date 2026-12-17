@@ -15,8 +15,6 @@
 .card:hover {
   background: var(--glass-bg-hover);
   border: var(--glass-border-hover);
-  box-shadow: var(--glass-shadow-hover);
-  transform: translateY(-4px);
 }
 
 .imageWrap {
@@ -32,7 +30,6 @@
   transition: transform 0.5s ease;
 }
 
-.card:hover .image { transform: scale(1.04); }
 
 .categoryBadge {
   position: absolute;
@@ -40,7 +37,7 @@
   left: 12px;
   padding: 4px 12px;
   background: var(--lavender);
-  color: #553c9a;
+  color: var(--lavender-deep);
   border-radius: var(--radius-pill);
   font-size: 0.72rem;
   font-weight: 600;
@@ -67,7 +64,7 @@
   font-family: var(--font-heading);
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
   margin-bottom: var(--space-sm);
   line-height: 1.3;
 }

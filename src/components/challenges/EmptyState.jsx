@@ -1,4 +1,4 @@
-import { Flame } from "lucide-react";
+import { Flame } from "../icons/GeometricIcons";
 import styles from "./EmptyState.module.css";
 
 export default function EmptyState({ message = "No items found." }) {

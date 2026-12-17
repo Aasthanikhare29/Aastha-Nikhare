@@ -3,10 +3,10 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   font-weight: 500;
   border: none;
-  border-radius: var(--radius-xl);
+  border-radius: var(--button-radius);
   cursor: pointer;
   transition: var(--transition);
   text-decoration: none;
@@ -42,53 +42,52 @@
 
 /* Primary */
 .primary {
-  background: var(--dark);
-  color: var(--white);
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
 }
-.primary:hover { background: #2d2640; transform: translateY(-1px); box-shadow: var(--shadow-md); }
 
 /* Secondary */
 .secondary {
-  background: var(--white);
-  color: var(--dark);
-  border: 1.5px solid var(--border, rgba(38,35,43,0.12));
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border, var(--palette-mist-12));
 }
 .secondary:hover { background: var(--cream); border-color: var(--lavender-deep); }
 
 /* Outline */
 .outline {
   background: transparent;
-  color: var(--dark);
-  border: 1.5px solid var(--dark);
+  color: var(--text);
+  border: 1.5px solid var(--text);
 }
-.outline:hover { background: var(--dark); color: var(--white); }
+.outline:hover { background: var(--surface-raised); color: var(--text); }
 
 /* Ghost */
 .ghost {
   background: transparent;
   color: var(--muted);
 }
-.ghost:hover { background: var(--cream); color: var(--dark); }
+.ghost:hover { background: var(--cream); color: var(--text); }
 
 /* Soft Pink */
-.softPink { background: var(--pink); color: #9b3a6e; }
-.softPink:hover { background: #fcd5e5; }
+.softPink { background: var(--pink); color: var(--pink-deep); }
+.softPink:hover { background: var(--surface-raised); }
 
 /* Soft Mint */
-.softMint { background: var(--mint); color: #276749; }
-.softMint:hover { background: #c8f0da; }
+.softMint { background: var(--mint); color: var(--mint-deep); }
+.softMint:hover { background: var(--surface-raised); }
 
 /* Soft Lavender */
-.softLavender { background: var(--lavender); color: #553c9a; }
-.softLavender:hover { background: #ddd0ff; }
+.softLavender { background: var(--lavender); color: var(--lavender-deep); }
+.softLavender:hover { background: var(--surface-raised); }
 
 /* Dark */
-.dark { background: #2d2640; color: var(--white); }
-.dark:hover { background: #3d3450; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.dark { background: var(--surface-raised); color: var(--text); }
+.dark:hover { background: var(--surface-raised); }
 
 /* Danger */
-.danger { background: var(--color-error); color: var(--white); }
-.danger:hover { background: #9b2c2c; transform: translateY(-1px); }
+.danger { background: var(--color-error-light); color: var(--color-error); }
+.danger:hover { background: var(--color-error-light); }
 
 /* Text Link */
 .textLink {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Plus, Search, Edit, Eye, Trash2, Star } from "lucide-react";
+import { Plus, Search, Edit, Eye, Trash2, Star } from "../../components/icons/SiteIcons";
 import { caseStudyService, formatDate, slugify, addActivity } from "../services/adminDataService";
 import { caseStudyApi } from "../../services/api";
 import { useApiData } from "../hooks/useApiData";

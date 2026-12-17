@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Plus, Search, Edit, EyeOff, Eye, Trash2, X, Briefcase,
   MapPin, Calendar, ChevronUp, ChevronDown,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { experienceService, addActivity, formatDate } from "../services/adminDataService";
 import { experienceApi } from "../../services/api";
 import { useApiData } from "../hooks/useApiData";
@@ -247,7 +247,7 @@ export default function AdminExperience() {
       {modalOpen && (
         <div
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 9999,
+            position: "fixed", inset: 0, background: "var(--palette-black-40)", zIndex: 9999,
             display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
           }}
           onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}

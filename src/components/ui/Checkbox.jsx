@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "../icons/GeometricIcons";
 import styles from "./Checkbox.module.css";
 
 export default function Checkbox({

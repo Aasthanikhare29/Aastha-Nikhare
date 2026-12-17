@@ -1,4 +1,7 @@
 import styles from "./Loader.module.css";
+import LumaSpin from "./LumaSpin";
+
+export { LumaSpin };
 
 export function Spinner({ size = 24, className = "" }) {
   return (
@@ -44,7 +47,7 @@ export function SkeletonCard({ className = "" }) {
 export function PageLoader({ className = "" }) {
   return (
     <div className={`${styles.pageLoader} ${className}`} aria-label="Loading page" role="status">
-      <Spinner size={36} />
+      <LumaSpin size={52} />
     </div>
   );
 }

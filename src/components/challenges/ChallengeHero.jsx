@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Flame, Search, ArrowDown } from "lucide-react";
+import { Flame, Search, ArrowDown } from "../icons/GeometricIcons";
 import styles from "./ChallengeHero.module.css";
 
 const containerVariants = {

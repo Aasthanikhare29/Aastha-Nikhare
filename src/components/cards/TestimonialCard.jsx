@@ -1,4 +1,4 @@
-import { Quote } from "lucide-react";
+import { Quote } from "../icons/GeometricIcons";
 import styles from "./TestimonialCard.module.css";
 
 export default function TestimonialCard({ quote, name, role, company, avatar, compact = false }) {

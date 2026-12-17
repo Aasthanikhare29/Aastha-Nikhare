@@ -8,20 +8,19 @@
   gap: var(--space-sm);
   font-family: var(--font-handwritten);
   font-size: 1.2rem;
-  color: #e07a5f;
+  color: var(--lavender-deep);
   margin-bottom: var(--space-xl);
 }
 
 .card {
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 2px solid rgba(38, 35, 43, 0.06);
+  border: 2px solid var(--palette-mist-6);
   transition: var(--transition);
 }
 
 .card:hover {
-  box-shadow: var(--shadow-lg);
   border-color: transparent;
 }
 
@@ -45,14 +44,11 @@
   transition: transform 0.6s ease;
 }
 
-.card:hover .image {
-  transform: scale(1.05);
-}
 
 .imageOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(191, 166, 232, 0.1), transparent);
+  background: linear-gradient(135deg, var(--palette-lilac-10), transparent);
   pointer-events: none;
 }
 
@@ -120,7 +116,7 @@
   justify-content: space-between;
   margin-top: var(--space-sm);
   padding-top: var(--space-lg);
-  border-top: 1px solid rgba(38, 35, 43, 0.06);
+  border-top: 1px solid var(--palette-mist-6);
 }
 
 .author {
@@ -132,7 +128,7 @@
 .authorImage {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 4px;
   object-fit: cover;
   border: 2px solid var(--lavender);
 }
@@ -145,7 +141,7 @@
 .authorName {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
 }
 
 .date {
@@ -159,7 +155,7 @@
   gap: 6px;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
   transition: var(--transition-fast);
 }
 
@@ -171,9 +167,6 @@
   color: var(--lavender-deep);
 }
 
-.card:hover .readMore svg {
-  transform: translateX(4px);
-}
 
 @media (max-width: 768px) {
   .link {

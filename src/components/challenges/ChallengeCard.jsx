@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Clock, ArrowRight, Zap, Users } from "lucide-react";
+import { BookOpen, Calendar, Clock, ArrowRight, Zap, Users } from "../icons/GeometricIcons";
 import styles from "./ChallengeCard.module.css";
 
 const pastelAccents = [
@@ -14,9 +14,9 @@ const pastelAccents = [
 ];
 
 const difficultyColors = {
-  Easy: { bg: "var(--mint)", color: "#2d7a4f" },
-  Medium: { bg: "var(--yellow)", color: "#8a6d00" },
-  Hard: { bg: "var(--coral)", color: "#b33a3a" },
+  Easy: { bg: "var(--mint)", color: "var(--mint-deep)" },
+  Medium: { bg: "var(--yellow)", color: "var(--yellow-deep)" },
+  Hard: { bg: "var(--coral)", color: "var(--color-error)" },
 };
 
 export default function ChallengeCard({ challenge, index = 0 }) {
@@ -32,7 +32,6 @@ export default function ChallengeCard({ challenge, index = 0 }) {
     <motion.article
       className={styles.card}
       style={{ "--card-accent": accent }}
-      whileHover={{ y: -6 }}
       transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
     >
       <Link to={`/blog/${challenge.slug}`} className={styles.link}>
@@ -56,8 +55,8 @@ export default function ChallengeCard({ challenge, index = 0 }) {
         </div>
         <div className={styles.content}>
           <div className={styles.meta}>
-            <span className={styles.category}>{challenge.category}</span>
-            <span className={styles.date}>{formattedDate}</span>
+            <span className={styles.category}><BookOpen size={15} />{challenge.category}</span>
+            <span className={styles.date}><Calendar size={15} />{formattedDate}</span>
           </div>
           <h3 className={styles.title}>{challenge.title}</h3>
           <p className={styles.excerpt}>{challenge.excerpt}</p>

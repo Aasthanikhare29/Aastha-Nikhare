@@ -35,7 +35,9 @@ export function AdminAuthProvider({ children }) {
       setUser(userData);
       return { success: true };
     } catch (err) {
-      const msg = err.response?.data?.message || "Invalid email or password. Please try again.";
+      const msg = err.response
+        ? err.response.data?.message || "Sign-in failed. Please try again."
+        : "Could not reach the sign-in server. Make sure the backend is running.";
       return { success: false, error: msg };
     }
   }, []);

@@ -6,8 +6,8 @@
 .right { text-align: right; margin-left: auto; }
 
 .eyebrow {
-  font-family: var(--font-handwritten);
-  font-size: 1.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--lavender-deep);
   display: block;
@@ -18,7 +18,7 @@
   font-family: var(--font-heading);
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 700;
-  color: var(--dark);
+  color: var(--text);
   letter-spacing: -0.03em;
   line-height: 1.15;
   margin-bottom: var(--space-md);
@@ -39,5 +39,5 @@
 }
 
 .dark .eyebrow { color: var(--pink-deep); }
-.dark .title { color: var(--white); }
-.dark .description { color: rgba(255,255,255,0.6); }
+.dark .title { color: var(--text); }
+.dark .description { color: var(--palette-white-60); }

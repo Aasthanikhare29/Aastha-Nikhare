@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FiSend, FiMail, FiLinkedin, FiGithub, FiMapPin } from "react-icons/fi";
-import { Sprout } from "lucide-react";
+import { FiSend, FiMail, FiLinkedin, FiGithub, FiMapPin } from "../icons/GeometricIcons";
+import { Sprout } from "../icons/GeometricIcons";
 import AnimatedSection from "../common/AnimatedSection";
 import { publicProfileService, publicSocialService, addActivity } from "../../admin/services/adminDataService";
+import { usePublicData } from "../../hooks/usePublicData";
 import { contactApi } from "../../services/api";
 import styles from "./Contact.module.css";
 
@@ -15,9 +16,11 @@ function useProfile() {
     const handler = () => setVersion((v) => v + 1);
     window.addEventListener("storage", handler);
     window.addEventListener("profileUpdated", handler);
+    window.addEventListener("portfolio:data", handler);
     return () => {
       window.removeEventListener("storage", handler);
       window.removeEventListener("profileUpdated", handler);
+      window.removeEventListener("portfolio:data", handler);
     };
   }, []);
 
@@ -26,7 +29,7 @@ function useProfile() {
 
 export default function Contact() {
   const profile = useProfile();
-  const [socialLinks] = useState(() => publicSocialService.getAll());
+  const socialLinks = usePublicData(() => publicSocialService.getAll());
 
   const [formData, setFormData] = useState({
     name: "",

@@ -1,30 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&family=Caveat:wght@400;500;600;700&display=swap');
+@import "./palette.css";
 
 :root {
-  --pink: #FFE4EF;
-  --peach: #FFE0D4;
-  --mint: #E0F7EB;
-  --lavender: #EDE4FF;
-  --blue: #E3EEFF;
-  --yellow: #FFF5CC;
-  --coral: #FFD6D0;
-  --sage: #E4EDDB;
-  --cream: #FAFAF8;
-  --white: #FFFFFF;
-  --dark: #1A1625;
-  --muted: #6B6574;
-  --light-muted: #A09AAB;
+  color-scheme: dark;
+  --canvas: #0C0B13;
+  --violet: #664EAE;
+  --indigo: #1A0554;
+  --accent: #EAC76B;
+  --lavender-deep: #C4A8FF;
+  --surface: #13101f;
+  --surface-raised: #211938;
+  --line: rgb(196 168 255 / 0.2);
+  --on-accent: var(--canvas);
+  /* Filled gold buttons. --accent is the gold that is readable as text. */
+  --accent-fill: var(--accent);
+  --on-accent-fill: var(--canvas);
+  --accent-fill-hover: var(--canvas);
+  --cream: var(--canvas);
+  --text: #f7f5ff;
+  --muted: #c0bacf;
+  --light-muted: #a49bb9;
 
-  --pink-deep: #F0A9C9;
-  --peach-deep: #F0B99E;
-  --mint-deep: #8DD8AD;
-  --lavender-deep: #BFA6E8;
-  --blue-deep: #A6C4F0;
-  --yellow-deep: #F0E07A;
+  /* Existing component color variants */
+  --lavender: var(--indigo);
+  --pink: #271947;
+  --peach: #332a20;
+  --mint: #1e1934;
+  --blue: #191539;
+  --yellow: #342b19;
+  --coral: #30203d;
+  --sage: #211b31;
+  --pink-deep: var(--lavender-deep);
+  --peach-deep: var(--accent);
+  --mint-deep: var(--lavender-deep);
+  --blue-deep: var(--lavender-deep);
+  --yellow-deep: var(--accent);
 
-  --font-heading: 'Sora', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-handwritten: 'Caveat', cursive;
+  --font-mono: 'Geist Mono', Consolas, 'Liberation Mono', monospace;
+  --font-heading: var(--font-mono);
+  --font-body: 'Geist', 'Segoe UI', sans-serif;
+  --font-handwritten: var(--font-mono);
+  --section-title: clamp(1.6rem, 2.6vw, 2.25rem);
 
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -37,27 +52,28 @@
   --space-5xl: 8rem;
   --space-6xl: 10rem;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
-  --radius-full: 50%;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --button-radius: var(--radius-md);
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-full: 4px;
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.08);
   --shadow-hover: 0 20px 64px rgba(0, 0, 0, 0.1);
 
-  --radius-pill: 999px;
+  --radius-pill: 4px;
 
-  --color-success: #2f855a;
-  --color-success-light: #c6f6d5;
-  --color-warning: #b7791f;
-  --color-warning-light: #fefcbf;
-  --color-error: #c53030;
-  --color-error-light: #fed7d7;
-  --color-info: #2b6cb0;
-  --color-info-light: #bee3f8;
+  --color-success: #9de6b8;
+  --color-success-light: #1d352e;
+  --color-warning: #f4d983;
+  --color-warning-light: #3a3221;
+  --color-error: #ffabb1;
+  --color-error-light: #3c252e;
+  --color-info: #aad3ff;
+  --color-info-light: #23324b;
 
   --max-width: 1140px;
   --nav-height: 72px;
@@ -67,21 +83,73 @@
   --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ── Glassmorphism tokens ── */
-  /* Light surface (on white/cream backgrounds) */
-  --glass-bg:            rgba(255, 255, 255, 0.60);
-  --glass-bg-hover:      rgba(255, 255, 255, 0.80);
-  --glass-border:        1px solid rgba(255, 255, 255, 0.70);
-  --glass-border-hover:  1px solid rgba(255, 255, 255, 0.90);
+  --glass-bg:            rgb(19 16 31 / 0.92);
+  --glass-bg-hover:      rgb(33 25 56 / 0.96);
+  --glass-border:        1px solid var(--line);
+  --glass-border-hover:  1px solid rgb(196 168 255 / 0.27);
   --glass-blur:          blur(16px);
   --glass-shadow:        0 4px 24px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.04);
   --glass-shadow-hover:  0 16px 48px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.06);
 
   /* Dark surface (on dark/colored backgrounds) */
-  --glass-dark-bg:           rgba(26, 22, 37, 0.55);
-  --glass-dark-bg-hover:     rgba(26, 22, 37, 0.70);
+  --glass-dark-bg:           rgba(12, 11, 19, 0.55);
+  --glass-dark-bg-hover:     rgba(12, 11, 19, 0.70);
   --glass-dark-border:       1px solid rgba(255, 255, 255, 0.10);
   --glass-dark-border-hover: 1px solid rgba(255, 255, 255, 0.20);
   --glass-dark-shadow:       0 4px 24px rgba(0, 0, 0, 0.20), 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #faf9fe;
+  --surface: #fff;
+  --surface-raised: #eee9fa;
+  --indigo: #e7defb;
+  --accent: #825900;
+  --on-accent: #fff;
+  --accent-fill: #f0c95c;
+  --on-accent-fill: #1b1330;
+  --accent-fill-hover: #1b1330;
+
+  /* These are pale tints for dark surfaces, so light surfaces need ink versions. */
+  --palette-mist-4: rgb(55 30 107 / 0.1);
+  --palette-mist-6: rgb(55 30 107 / 0.14);
+  --palette-mist-8: rgb(55 30 107 / 0.16);
+  --palette-mist-10: rgb(55 30 107 / 0.18);
+  --palette-mist-12: rgb(55 30 107 / 0.24);
+  --palette-mist-15: rgb(55 30 107 / 0.28);
+  --palette-mist-20: rgb(55 30 107 / 0.42);
+  --palette-git-hub-activity-intensity: #ebe6f5;
+  --palette-git-hub-activity-intensity-2: #cdbbee;
+  --palette-git-hub-activity-intensity-3: #a98ade;
+  --palette-git-hub-activity-intensity-4: #7f5cc4;
+  --lavender-deep: #58379f;
+  --line: rgb(55 30 107 / 19%);
+  --text: #1b1330;
+  --muted: #514966;
+  --light-muted: #685e7c;
+  --pink: #f2e7fc;
+  --peach: #fff0da;
+  --mint: #e8f5ef;
+  --blue: #e7edfc;
+  --yellow: #fff3cd;
+  --coral: #fbe6ee;
+  --sage: #eaf3e9;
+  --color-success: #14633b;
+  --color-success-light: #e4f7eb;
+  --color-warning: #775200;
+  --color-warning-light: var(--yellow);
+  --color-error: #ab2034;
+  --color-error-light: #ffebed;
+  --color-info: #234d9c;
+  --color-info-light: var(--blue);
+  --glass-bg: rgb(255 255 255 / 92%);
+  --glass-bg-hover: rgb(244 239 255 / 96%);
+  --glass-border-hover: 1px solid var(--violet);
+  --glass-dark-bg: var(--glass-bg);
+  --glass-dark-bg-hover: var(--glass-bg-hover);
+  --glass-dark-border: var(--glass-border);
+  --glass-dark-border-hover: var(--glass-border-hover);
 }
 
 *,
@@ -102,6 +170,17 @@ body,
 #root {
   width: 100%;
   min-height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-entrance {
+    animation: page-entrance 280ms ease-out;
+  }
+}
+
+@keyframes page-entrance {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }
 
 main,
@@ -129,15 +208,8 @@ footer {
 body {
   font-family: var(--font-body);
   font-weight: 400;
-  color: var(--dark);
-  /* Soft mesh gradient backdrop — glass surfaces blur against this */
-  background-color: var(--white);
-  background-image:
-    radial-gradient(ellipse 70% 50% at 15%  20%, rgba(237, 228, 255, 0.55) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 45% at 85%  10%, rgba(255, 228, 239, 0.45) 0%, transparent 55%),
-    radial-gradient(ellipse 55% 40% at 50%  90%, rgba(224, 247, 235, 0.40) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 35% at 80%  70%, rgba(227, 238, 255, 0.35) 0%, transparent 50%);
-  background-attachment: fixed;
+  color: var(--text);
+  background-color: var(--canvas);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -154,12 +226,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.035em;
 }
 
 h2 {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
@@ -191,6 +263,7 @@ button {
   font-weight: 500;
   cursor: pointer;
   border: none;
+  border-radius: var(--button-radius);
   background: none;
   font-size: inherit;
 }
@@ -290,14 +363,14 @@ ul {
 }
 
 ::selection {
-  background-color: var(--lavender);
-  color: var(--dark);
+  background-color: var(--violet);
+  color: var(--palette-white);
 }
 
 :focus-visible {
-  outline: 3px solid var(--lavender-deep);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 ::placeholder {
@@ -355,4 +428,30 @@ ul {
   50% { transform: scale(1.05); }
   70% { transform: scale(0.9); }
   100% { transform: scale(1); opacity: 1; }
+}
+
+.page-loading {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
+}
+
+/* Capture the final colors before revealing the new theme. */
+:root[data-theme-swipe] * {
+  transition: none !important;
+}
+
+:root[data-theme-swipe]::view-transition-old(root),
+:root[data-theme-swipe]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-swipe]::view-transition-new(root) {
+  animation: theme-swipe 880ms cubic-bezier(.42, 0, .28, 1) both;
+}
+
+@keyframes theme-swipe {
+  from { clip-path: circle(0px at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(150% at var(--theme-x) var(--theme-y)); }
 }

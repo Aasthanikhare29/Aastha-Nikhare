@@ -1,5 +1,5 @@
-import { FiGithub, FiLinkedin, FiMail, FiArrowRight } from "react-icons/fi";
-import { Download, ArrowRight, ArrowLeft } from "lucide-react";
+import { FiGithub, FiLinkedin, FiMail, FiArrowRight } from "../icons/GeometricIcons";
+import { Download, ArrowRight, ArrowLeft } from "../icons/GeometricIcons";
 import { motion } from "framer-motion";
 import Button from "../ui/Button";
 import Badge from "../ui/Badge";
@@ -26,7 +26,7 @@ export function PortfolioHero({ eyebrow, title, description, primaryAction, seco
             <p className={styles.portfolioDesc}>{description || "I'm a UI and Frontend Developer who enjoys transforming ideas into colorful, responsive and easy-to-use digital experiences."}</p>
             <div className={styles.portfolioButtons}>
               <Button variant="primary" size="large" iconRight={<FiArrowRight />}>{primaryAction || "View My Projects"}</Button>
-              <Button variant="secondary" size="large" iconLeft={<Download />}>{secondaryAction || "Download Resume"}</Button>
+              <Button variant="secondary" size="large" iconLeft={<Download />}>{secondaryAction || "Download file"}</Button>
             </div>
             <div className={styles.socialRow}>
               <div className={styles.socialDivider} />

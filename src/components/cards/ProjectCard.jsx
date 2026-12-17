@@ -1,46 +1,61 @@
-import { FiExternalLink, FiGithub } from "react-icons/fi";
+import { Calendar, FiExternalLink, FiGithub, GeometricFolder } from "../icons/GeometricIcons";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import Badge from "../ui/Badge";
+import TagButton from "../ui/TagButton";
 import styles from "./ProjectCard.module.css";
 
-export default function ProjectCard({ project, compact = false, featured = false }) {
+export default function ProjectCard({ project, compact = false }) {
+  const technologies = project.technologies || [];
+  const label = [project.category, project.year].filter(Boolean).join(" · ");
+  const liveUrl = project.liveUrl && project.liveUrl !== "#" ? project.liveUrl : null;
+  const githubUrl =
+    project.githubUrl && project.githubUrl !== "#" ? project.githubUrl : null;
+
   return (
-    <div className={`${styles.card} ${compact ? styles.compact : ""} ${featured ? styles.featured : ""}`}>
-      <Link to={`/projects/${project.id}`} className={styles.cardLink}>
+    <article className={styles.card}>
+      <Link
+        to={`/projects/${project.id}`}
+        className={styles.cardLink}
+        aria-label={`View case study for ${project.title}`}
+      >
         <div className={styles.imageWrap}>
-          <img src={project.image} alt={project.title} className={styles.image} loading="lazy" />
-          <span className={styles.category}>{project.category}</span>
+          <img
+            src={project.coverImage || project.image}
+            alt=""
+            className={styles.image}
+            loading="lazy"
+          />
+          {label && (
+            <span className={styles.category}>
+              {project.category ? <GeometricFolder size={16} /> : <Calendar size={16} />}
+              {label}
+            </span>
+          )}
         </div>
         <div className={styles.content}>
           <h3 className={styles.title}>{project.title}</h3>
-          {!compact && <p className={styles.desc}>{project.description}</p>}
+          {!compact && (
+            <p className={styles.desc}>{project.shortDescription || project.shortSummary || project.description}</p>
+          )}
           <div className={styles.tags}>
-            {project.technologies.slice(0, compact ? 3 : 5).map((tech) => (
+            {(compact ? technologies.slice(0, 3) : technologies).map((tech) => (
               <Badge key={tech} variant="soft" color="lavender" size="small">{tech}</Badge>
             ))}
           </div>
-          <div className={styles.actions}>
-            {project.liveUrl && (
-              <span className={styles.action} onClick={(e) => e.stopPropagation()}>
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                  <FiExternalLink size={14} /> Live
-                </a>
-              </span>
-            )}
-            {project.githubUrl && (
-              <span className={styles.action} onClick={(e) => e.stopPropagation()}>
-                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                  <FiGithub size={14} /> Code
-                </a>
-              </span>
-            )}
-            <span className={styles.caseStudy}>
-              Case Study <ArrowRight size={14} />
-            </span>
-          </div>
         </div>
       </Link>
-    </div>
+      <div className={styles.actions}>
+        {liveUrl && (
+          <TagButton as="a" tone="quiet" className={styles.actionBtn} href={liveUrl} target="_blank" rel="noopener noreferrer">
+            <FiExternalLink size={14} /> Live
+          </TagButton>
+        )}
+        {githubUrl && (
+          <TagButton as="a" tone="quiet" className={styles.actionBtn} href={githubUrl} target="_blank" rel="noopener noreferrer">
+            <FiGithub size={14} /> Code
+          </TagButton>
+        )}
+      </div>
+    </article>
   );
 }

@@ -1,10 +1,12 @@
+import { colors } from "../../styles/colors.js";
 import { useState, useEffect } from "react";
 import {
   Settings as SettingsIcon, Palette, Search, Layout, Save,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { portfolioStorageService, addActivity } from "../services/adminDataService";
 import ImageUploader from "../components/ImageUploader";
 import TagInput from "../components/TagInput";
+import AdminLoader from "../components/AdminLoader";
 import { useToast } from "../context/ToastContext";
 
 const sections = [
@@ -29,7 +31,7 @@ export default function AdminSettings() {
     setSettings(JSON.parse(JSON.stringify(portfolioStorageService.getSettings())));
   }, []);
 
-  if (!settings) return <div className="admin-loading"><div className="admin-spinner" /></div>;
+  if (!settings) return <AdminLoader />;
 
   const handleChange = (section, field, value) => {
     setSettings((prev) => {
@@ -90,21 +92,21 @@ export default function AdminSettings() {
             <label className="admin-form-label">Primary Color</label>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               <input type="color" value={settings.appearance.primaryColor} onChange={(e) => handleChange("appearance", "primaryColor", e.target.value)} style={{ width: 40, height: 40, border: "1px solid var(--admin-border)", borderRadius: "var(--radius-sm)", cursor: "pointer", padding: 0, background: "none" }} />
-              <input className="admin-input" type="text" value={settings.appearance.primaryColor} onChange={(e) => handleChange("appearance", "primaryColor", e.target.value)} placeholder="#1A1625" style={{ flex: 1 }} />
+              <input className="admin-input" type="text" value={settings.appearance.primaryColor} onChange={(e) => handleChange("appearance", "primaryColor", e.target.value)} placeholder={colors.plum} style={{ flex: 1 }} />
             </div>
           </div>
           <div className="admin-form-group">
             <label className="admin-form-label">Secondary Color</label>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               <input type="color" value={settings.appearance.secondaryColor} onChange={(e) => handleChange("appearance", "secondaryColor", e.target.value)} style={{ width: 40, height: 40, border: "1px solid var(--admin-border)", borderRadius: "var(--radius-sm)", cursor: "pointer", padding: 0, background: "none" }} />
-              <input className="admin-input" type="text" value={settings.appearance.secondaryColor} onChange={(e) => handleChange("appearance", "secondaryColor", e.target.value)} placeholder="#BFA6E8" style={{ flex: 1 }} />
+              <input className="admin-input" type="text" value={settings.appearance.secondaryColor} onChange={(e) => handleChange("appearance", "secondaryColor", e.target.value)} placeholder={colors.lilac} style={{ flex: 1 }} />
             </div>
           </div>
           <div className="admin-form-group">
             <label className="admin-form-label">Background Color</label>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               <input type="color" value={settings.appearance.backgroundColor} onChange={(e) => handleChange("appearance", "backgroundColor", e.target.value)} style={{ width: 40, height: 40, border: "1px solid var(--admin-border)", borderRadius: "var(--radius-sm)", cursor: "pointer", padding: 0, background: "none" }} />
-              <input className="admin-input" type="text" value={settings.appearance.backgroundColor} onChange={(e) => handleChange("appearance", "backgroundColor", e.target.value)} placeholder="#FFFFFF" style={{ flex: 1 }} />
+              <input className="admin-input" type="text" value={settings.appearance.backgroundColor} onChange={(e) => handleChange("appearance", "backgroundColor", e.target.value)} placeholder={colors.white} style={{ flex: 1 }} />
             </div>
           </div>
           <div className="admin-form-group">

@@ -1,5 +1,5 @@
 .process {
-  background: rgba(224, 247, 235, 0.15);
+  background: var(--palette-process-background);
   padding: var(--space-3xl) 0;
 }
 
@@ -58,12 +58,12 @@
 .dot {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px var(--palette-black-8);
   transition: var(--transition);
 }
 
@@ -71,12 +71,11 @@
   font-family: var(--font-heading);
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--white);
+  color: var(--text);
 }
 
 .step:hover .dot {
-  transform: scale(1.1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 16px var(--palette-black-10);
 }
 
 .stepContent {
@@ -126,8 +125,6 @@
 
   .step:hover {
     background: var(--glass-bg-hover);
-    transform: translateY(-3px);
-    box-shadow: var(--glass-shadow-hover);
   }
 
   .dot {

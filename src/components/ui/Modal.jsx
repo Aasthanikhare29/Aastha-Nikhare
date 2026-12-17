@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { X } from "../icons/GeometricIcons";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./Modal.module.css";
 

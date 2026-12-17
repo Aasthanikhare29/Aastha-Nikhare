@@ -1,19 +1,18 @@
-import { Link } from "react-router-dom";
-import { FiArrowRight } from "react-icons/fi";
-import { Code, Palette, Wrench, Lightbulb } from "lucide-react";
+import { Code, Palette, Wrench, Lightbulb } from "../icons/GeometricIcons";
 import AnimatedSection from "../common/AnimatedSection";
+import { usePublicData } from "../../hooks/usePublicData";
 import { publicSkillService } from "../../admin/services/adminDataService";
 import styles from "./Skills.module.css";
 
-const skillGroups = publicSkillService.getGrouped();
 const iconMap = { Frontend: Code, Design: Palette, "UI/UX": Palette, Tools: Wrench, "Soft Skills": Lightbulb, Other: Code };
 const colorMap = { Frontend: styles.blue, Design: styles.pink, "UI/UX": styles.pink, Tools: styles.mint, "Soft Skills": styles.lavender, Other: styles.blue };
 
-const categories = Object.entries(skillGroups).map(([title, skills]) => ({
-  icon: iconMap[title] || Code, title, skills, color: colorMap[title] || styles.blue,
-}));
-
 export default function Skills() {
+  const skillGroups = usePublicData(() => publicSkillService.getGrouped());
+  const categories = Object.entries(skillGroups).map(([title, skills]) => ({
+    icon: iconMap[title] || Code, title, skills, color: colorMap[title] || styles.blue,
+  }));
+
   return (
     <section className={styles.skills} id="skills">
       <div className="container">
@@ -49,11 +48,6 @@ export default function Skills() {
           ))}
         </div>
 
-        <AnimatedSection className={styles.viewAll}>
-          <Link to="/skills" className={styles.viewAllLink}>
-            View All Skills <FiArrowRight />
-          </Link>
-        </AnimatedSection>
       </div>
     </section>
   );

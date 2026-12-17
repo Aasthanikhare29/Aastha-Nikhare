@@ -1,5 +1,5 @@
-import { Link2 } from "lucide-react";
-import { FaLinkedinIn, FaXTwitter, FaFacebookF, FaWhatsapp } from "react-icons/fa6";
+import { Link2 } from "../icons/GeometricIcons";
+import { FaLinkedinIn, FaXTwitter, FaFacebookF, FaWhatsapp } from "../icons/GeometricIcons";
 import styles from "./ShareButtons.module.css";
 
 export default function ShareButtons({ url, title, vertical = false }) {

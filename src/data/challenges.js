@@ -497,6 +497,7 @@ export function getFeaturedChallenge() {
 
 export function getAdjacentChallenges(slug) {
   const index = challenges.findIndex((c) => c.slug === slug);
+  if (index === -1) return { prev: null, next: null };
   const prev = index < challenges.length - 1 ? challenges[index + 1] : null;
   const next = index > 0 ? challenges[index - 1] : null;
   return { prev, next };

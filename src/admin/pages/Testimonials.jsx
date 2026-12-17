@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import {
   Plus, Search, Star, Edit, Trash2, Eye, EyeOff, CheckCircle, XCircle,
   MessageSquareQuote, ChevronDown, Filter,
-} from "lucide-react";
+  X,
+} from "../../components/icons/SiteIcons";
 import { testimonialService, formatDate, addActivity } from "../services/adminDataService";
 import { testimonialApi } from "../../services/api";
 import { useApiData } from "../hooks/useApiData";
@@ -262,7 +263,7 @@ export default function AdminTestimonials() {
 
       {modalOpen && (
         <div style={{
-          position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 9999,
+          position: "fixed", inset: 0, background: "var(--palette-black-40)", zIndex: 9999,
           display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
           overflow: "auto",
         }} onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}>
@@ -275,7 +276,7 @@ export default function AdminTestimonials() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
               <h3 style={{ fontSize: "1.05rem", fontWeight: 600 }}>{editing ? "Edit Testimonial" : "Add Testimonial"}</h3>
               <button onClick={() => setModalOpen(false)} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", color: "var(--admin-text-secondary)" }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <X size={18} />
               </button>
             </div>
 

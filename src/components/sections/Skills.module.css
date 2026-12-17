@@ -43,7 +43,7 @@
   align-items: center;
   gap: var(--space-md);
   padding-bottom: var(--space-lg);
-  border-bottom: 1px solid rgba(38, 35, 43, 0.06);
+  border-bottom: 1px solid var(--palette-mist-6);
 }
 
 .categoryIcon {
@@ -81,19 +81,15 @@
   cursor: default;
 }
 
-.skillTag:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-}
 
-.pink { background: var(--pink); color: var(--dark); }
-.peach { background: var(--peach); color: var(--dark); }
-.mint { background: var(--mint); color: var(--dark); }
-.lavender { background: var(--lavender); color: var(--dark); }
-.blue { background: var(--blue); color: var(--dark); }
-.yellow { background: var(--yellow); color: var(--dark); }
-.coral { background: var(--coral); color: var(--dark); }
-.sage { background: var(--sage); color: var(--dark); }
+.pink { background: var(--pink); color: var(--text); }
+.peach { background: var(--peach); color: var(--text); }
+.mint { background: var(--mint); color: var(--text); }
+.lavender { background: var(--lavender); color: var(--text); }
+.blue { background: var(--blue); color: var(--text); }
+.yellow { background: var(--yellow); color: var(--text); }
+.coral { background: var(--coral); color: var(--text); }
+.sage { background: var(--sage); color: var(--text); }
 
 .viewAll {
   text-align: center;
@@ -105,9 +101,9 @@
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-xl);
-  background: var(--dark);
-  color: var(--white);
-  border-radius: 100px;
+  background: var(--surface-raised);
+  color: var(--text);
+  border-radius: var(--button-radius);
   font-size: 0.85rem;
   font-weight: 600;
   transition: var(--transition);
@@ -115,8 +111,6 @@
 
 .viewAllLink:hover {
   background: var(--muted);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 @media (max-width: 768px) {

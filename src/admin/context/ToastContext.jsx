@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback } from "react";
-import { CheckCircle, XCircle, AlertTriangle, Info, X } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Info, X } from "../../components/icons/SiteIcons";
 
 const ToastContext = createContext(null);
 
@@ -8,13 +8,6 @@ const icons = {
   error: XCircle,
   warning: AlertTriangle,
   info: Info,
-};
-
-const colors = {
-  success: { bg: "#E0F7EB", border: "#8DD8AD", text: "#276749", icon: "#2f855a" },
-  error: { bg: "#FFE4EF", border: "#F0A9C9", text: "#9b2c2c", icon: "#c53030" },
-  warning: { bg: "#FFF5CC", border: "#F0E07A", text: "#975a16", icon: "#b7791f" },
-  info: { bg: "#E3EEFF", border: "#A6C4F0", text: "#2a4365", icon: "#2b6cb0" },
 };
 
 export function ToastProvider({ children }) {
@@ -43,17 +36,17 @@ export function ToastProvider({ children }) {
       }}>
         {toasts.map(toast => {
           const Icon = icons[toast.type];
-          const c = colors[toast.type];
+          const color = `var(--color-${toast.type})`;
           return (
             <div key={toast.id} style={{
-              background: c.bg, border: `1.5px solid ${c.border}`, borderRadius: "12px",
+              background: `var(--color-${toast.type}-light)`, border: `1.5px solid ${color}`, borderRadius: "12px",
               padding: "12px 16px", display: "flex", alignItems: "center", gap: "10px",
-              boxShadow: "0 4px 24px rgba(0,0,0,0.08)", animation: "slideInRight 0.3s ease"
+              boxShadow: "0 4px 24px var(--palette-black-8)", animation: "slideInRight 0.3s ease"
             }}>
-              <Icon size={18} color={c.icon} style={{ flexShrink: 0 }} />
-              <span style={{ flex: 1, fontSize: "0.875rem", color: c.text, fontWeight: 500 }}>{toast.message}</span>
+              <Icon size={18} style={{ color, flexShrink: 0 }} />
+              <span style={{ flex: 1, fontSize: "0.875rem", color, fontWeight: 500 }}>{toast.message}</span>
               <button onClick={() => removeToast(toast.id)} style={{
-                background: "none", border: "none", cursor: "pointer", padding: "2px", color: c.text, opacity: 0.6
+                background: "none", border: "none", cursor: "pointer", padding: "2px", color, opacity: 0.6
               }} aria-label="Dismiss">
                 <X size={14} />
               </button>

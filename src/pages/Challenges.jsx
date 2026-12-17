@@ -1,6 +1,6 @@
-import { useState, useMemo, useRef } from "react";
-import challenges, { categories, getFeaturedChallenge } from "../data/challenges";
-import ChallengeHero from "../components/challenges/ChallengeHero";
+import { useState, useMemo } from "react";
+import { publicBlogService } from "../services/publicBlogService";
+import { usePublicData } from "../hooks/usePublicData";
 import FeaturedChallenge from "../components/challenges/FeaturedChallenge";
 import ChallengeSearch from "../components/challenges/ChallengeSearch";
 import ChallengeCategories from "../components/challenges/ChallengeCategories";
@@ -17,24 +17,32 @@ export default function Challenges() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
-  const latestRef = useRef(null);
 
-  const featured = getFeaturedChallenge();
+  const posts = usePublicData(() => publicBlogService.getAll());
+
+  const featured = useMemo(
+    () => posts.find((p) => p.featured) || posts[0] || null,
+    [posts]
+  );
+
+  const categories = useMemo(() => {
+    const cats = [...new Set(posts.map((p) => p.category).filter(Boolean))].sort();
+    return ["All", ...cats];
+  }, [posts]);
 
   const filtered = useMemo(() => {
-    return challenges.filter((c) => {
+    const query = search.toLowerCase();
+    return posts.filter((c) => {
       const matchesSearch =
-        !search ||
-        c.title.toLowerCase().includes(search.toLowerCase()) ||
-        c.excerpt.toLowerCase().includes(search.toLowerCase()) ||
-        c.tags.some((t) =>
-          t.toLowerCase().includes(search.toLowerCase())
-        );
+        !query ||
+        (c.title || "").toLowerCase().includes(query) ||
+        (c.excerpt || "").toLowerCase().includes(query) ||
+        (c.tags || []).some((t) => String(t).toLowerCase().includes(query));
       const matchesCategory =
         activeCategory === "All" || c.category === activeCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [search, activeCategory]);
+  }, [posts, search, activeCategory]);
 
   const totalPages = Math.ceil(filtered.length / POSTS_PER_PAGE);
   const paginated = filtered.slice(
@@ -52,17 +60,13 @@ export default function Challenges() {
     setCurrentPage(1);
   };
 
-  const scrollToChallenges = () => {
-    latestRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     <div className={styles.page}>
-      <ChallengeHero onScrollToChallenges={scrollToChallenges} />
+      <h1 className="visually-hidden">Blog &amp; Writeups</h1>
 
       <FeaturedChallenge challenge={featured} />
 
-      <section className={styles.content} ref={latestRef}>
+      <section className={styles.content}>
         <div className="container">
           <AnimatedSection>
             <div className={styles.searchSection}>

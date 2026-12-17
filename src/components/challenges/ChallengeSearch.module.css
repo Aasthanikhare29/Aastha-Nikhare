@@ -17,17 +17,17 @@
   width: 100%;
   padding: 14px 48px 14px 46px;
   border-radius: var(--radius-xl);
-  border: 2px solid rgba(38, 35, 43, 0.08);
-  background: var(--white);
+  border: 2px solid var(--palette-mist-8);
+  background: var(--surface);
   font-size: 0.9rem;
-  color: var(--dark);
+  color: var(--text);
   transition: var(--transition);
   outline: none;
 }
 
 .input:focus {
   border-color: var(--lavender-deep);
-  box-shadow: 0 0 0 4px rgba(191, 166, 232, 0.15);
+  box-shadow: 0 0 0 4px var(--palette-lilac-15);
 }
 
 .clear {
@@ -40,7 +40,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--cream);
   color: var(--muted);
   cursor: pointer;
@@ -50,5 +50,5 @@
 
 .clear:hover {
   background: var(--pink);
-  color: var(--dark);
+  color: var(--text);
 }

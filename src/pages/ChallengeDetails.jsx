@@ -1,7 +1,8 @@
 import { useParams, Link } from "react-router-dom";
 import { useEffect, useMemo } from "react";
-import { ArrowLeft, Calendar, Clock, ChevronLeft, ChevronRight, Zap, Users, Trophy } from "lucide-react";
-import { getChallengeBySlug, getRelatedChallenges, getAdjacentChallenges } from "../data/challenges";
+import { ArrowLeft, Calendar, Clock, ChevronLeft, ChevronRight, Zap, Users, Trophy } from "../components/icons/GeometricIcons";
+import { publicBlogService } from "../services/publicBlogService";
+import { usePublicData } from "../hooks/usePublicData";
 import ScrollProgress from "../components/challenges/ScrollProgress";
 import TableOfContents from "../components/challenges/TableOfContents";
 import ShareButtons from "../components/challenges/ShareButtons";
@@ -15,23 +16,26 @@ import AnimatedSection from "../components/common/AnimatedSection";
 import styles from "./ChallengeDetails.module.css";
 
 const difficultyColors = {
-  Easy: { bg: "var(--mint)", color: "#2d7a4f" },
-  Medium: { bg: "var(--yellow)", color: "#8a6d00" },
-  Hard: { bg: "var(--coral)", color: "#b33a3a" },
+  Easy: { bg: "var(--mint)", color: "var(--mint-deep)" },
+  Medium: { bg: "var(--yellow)", color: "var(--yellow-deep)" },
+  Hard: { bg: "var(--coral)", color: "var(--color-error)" },
 };
 
 export default function ChallengeDetails() {
   const { slug } = useParams();
-  const challenge = getChallengeBySlug(slug);
+  const challenge = usePublicData(
+    () => (slug ? publicBlogService.getBySlug(slug) : null),
+    [slug]
+  );
 
   const related = useMemo(
-    () => (challenge ? getRelatedChallenges(challenge, 3) : []),
+    () => (challenge ? publicBlogService.getRelated(challenge, 3) : []),
     [challenge]
   );
 
   const { prev, next } = useMemo(
-    () => (slug ? getAdjacentChallenges(slug) : { prev: null, next: null }),
-    [slug]
+    () => (slug ? publicBlogService.getAdjacent(slug) : { prev: null, next: null }),
+    [slug, challenge]
   );
 
   useEffect(() => {

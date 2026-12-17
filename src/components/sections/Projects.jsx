@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
-import { FiExternalLink, FiGithub, FiArrowRight } from "react-icons/fi";
+import ProjectCard from "../cards/ProjectCard";
+import TagButton from "../ui/TagButton";
 import AnimatedSection from "../common/AnimatedSection";
+import { usePublicData } from "../../hooks/usePublicData";
 import { publicProjectService } from "../../admin/services/adminDataService";
 import styles from "./Projects.module.css";
 
-const projects = publicProjectService.getHomepage(3);
-
 export default function Projects() {
+  const projects = usePublicData(() => publicProjectService.getHomepage(3));
+
   return (
     <section className={styles.projects} id="projects">
       <div className="container">
@@ -19,61 +21,20 @@ export default function Projects() {
         </AnimatedSection>
 
         <div className={styles.grid}>
+          {projects.length === 0 && (
+            <p className={styles.empty}>No projects to show yet.</p>
+          )}
           {projects.slice(0, 3).map((project, index) => (
             <AnimatedSection key={project.id} delay={index * 0.1}>
-              <Link to={`/projects/${project.id}`} className={styles.card}>
-                <div className={styles.cardImage}>
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className={styles.projectImage}
-                    loading="lazy"
-                  />
-                  <span className={styles.categoryBadge}>
-                    {project.category}
-                  </span>
-                </div>
-                <div className={styles.cardContent}>
-                  <h3 className={styles.cardTitle}>{project.title}</h3>
-                  <p className={styles.cardDesc}>{project.description}</p>
-                  <div className={styles.tags}>
-                    {project.technologies.map((tech) => (
-                      <span key={tech} className={styles.tag}>
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <div className={styles.cardActions}>
-                    <span
-                      className={`${styles.actionBtn} ${styles.actionBtnLive}`}
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                        <FiExternalLink /> Live
-                      </a>
-                    </span>
-                    <span
-                      className={`${styles.actionBtn} ${styles.actionBtnCode}`}
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                        <FiGithub /> Code
-                      </a>
-                    </span>
-                    <span className={`${styles.actionBtn} ${styles.actionBtnCase}`}>
-                      Case Study
-                    </span>
-                  </div>
-                </div>
-              </Link>
+              <ProjectCard project={project} />
             </AnimatedSection>
           ))}
         </div>
 
         <AnimatedSection className={styles.viewAll}>
-          <Link to="/projects" className={styles.viewAllLink}>
-            View All Projects <FiArrowRight />
-          </Link>
+          <TagButton as={Link} to="/projects" className={styles.viewAllLink}>
+            View All Projects
+          </TagButton>
         </AnimatedSection>
       </div>
     </section>

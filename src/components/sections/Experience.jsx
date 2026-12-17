@@ -1,17 +1,16 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight } from "react-icons/fi";
-import { Star } from "lucide-react";
+import { FiArrowRight } from "../icons/GeometricIcons";
+import { Star } from "../icons/GeometricIcons";
 import { motion, useInView } from "framer-motion";
 import AnimatedSection from "../common/AnimatedSection";
+import { usePublicData } from "../../hooks/usePublicData";
 import { publicExperienceService } from "../../admin/services/adminDataService";
 import styles from "./Experience.module.css";
 
-const experiences = publicExperienceService.getAll();
-
 const accentColors = [styles.cardPink, styles.cardLavender, styles.cardMint];
 
-function ExperienceCard({ exp, index, total }) {
+function ExperienceCard({ exp, index }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: false, amount: 0.3 });
 
@@ -44,7 +43,7 @@ function ExperienceCard({ exp, index, total }) {
           </div>
           <p className={styles.description}>{exp.description}</p>
           <div className={styles.techTags}>
-            {exp.technologies.map((tech) => (
+            {(exp.technologies || []).map((tech) => (
               <span key={tech} className={styles.techTag}>
                 {tech}
               </span>
@@ -62,6 +61,8 @@ function ExperienceCard({ exp, index, total }) {
 }
 
 export default function Experience() {
+  const experiences = usePublicData(() => publicExperienceService.getAll());
+
   return (
     <section className={styles.experience} id="journey">
       <div className="container">
@@ -78,7 +79,6 @@ export default function Experience() {
               key={exp.id}
               exp={exp}
               index={index}
-              total={experiences.length}
             />
           ))}
         </div>

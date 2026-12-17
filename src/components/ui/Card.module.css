@@ -1,18 +1,14 @@
 .card {
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(38,35,43,0.06);
+  border: 1px solid var(--palette-mist-6);
   box-shadow: var(--shadow-sm);
   transition: var(--transition);
   overflow: hidden;
 }
 
-.noHover:hover { transform: none; box-shadow: var(--shadow-sm); }
+.noHover:hover { box-shadow: var(--shadow-sm); }
 
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-}
 
 .paddingNone { padding: 0; }
 .paddingSmall { padding: var(--space-lg); }

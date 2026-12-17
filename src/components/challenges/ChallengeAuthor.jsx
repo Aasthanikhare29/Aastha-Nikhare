@@ -1,5 +1,5 @@
-import { Globe } from "lucide-react";
-import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
+import { Globe } from "../icons/GeometricIcons";
+import { FaGithub, FaLinkedinIn } from "../icons/GeometricIcons";
 import styles from "./ChallengeAuthor.module.css";
 
 export default function ChallengeAuthor({ author, authorImage }) {

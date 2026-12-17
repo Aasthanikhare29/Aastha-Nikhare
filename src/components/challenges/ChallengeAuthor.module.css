@@ -5,15 +5,15 @@
   padding: var(--space-2xl);
   background: linear-gradient(135deg, var(--lavender) 0%, var(--pink) 100%);
   border-radius: var(--radius-lg);
-  border: 2px solid rgba(191, 166, 232, 0.15);
+  border: 2px solid var(--palette-lilac-15);
 }
 
 .avatar {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
+  border-radius: 4px;
   object-fit: cover;
-  border: 3px solid var(--white);
+  border: 3px solid var(--surface);
   flex-shrink: 0;
 }
 
@@ -27,7 +27,7 @@
   font-family: var(--font-heading);
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--dark);
+  color: var(--text);
 }
 
 .role {
@@ -55,16 +55,14 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
-  color: var(--dark);
+  border-radius: var(--button-radius);
+  background: var(--glass-bg);
+  color: var(--text);
   transition: var(--transition-fast);
 }
 
 .socialLink:hover {
-  background: var(--white);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
+  background: var(--surface);
 }
 
 @media (max-width: 480px) {

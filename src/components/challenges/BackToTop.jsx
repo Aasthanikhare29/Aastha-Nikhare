@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "../icons/GeometricIcons";
 import styles from "./BackToTop.module.css";
 
 export default function BackToTop() {

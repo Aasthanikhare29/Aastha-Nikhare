@@ -10,17 +10,20 @@ export function useApiData(apiFn, storageFn) {
     (async () => {
       try {
         const result = await apiFn();
-        if (!cancelled && Array.isArray(result) && result.length > 0) {
+        if (cancelled) return;
+        if (Array.isArray(result)) {
           setData(result);
           setError(null);
-          setLoading(false);
-          return;
+        } else {
+          setData(storageFn() || []);
         }
       } catch (err) {
-        if (!cancelled) setError(err);
+        if (cancelled) return;
+        setError(err);
+        setData(storageFn() || []);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      if (!cancelled) setData(storageFn());
-      if (!cancelled) setLoading(false);
     })();
     return () => { cancelled = true; };
   }, [apiFn, storageFn]);

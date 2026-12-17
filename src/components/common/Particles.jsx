@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 
 const SHAPES = ["circle", "diamond", "star", "cross"];

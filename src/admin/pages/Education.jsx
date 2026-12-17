@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Plus, Search, Edit, EyeOff, Eye, Trash2, X, GraduationCap,
   MapPin, Calendar, Award, ChevronUp, ChevronDown,
-} from "lucide-react";
+} from "../../components/icons/SiteIcons";
 import { educationService, addActivity, formatDate } from "../services/adminDataService";
 import { educationApi } from "../../services/api";
 import { useApiData } from "../hooks/useApiData";
@@ -235,7 +235,7 @@ export default function AdminEducation() {
       {modalOpen && (
         <div
           style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 9999,
+            position: "fixed", inset: 0, background: "var(--palette-black-40)", zIndex: 9999,
             display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem",
           }}
           onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}

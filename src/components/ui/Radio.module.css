@@ -17,8 +17,8 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid rgba(38,35,43,0.2);
-  background: var(--white);
+  border: 1.5px solid var(--palette-mist-20);
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,7 +46,7 @@
 .label {
   font-family: var(--font-body);
   font-size: 0.88rem;
-  color: var(--dark);
+  color: var(--text);
 }
 
 .disabled {

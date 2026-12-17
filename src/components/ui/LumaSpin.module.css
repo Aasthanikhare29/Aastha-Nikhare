@@ -1,0 +1,43 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.box {
+  position: relative;
+  width: 65px;
+  height: 65px;
+  transform: scale(var(--luma-scale, 1));
+  transform-origin: center;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 var(--luma-thickness, 3px) var(--luma-color, var(--lavender-deep));
+  animation: loaderAnim 2.5s infinite;
+}
+
+.ringDelay {
+  animation-delay: -1.25s;
+}
+
+@keyframes loaderAnim {
+  0% { inset: 0 35px 35px 0; }
+  12.5% { inset: 0 35px 0 0; }
+  25% { inset: 35px 35px 0 0; }
+  37.5% { inset: 35px 0 0 0; }
+  50% { inset: 35px 0 0 35px; }
+  62.5% { inset: 0 0 0 35px; }
+  75% { inset: 0 0 35px 35px; }
+  87.5% { inset: 0 0 35px 0; }
+  100% { inset: 0 35px 35px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation-duration: 5s;
+  }
+}

@@ -35,6 +35,7 @@
 .checked {
   background: var(--lavender-deep);
   color: var(--on-accent);
+  --control-main: currentColor;
   border-color: var(--lavender-deep);
 }
 

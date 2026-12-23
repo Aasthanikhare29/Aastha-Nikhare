@@ -1,0 +1,85 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px 8px 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--button-radius);
+  transition: border-color 150ms ease, transform 250ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.links a:hover {
+  border-color: var(--accent);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--surface-raised);
+  border-radius: var(--button-radius);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.text strong {
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.handle {
+  overflow: hidden;
+  color: var(--muted);
+  font: .8rem/1.4 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .links a:hover {
+    transform: translateY(-4px);
+  }
+
+  .links a:hover .icon :global(svg) {
+    animation: wiggle 500ms ease-in-out;
+  }
+}
+
+@keyframes wiggle {
+  25% { transform: rotate(-12deg) scale(1.12); }
+  60% { transform: rotate(10deg) scale(1.12); }
+}
+
+@media (max-width: 640px) {
+  .links {
+    width: 100%;
+  }
+
+  .links li {
+    flex: 1 1 100%;
+  }
+}

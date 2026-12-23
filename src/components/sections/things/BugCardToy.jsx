@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Bug, Check, Wrench } from "../../icons/SiteIcons";
+import { Bug, Check } from "../../icons/GeometricIcons";
+import { Wrench } from "../../icons/SiteIcons";
 import Burst from "./Burst";
 import styles from "../ThingsILove.module.css";
 
@@ -11,7 +12,7 @@ export default function BugCardToy() {
   return (
     <div className={styles.bugToy}>
       <div className={styles.bugCard} data-fixed={fixed} aria-hidden="true">
-        <span className={styles.crawler}><Bug size={16} /></span>
+        <span className={styles.crawler}><Bug size={24} /></span>
         {fixed && <Burst />}
         <span className={styles.bugAvatar} data-bug="1" />
         <span className={styles.bugText}>

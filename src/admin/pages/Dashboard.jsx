@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FolderOpen, BookOpen, Layers, MessageSquare, Star, Wrench,
@@ -7,29 +7,34 @@ import {
 } from "../../components/icons/SiteIcons";
 import StatCard from "../components/StatCard";
 import AdminLoader from "../components/AdminLoader";
-import { getDashboardStats, getActivityLog, messageService, formatDate } from "../services/adminDataService";
-import { projectApi, blogApi } from "../../services/api";
+import LoadError from "../components/LoadError";
+import { loadDashboard, messageService } from "../services/adminContent";
+import { getActivityLog, formatDate } from "../services/adminDataService";
+import { errorMessage } from "../../services/api";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
-  const [activity, setActivity] = useState([]);
+  const [error, setError] = useState("");
+  const [activity] = useState(getActivityLog);
   const [recentMessages, setRecentMessages] = useState([]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const [p, b] = await Promise.all([projectApi.getAll(), blogApi.getAll()]);
-        const s = getDashboardStats();
-        if (Array.isArray(p) && p.length > 0) s.totalProjects = p.length;
-        if (Array.isArray(b) && b.length > 0) s.totalBlogs = b.length;
-        setStats(s);
-      } catch { setStats(getDashboardStats()); }
-    })();
-    setActivity(getActivityLog());
-    setRecentMessages(messageService.getAll().filter(m => !m.archived).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5));
+  const load = useCallback(async () => {
+    try {
+      setStats(await loadDashboard());
+      setRecentMessages(messageService.rows()
+        .filter((m) => !m.archived)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 5));
+      setError("");
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }, []);
 
+  useEffect(() => { load(); }, [load]);
+
+  if (error) return <LoadError message={error} onRetry={load} />;
   if (!stats) return <AdminLoader />;
 
   const quickActions = [
@@ -66,7 +71,7 @@ export default function Dashboard() {
         <StatCard icon={FileEdit} label="Draft Projects" value={stats.draftProjects} color="yellow" onClick={() => navigate("/admin/projects")} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", marginBottom: "1.5rem" }}>
+      <div className="admin-grid admin-grid-2" style={{ gap: "1.5rem", marginBottom: "1.5rem" }}>
         {/* Content Status */}
         <div className="admin-card">
           <div className="admin-card-header">
@@ -131,7 +136,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+      <div className="admin-grid admin-grid-2" style={{ gap: "1.5rem" }}>
         {/* Recent Activity */}
         <div className="admin-card">
           <div className="admin-card-header">

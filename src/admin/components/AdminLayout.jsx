@@ -64,6 +64,8 @@ export default function AdminLayout({ children }) {
       <style>{`
         @media (max-width: 768px) {
           .mobile-menu-btn { display: flex !important; }
+          .admin-desktop-sidebar { display: none !important; }
+          .admin-header { left: 0 !important; padding: 0 1rem !important; }
           .admin-view-portfolio { display: none !important; }
           .admin-profile-name { display: none !important; }
         }

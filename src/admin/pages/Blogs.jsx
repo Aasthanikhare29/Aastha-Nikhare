@@ -3,18 +3,18 @@ import { useNavigate, Link } from "react-router-dom";
 import {
   Plus, Search, Edit, Eye, EyeOff, Trash2, Star, FolderOpen, Clock,
 } from "../../components/icons/SiteIcons";
-import { blogService, formatDate, addActivity } from "../services/adminDataService";
-import { blogApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { blogService } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
 import ConfirmationModal from "../components/ConfirmationModal";
-import { useToast } from "../context/ToastContext";
 
 export default function AdminBlogs() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
-  const { data: blogs, setData: setBlogs } = useApiData(blogApi.getAll, blogService.getAll);
+  const { data: blogs, loading, error, reload, save } = useAdminList(blogService);
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
   const [filterStatus, setFilterStatus] = useState("All");
@@ -53,31 +53,31 @@ export default function AdminBlogs() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    try {
-      blogService.delete(deleteTarget.id);
-      setBlogs(blogService.getAll());
-      addToast("Blog post deleted successfully", "success");
-      addActivity("Blog deleted", `"${deleteTarget.title}" was deleted`);
-    } catch { addToast("Failed to delete blog post", "error"); }
+    await save(
+      () => blogService.delete(deleteTarget.id),
+      "Blog post deleted",
+      ["Blog post deleted", `"${deleteTarget.title}" was deleted`],
+    );
     setDeleting(false);
     setDeleteTarget(null);
   };
 
-  const handleTogglePublish = (blog) => {
-    blogService.togglePublish(blog.id);
-    setBlogs(blogService.getAll());
-    const newStatus = blog.published ? "unpublished" : "published";
-    addToast(`Blog post ${newStatus}`, "success");
-    addActivity(`Blog ${newStatus}`, `"${blog.title}" was ${newStatus}`);
-  };
+  const handleTogglePublish = (blog) => save(
+    () => blogService.toggle(blog, "published"),
+    blog.published ? "Blog post unpublished" : "Blog post published",
+    [`Blog post ${blog.published ? "unpublished" : "published"}`, `"${blog.title}"`],
+  );
 
-  const handleToggleFeatured = (blog) => {
-    blogService.toggleFeatured(blog.id);
-    setBlogs(blogService.getAll());
-    addToast(blog.featured ? "Unfeatured blog post" : "Featured blog post", "success");
-  };
+  const handleToggleFeatured = (blog) => save(
+    () => blogService.toggle(blog, "featured"),
+    blog.featured ? "Blog post unfeatured" : "Blog post featured",
+    [`Blog post ${blog.featured ? "unfeatured" : "featured"}`, `"${blog.title}"`],
+  );
 
   useEffect(() => { setPage(1); }, [search, filterCategory, filterStatus, filterFeatured, sortBy]);
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>

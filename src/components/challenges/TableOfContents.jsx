@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { scrollBehavior } from "../../utils/scrollBehavior";
 import styles from "./TableOfContents.module.css";
 
 export default function TableOfContents({ items }) {
@@ -30,7 +31,7 @@ export default function TableOfContents({ items }) {
 
   return (
     <nav className={styles.nav} aria-label="Table of contents">
-      <h3 className={styles.heading}>On This Page</h3>
+      <h2 className={styles.heading}>On this page</h2>
       <ul className={styles.list}>
         {items.map((item) => (
           <li
@@ -39,11 +40,12 @@ export default function TableOfContents({ items }) {
           >
             <a
               href={`#${item.id}`}
+              aria-current={activeId === item.id ? "location" : undefined}
               className={`${styles.link} ${activeId === item.id ? styles.active : ""}`}
               onClick={(e) => {
                 e.preventDefault();
                 document.getElementById(item.id)?.scrollIntoView({
-                  behavior: "smooth",
+                  behavior: scrollBehavior(),
                   block: "start",
                 });
               }}

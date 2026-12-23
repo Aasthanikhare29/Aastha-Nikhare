@@ -67,7 +67,7 @@ export default function Experience() {
     <section className={styles.experience} id="journey">
       <div className="container">
         <AnimatedSection className={styles.header}>
-          <h2 className={styles.title}>My Experience So Far</h2>
+          <h2 className={styles.title}>My experience so far</h2>
           <p className={styles.subtitle}>
             A quick look at the roles and milestones that have shaped me.
           </p>

@@ -8,6 +8,34 @@ const api = axios.create({
   baseURL: API_BASE,
 });
 
+/* Uploaded files are stored as "/uploads/...", which only works on the API's own address. */
+const API_ORIGIN = new URL(API_BASE, window.location.origin).origin;
+
+function mapStrings(value, change) {
+  if (typeof value === "string") return change(value);
+  if (Array.isArray(value)) return value.map((item) => mapStrings(item, change));
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, mapStrings(item, change)]));
+  }
+  return value;
+}
+
+const toFullUploadUrl = (text) => (text.startsWith("/uploads/") ? API_ORIGIN + text : text);
+const toStoredUploadUrl = (text) =>
+  (text.startsWith(`${API_ORIGIN}/uploads/`) ? text.slice(API_ORIGIN.length) : text);
+
+/* What to tell the person when a request fails. */
+export function errorMessage(error) {
+  if (error?.response) {
+    if (error.response.status === 409) {
+      return "Another item may already use that slug, or a value is too long.";
+    }
+    return error.response.data?.message || "The server couldn't do that. Please try again.";
+  }
+  if (error?.isAxiosError) return "Couldn't reach the server. Check that the backend is running.";
+  return error?.message || "Something went wrong. Please try again.";
+}
+
 /* Add admin token to protected requests */
 api.interceptors.request.use(
   function (config) {
@@ -16,6 +44,7 @@ api.interceptors.request.use(
       if (token) config.headers.Authorization = `Bearer ${token}`;
     }
 
+    config.data = mapStrings(config.data, toStoredUploadUrl);
     return config;
   },
   function (error) {
@@ -26,6 +55,7 @@ api.interceptors.request.use(
 /* Handle expired or invalid admin login */
 api.interceptors.response.use(
   function (response) {
+    response.data = mapStrings(response.data, toFullUploadUrl);
     return response;
   },
   function (error) {
@@ -93,6 +123,9 @@ export const profileApi = {
 /* ── Projects ── */
 
 export const projectApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/projects").then(extractData),
+
   getAll: () =>
     api.get("/projects").then(extractData),
 
@@ -122,6 +155,9 @@ export const projectApi = {
 /* ── Blogs ── */
 
 export const blogApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/blogs").then(extractData),
+
   getAll: () =>
     api.get("/blogs").then(extractData),
 
@@ -151,6 +187,9 @@ export const blogApi = {
 /* ── Skills ── */
 
 export const skillApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/skills").then(extractData),
+
   getAll: () =>
     api.get("/skills").then(extractData),
 
@@ -171,6 +210,9 @@ export const skillApi = {
 /* ── Experiences ── */
 
 export const experienceApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/experiences").then(extractData),
+
   getAll: () =>
     api.get("/experiences").then(extractData),
 
@@ -193,6 +235,9 @@ export const experienceApi = {
 /* ── Education ── */
 
 export const educationApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/education").then(extractData),
+
   getAll: () =>
     api.get("/education").then(extractData),
 
@@ -215,6 +260,9 @@ export const educationApi = {
 /* ── Testimonials ── */
 
 export const testimonialApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/testimonials").then(extractData),
+
   getAll: () =>
     api.get("/testimonials").then(extractData),
 
@@ -242,6 +290,9 @@ export const testimonialApi = {
 /* ── Services ── */
 
 export const serviceApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/services").then(extractData),
+
   getAll: () =>
     api.get("/services").then(extractData),
 
@@ -283,6 +334,11 @@ export const contactApi = {
   markRead: (id) =>
     api
       .patch(`/admin/contact/messages/${id}/read`)
+      .then(extractData),
+
+  updateFlags: (id, flags) =>
+    api
+      .patch(`/admin/contact/messages/${id}`, flags)
       .then(extractData),
 
   delete: (id) =>
@@ -328,6 +384,9 @@ export const settingsApi = {
 /* ── Case Studies ── */
 
 export const caseStudyApi = {
+  getAllForAdmin: () =>
+    api.get("/admin/case-studies").then(extractData),
+
   getAll: () =>
     api.get("/case-studies").then(extractData),
 

@@ -174,7 +174,7 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
   return (
     <>
       {/* Desktop sidebar */}
-      <aside style={{
+      <aside className="admin-desktop-sidebar" style={{
         position: "fixed", top: 0, left: 0, height: "100vh",
         width: collapsed ? "var(--admin-sidebar-collapsed)" : "var(--admin-sidebar-w)",
         background: "var(--admin-sidebar-bg)", zIndex: 100,
@@ -186,7 +186,7 @@ export default function AdminSidebar({ collapsed, onToggle, mobileOpen, onMobile
       </aside>
 
       {collapsed && (
-        <button onClick={onToggle} style={{
+        <button onClick={onToggle} className="admin-desktop-sidebar" style={{
           position: "fixed", left: "var(--admin-sidebar-collapsed)", top: "18px",
           transform: "translateX(-50%)",
           width: "24px", height: "24px", borderRadius: "50%",

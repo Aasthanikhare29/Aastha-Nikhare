@@ -17,7 +17,7 @@ export default function Skills() {
     <section className={styles.skills} id="skills">
       <div className="container">
         <AnimatedSection className={styles.header}>
-          <h2 className={styles.title}>My Creative Toolkit</h2>
+          <h2 className={styles.title}>My creative toolkit</h2>
           <p className={styles.subtitle}>
             The technologies, tools and skills I use to bring ideas to life.
           </p>

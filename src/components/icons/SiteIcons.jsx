@@ -117,6 +117,17 @@ import {
   faReact,
   faSlack,
   faTailwindCss,
+  faBehance,
+  faCodepen,
+  faDev,
+  faDiscord,
+  faDribbble,
+  faMedium,
+  faPinterestP,
+  faStackOverflow,
+  faTelegram,
+  faThreads,
+  faYoutube,
   faWhatsapp,
   faXTwitter,
 } from "@fortawesome/free-brands-svg-icons";
@@ -250,6 +261,18 @@ export const Hand = /* @__PURE__ */ createIcon(faHand);
 export const FaFacebookF = /* @__PURE__ */ createIcon(faFacebookF);
 export const FaGithub = /* @__PURE__ */ createIcon(faGithub);
 export const FaLinkedinIn = /* @__PURE__ */ createIcon(faLinkedinIn);
+export const FaBehance = /* @__PURE__ */ createIcon(faBehance);
+export const FaCodepen = /* @__PURE__ */ createIcon(faCodepen);
+export const FaDev = /* @__PURE__ */ createIcon(faDev);
+export const FaDiscord = /* @__PURE__ */ createIcon(faDiscord);
+export const FaDribbble = /* @__PURE__ */ createIcon(faDribbble);
+export const FaFigma = /* @__PURE__ */ createIcon(faFigma);
+export const FaMedium = /* @__PURE__ */ createIcon(faMedium);
+export const FaPinterestP = /* @__PURE__ */ createIcon(faPinterestP);
+export const FaStackOverflow = /* @__PURE__ */ createIcon(faStackOverflow);
+export const FaTelegram = /* @__PURE__ */ createIcon(faTelegram);
+export const FaThreads = /* @__PURE__ */ createIcon(faThreads);
+export const FaYoutube = /* @__PURE__ */ createIcon(faYoutube);
 export const FaWhatsapp = /* @__PURE__ */ createIcon(faWhatsapp);
 export const FaXTwitter = /* @__PURE__ */ createIcon(faXTwitter);
 export const FiInstagram = /* @__PURE__ */ createIcon(faInstagram);

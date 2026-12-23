@@ -7,13 +7,14 @@ import {
   SiTailwindcss,
   SiFigma,
   SiGit,
+  SiGithub,
   SiVite,
   SiVercel,
 } from "../components/icons/SiteIcons";
 import { VscVscode } from "../components/icons/SiteIcons";
 import { Claude, Google, OpenAI, Slack } from "../components/icons/SiteIcons";
-import { createBrandTile } from "../components/icons/IllustratedIcon";
-import { FiGithub, Code, Layers, Layout, Lightbulb, MessageCircle, Monitor, MousePointerClick, Palette, Puzzle, RotateCcw, Sparkles, Star, Terminal, Wrench } from "../components/icons/GeometricIcons";
+import { createBrandTile } from "../components/icons/BrandTile";
+import { Code, Layers, Layout, Lightbulb, MessageCircle, Monitor, MousePointerClick, Palette, Puzzle, RotateCcw, Sparkles, Star, Terminal, Wrench } from "../components/icons/GeometricIcons";
 
 export const DOCK_TOOLS = ["Claude", "Slack", "Codex", "Google AI Studio", "Gemini", "OpenCode"];
 
@@ -30,7 +31,7 @@ export const TECH_LIBRARY = {
   "tailwind css": brand(SiTailwindcss, "var(--palette-tech-tailwind-css)"),
   figma: brand(SiFigma, "var(--palette-tech-figma)"),
   git: brand(SiGit, "var(--palette-tech-git)"),
-  github: { Icon: FiGithub, color: "var(--text)" },
+  github: brand(SiGithub, "var(--palette-white)"),
   "vs code": brand(VscVscode, "var(--palette-tech-vs-code)"),
   vite: brand(SiVite, "var(--palette-tech-vite)"),
   vercel: brand(SiVercel, "var(--palette-white)"),

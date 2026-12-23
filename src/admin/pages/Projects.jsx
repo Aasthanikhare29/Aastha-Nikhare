@@ -3,18 +3,18 @@ import { useNavigate, Link } from "react-router-dom";
 import {
   Plus, Search, Edit, Eye, EyeOff, Copy, Trash2, ChevronDown, Star, FolderOpen,
 } from "../../components/icons/SiteIcons";
-import { projectService, formatDate, slugify, addActivity } from "../services/adminDataService";
-import { projectApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { projectService, duplicateProject } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
 import ConfirmationModal from "../components/ConfirmationModal";
-import { useToast } from "../context/ToastContext";
 
 export default function AdminProjects() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
-  const { data: projects, setData: setProjects } = useApiData(projectApi.getAll, projectService.getAll);
+  const { data: projects, loading, error, reload, save } = useAdminList(projectService);
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
   const [filterStatus, setFilterStatus] = useState("All");
@@ -53,38 +53,37 @@ export default function AdminProjects() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    try {
-      projectService.delete(deleteTarget.id);
-      setProjects(projectService.getAll());
-      addToast("Project deleted successfully", "success");
-      addActivity("Project deleted", `"${deleteTarget.title}" was deleted`);
-    } catch { addToast("Failed to delete project", "error"); }
+    await save(
+      () => projectService.delete(deleteTarget.id),
+      "Project deleted",
+      ["Project deleted", `"${deleteTarget.title}" was deleted`],
+    );
     setDeleting(false);
     setDeleteTarget(null);
   };
 
-  const handleTogglePublish = (project) => {
-    projectService.togglePublish(project.id);
-    setProjects(projectService.getAll());
-    const newStatus = project.published ? "unpublished" : "published";
-    addToast(`Project ${newStatus}`, "success");
-    addActivity(`Project ${newStatus}`, `"${project.title}" was ${newStatus}`);
-  };
+  const handleTogglePublish = (project) => save(
+    () => projectService.toggle(project, "published"),
+    project.published ? "Project unpublished" : "Project published",
+    [`Project ${project.published ? "unpublished" : "published"}`, `"${project.title}"`],
+  );
 
-  const handleToggleFeatured = (project) => {
-    projectService.toggleFeatured(project.id);
-    setProjects(projectService.getAll());
-    addToast(project.featured ? "Unfeatured project" : "Featured project", "success");
-  };
+  const handleToggleFeatured = (project) => save(
+    () => projectService.toggle(project, "featured"),
+    project.featured ? "Project unfeatured" : "Project featured",
+    [`Project ${project.featured ? "unfeatured" : "featured"}`, `"${project.title}"`],
+  );
 
-  const handleDuplicate = (project) => {
-    projectService.duplicate(project.id);
-    setProjects(projectService.getAll());
-    addToast("Project duplicated", "success");
-    addActivity("Project duplicated", `"${project.title}" was duplicated`);
-  };
+  const handleDuplicate = (project) => save(
+    () => duplicateProject(project),
+    "Project duplicated as a draft",
+    ["Project duplicated", `"${project.title}" was duplicated`],
+  );
 
   useEffect(() => { setPage(1); }, [search, filterCategory, filterStatus, filterFeatured, sortBy]);
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>

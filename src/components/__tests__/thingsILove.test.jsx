@@ -34,7 +34,7 @@ describe("desk helpers", () => {
 describe("ThingsILove living desk", () => {
   it("shows five interactive toys and the extra interests", () => {
     renderDesk();
-    expect(screen.getByRole("heading", { level: 2, name: /A Few Things That Make Me Happy/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: /A few things that make me happy/ })).toBeInTheDocument();
     for (const title of ["Designing colorful interfaces", "Solving UI bugs", "Coffee and creative playlists", "Building responsive layouts", "Organizing ideas in Figma"]) {
       expect(screen.getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
     }

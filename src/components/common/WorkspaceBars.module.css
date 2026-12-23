@@ -55,8 +55,18 @@
     border-top: 1px solid var(--line);
   }
 
+  .copyright {
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .clock {
     margin-left: auto;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 

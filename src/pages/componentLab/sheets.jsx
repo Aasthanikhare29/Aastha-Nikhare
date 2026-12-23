@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import IllustratedIcon from "../../components/icons/IllustratedIcon";
-import { illustratedIconPositions } from "../../components/icons/illustratedIconSprite";
+import Character from "../../components/icons/Character";
+import characters from "../../components/icons/characters";
 import * as solidControls from "../../components/icons/SolidControls";
 import styles from "../Components.module.css";
 
@@ -130,7 +130,7 @@ export const RadiusSheet = () => <BoxSheet property="borderRadius" names={["--ra
 export const ShadowSheet = () => <BoxSheet property="boxShadow" names={["--shadow-sm", "--shadow-md", "--shadow-lg", "--shadow-hover"]} />;
 
 const iconList = [
-  ...Object.keys(illustratedIconPositions).map((name) => ({ name, code: `<IllustratedIcon name="${name}" size={24} />`, icon: <IllustratedIcon name={name} size={32} /> })),
+  ...Object.keys(characters).map((name) => ({ name, code: `<Character name="${name}" size={48} />`, icon: <Character name={name} size={56} /> })),
   ...Object.entries(solidControls).map(([name, Icon]) => ({ name, code: `<${name} size={24} />`, icon: <Icon size={28} /> })),
 ];
 

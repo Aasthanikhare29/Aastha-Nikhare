@@ -1,8 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import {
   FileText, Eye, Download, Upload, Trash2, EyeOff, ExternalLink,
 } from "../../components/icons/SiteIcons";
-import { portfolioStorageService, addActivity } from "../services/adminDataService";
+import { resumeOf } from "../services/adminDataService";
+import { uploadApi, errorMessage } from "../../services/api";
+import { useProfile } from "../hooks/useProfile";
+import LoadError from "../components/LoadError";
 import ConfirmationModal from "../components/ConfirmationModal";
 import AdminLoader from "../components/AdminLoader";
 import { useToast } from "../context/ToastContext";
@@ -10,66 +13,55 @@ import { useToast } from "../context/ToastContext";
 export default function AdminResume() {
   const { addToast } = useToast();
   const fileInputRef = useRef(null);
-  const [resume, setResume] = useState(null);
+  const { profile, error, reload, save } = useProfile();
   const [removing, setRemoving] = useState(false);
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  useEffect(() => {
-    setResume({ ...portfolioStorageService.getResume() });
-  }, []);
+  if (error) return <LoadError message={error} onRetry={reload} />;
+  if (!profile) return <AdminLoader />;
 
-  if (!resume) return <AdminLoader />;
+  const { fileUrl, ...file } = resumeOf(profile);
+  const resume = { ...file, fileUrl };
 
   const handleVisibilityToggle = () => {
-    const updated = { ...resume, visible: !resume.visible };
-    portfolioStorageService.updateResume(updated);
-    setResume(updated);
-    addToast(`Resume ${updated.visible ? "visible" : "hidden"}`, "success");
-    addActivity("Resume visibility changed", `Resume is now ${updated.visible ? "visible" : "hidden"}`);
+    const state = resume.visible ? "hidden" : "visible";
+    save({ resumeFile: { ...file, visible: !resume.visible } }, `Resume ${state}`, ["Resume visibility changed", `Resume is now ${state}`]);
   };
 
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.endsWith(".pdf")) {
+  const handleFileUpload = async (e) => {
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (!picked) return;
+    if (picked.type !== "application/pdf" && !picked.name.endsWith(".pdf")) {
       addToast("Please upload a PDF file", "error");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
+    if (picked.size > 5 * 1024 * 1024) {
       addToast("File must be under 5MB", "error");
       return;
     }
     setUploading(true);
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const fileUrl = ev.target.result;
-      const updated = {
-        ...resume,
-        fileName: file.name,
-        fileSize: (file.size / 1024).toFixed(0) + " KB",
-        fileUrl,
-        uploadDate: new Date().toISOString(),
-      };
-      portfolioStorageService.updateResume(updated);
-      setResume(updated);
-      addToast("Resume uploaded successfully", "success");
-      addActivity("Resume updated", `New resume uploaded: ${file.name}`);
-      setUploading(false);
-    };
-    reader.onerror = () => {
-      addToast("Failed to read file", "error");
-      setUploading(false);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const { url } = await uploadApi.upload(picked, "resume");
+      await save({
+        resumeLink: url,
+        resumeFile: {
+          fileName: picked.name,
+          fileSize: `${(picked.size / 1024).toFixed(0)} KB`,
+          uploadDate: new Date().toISOString(),
+          visible: resume.visible,
+        },
+      }, "Resume uploaded", ["Resume updated", `New resume uploaded: ${picked.name}`]);
+    } catch (err) {
+      addToast(`Upload failed. ${errorMessage(err)}`, "error", 8000);
+    }
+    setUploading(false);
   };
 
-  const handleRemove = () => {
-    const updated = { ...resume, fileName: "", fileSize: "", fileUrl: "", uploadDate: "" };
-    portfolioStorageService.updateResume(updated);
-    setResume(updated);
-    addToast("Resume removed", "success");
-    addActivity("Resume removed", "Resume file was removed");
+  const handleRemove = async () => {
+    setRemoving(true);
+    await save({ resumeLink: "", resumeFile: null }, "Resume removed", ["Resume removed", "The resume is no longer on the site"]);
     setRemoving(false);
     setShowRemoveConfirm(false);
   };
@@ -169,7 +161,7 @@ export default function AdminResume() {
         onClose={() => setShowRemoveConfirm(false)}
         onConfirm={handleRemove}
         title="Remove Resume"
-        message="Are you sure you want to remove the resume? This action cannot be undone."
+        message="Are you sure you want to remove the resume from your site? To show it again, you will need to upload it again."
         confirmLabel="Remove"
         loading={removing}
       />

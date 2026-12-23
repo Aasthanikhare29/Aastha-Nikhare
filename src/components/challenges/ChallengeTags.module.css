@@ -1,21 +1,13 @@
 .wrapper {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .tag {
-  padding: 4px 14px;
-  border-radius: var(--radius-xl);
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: var(--cream);
-  color: var(--muted);
-  border: 1px solid var(--palette-mist-6);
-  transition: var(--transition-fast);
-}
-
-.tag:hover {
-  background: var(--lavender);
-  color: var(--text);
+  padding: 4px 10px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-lg);
+  color: var(--lavender-deep);
+  font: .8125rem/1.5 var(--font-mono);
 }

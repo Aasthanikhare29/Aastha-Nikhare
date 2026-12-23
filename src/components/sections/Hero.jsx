@@ -4,6 +4,7 @@ import { publicProfileService } from "../../admin/services/adminDataService";
 import AsciiField from "./AsciiField";
 import HeroEditor from "./HeroEditor";
 import { defaultHeroStyle } from "./heroStyle";
+import { scrollBehavior } from "../../utils/scrollBehavior";
 import styles from "./Hero.module.css";
 
 function useProfile() {
@@ -32,7 +33,7 @@ export default function Hero() {
 
   const scrollToProjects = () => {
     const el = document.getElementById("projects");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) el.scrollIntoView({ behavior: scrollBehavior() });
   };
 
   return (

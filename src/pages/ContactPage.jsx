@@ -9,9 +9,26 @@ import { GeometricMail } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
 import TagButton from "../components/ui/TagButton";
 import { contactApi } from "../services/api";
+import { usePublicData } from "../hooks/usePublicData";
+import { publicProfileService, publicSocialService } from "../admin/services/adminDataService";
 import styles from "./ContactPage.module.css";
 
 export default function ContactPage() {
+  const profile = usePublicData(() => publicProfileService.get());
+  const socialLinks = usePublicData(() => publicSocialService.getAll());
+  const details = [
+    profile.email && { icon: GeometricMail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    ...socialLinks
+      .filter((link) => link.platform.toLowerCase() !== "email")
+      .map((link) => ({
+        icon: ExternalLink,
+        label: link.platform,
+        value: link.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
+        href: link.url,
+      })),
+    { icon: MapPin, label: "Location", value: profile.location },
+    { icon: Sprout, label: "Availability", value: profile.availabilityStatus },
+  ].filter((detail) => detail?.value);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -246,83 +263,28 @@ export default function ContactPage() {
 
             <AnimatedSection delay={0.15}>
               <div className={styles.contactInfo}>
-                <div className={styles.infoCard}>
-                  <span className={styles.infoIcon}>
-                    <GeometricMail size={20} strokeWidth={1.5} />
-                  </span>
-
-                  <div>
-                    <p className={styles.infoLabel}>Email</p>
-                    <a
-                      href="mailto:aastha@example.com"
-                      className={styles.infoLink}
-                    >
-                      aastha@example.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className={styles.infoCard}>
-                  <span className={styles.infoIcon}>
-                    <ExternalLink size={20} strokeWidth={1.5} />
-                  </span>
-
-                  <div>
-                    <p className={styles.infoLabel}>LinkedIn</p>
-                    <a
-                      href="https://linkedin.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.infoLink}
-                    >
-                      linkedin.com/in/aastha
-                    </a>
-                  </div>
-                </div>
-
-                <div className={styles.infoCard}>
-                  <span className={styles.infoIcon}>
-                    <ExternalLink size={20} strokeWidth={1.5} />
-                  </span>
-
-                  <div>
-                    <p className={styles.infoLabel}>GitHub</p>
-                    <a
-                      href="https://github.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.infoLink}
-                    >
-                      github.com/aastha
-                    </a>
-                  </div>
-                </div>
-
-                <div className={styles.infoCard}>
-                  <span className={styles.infoIcon}>
-                    <MapPin size={20} strokeWidth={1.5} />
-                  </span>
-
-                  <div>
-                    <p className={styles.infoLabel}>Location</p>
-                    <span className={styles.infoValue}>
-                      Nagpur, India
+                {details.map(({ icon: Icon, label, value, href }) => (
+                  <div key={label} className={styles.infoCard} data-character-host>
+                    <span className={styles.infoIcon}>
+                      <Icon size={Icon === ExternalLink ? 20 : 40} />
                     </span>
+                    <div>
+                      <p className={styles.infoLabel}>{label}</p>
+                      {href ? (
+                        <a
+                          href={href}
+                          target={href.startsWith("mailto:") ? undefined : "_blank"}
+                          rel="noopener noreferrer"
+                          className={styles.infoLink}
+                        >
+                          {value}
+                        </a>
+                      ) : (
+                        <span className={styles.infoValue}>{value}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-
-                <div className={styles.infoCard}>
-                  <span className={styles.infoIcon}>
-                    <Sprout size={20} strokeWidth={1.5} />
-                  </span>
-
-                  <div>
-                    <p className={styles.infoLabel}>Availability</p>
-                    <span className={styles.infoValue}>
-                      Open to UI & Frontend opportunities
-                    </span>
-                  </div>
-                </div>
+                ))}
               </div>
             </AnimatedSection>
           </div>

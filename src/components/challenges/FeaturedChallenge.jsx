@@ -29,7 +29,7 @@ export default function FeaturedChallenge({ challenge }) {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <Trophy size={16} />
+          <Trophy size={48} />
           Featured Post
         </motion.div>
 
@@ -42,11 +42,13 @@ export default function FeaturedChallenge({ challenge }) {
         >
           <Link to={`/blog/${challenge.slug}`} className={styles.link}>
             <div className={styles.imageWrap}>
-              <img
-                src={challenge.coverImage}
-                alt={challenge.title}
-                className={styles.image}
-              />
+              {challenge.coverImage && (
+                <img
+                  src={challenge.coverImage}
+                  alt={challenge.title}
+                  className={styles.image}
+                />
+              )}
               <div className={styles.imageOverlay} />
             </div>
             <div className={styles.content}>
@@ -71,11 +73,13 @@ export default function FeaturedChallenge({ challenge }) {
               <p className={styles.excerpt}>{challenge.excerpt}</p>
               <div className={styles.footer}>
                 <div className={styles.author}>
-                  <img
-                    src={challenge.authorImage}
-                    alt={challenge.author}
-                    className={styles.authorImage}
-                  />
+                  {challenge.authorImage && (
+                    <img
+                      src={challenge.authorImage}
+                      alt={challenge.author}
+                      className={styles.authorImage}
+                    />
+                  )}
                   <div className={styles.authorInfo}>
                     <span className={styles.authorName}>{challenge.author}</span>
                     <span className={styles.date}>{formattedDate}</span>

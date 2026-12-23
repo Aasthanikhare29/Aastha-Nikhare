@@ -48,7 +48,7 @@ export default function About() {
       <Modal
         isOpen={letterOpen}
         onClose={() => setLetterOpen(false)}
-        title="An Open Letter"
+        title="An open letter"
         size="large"
       >
         <div className={styles.letter}>

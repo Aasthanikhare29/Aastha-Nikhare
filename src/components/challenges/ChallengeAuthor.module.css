@@ -1,78 +1,51 @@
 .card {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-xl);
-  padding: var(--space-2xl);
-  background: linear-gradient(135deg, var(--lavender) 0%, var(--pink) 100%);
-  border-radius: var(--radius-lg);
-  border: 2px solid var(--palette-lilac-15);
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
 }
 
 .avatar {
+  flex: none;
   width: 72px;
   height: 72px;
-  border-radius: 4px;
   object-fit: cover;
-  border: 3px solid var(--surface);
-  flex-shrink: 0;
+  border-radius: var(--radius-lg);
 }
 
-.info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.name {
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text);
-}
+.name { font-size: 1.0625rem; line-height: 1.4; }
 
 .role {
-  font-family: var(--font-handwritten);
-  font-size: 1rem;
-  color: var(--lavender-deep);
+  color: var(--light-muted);
+  font: .8125rem/1.6 var(--font-mono);
 }
 
 .bio {
-  font-size: 0.88rem;
+  max-width: 52ch;
+  margin-top: var(--space-sm);
   color: var(--muted);
-  line-height: 1.6;
-  margin-top: var(--space-xs);
 }
 
 .links {
   display: flex;
-  gap: var(--space-sm);
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
   margin-top: var(--space-sm);
+  font: .875rem var(--font-mono);
 }
 
-.socialLink {
-  display: flex;
+.links a {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--button-radius);
-  background: var(--glass-bg);
-  color: var(--text);
-  transition: var(--transition-fast);
+  min-height: 44px;
+  color: var(--lavender-deep);
 }
 
-.socialLink:hover {
-  background: var(--surface);
-}
+.links a:hover { text-decoration: underline; }
 
 @media (max-width: 480px) {
-  .card {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .links {
-    justify-content: center;
-  }
+  .card { flex-direction: column; }
 }

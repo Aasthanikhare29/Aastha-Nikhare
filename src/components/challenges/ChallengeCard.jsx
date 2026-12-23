@@ -36,12 +36,14 @@ export default function ChallengeCard({ challenge, index = 0 }) {
     >
       <Link to={`/blog/${challenge.slug}`} className={styles.link}>
         <div className={styles.imageWrap}>
-          <img
-            src={challenge.coverImage}
-            alt={challenge.title}
-            className={styles.image}
-            loading="lazy"
-          />
+          {challenge.coverImage && (
+            <img
+              src={challenge.coverImage}
+              alt={challenge.title}
+              className={styles.image}
+              loading="lazy"
+            />
+          )}
           <span
             className={styles.difficulty}
             style={{ background: diff.bg, color: diff.color }}
@@ -72,11 +74,13 @@ export default function ChallengeCard({ challenge, index = 0 }) {
           </div>
           <div className={styles.footer}>
             <div className={styles.author}>
-              <img
-                src={challenge.authorImage}
-                alt={challenge.author}
-                className={styles.authorImage}
-              />
+              {challenge.authorImage && (
+                <img
+                  src={challenge.authorImage}
+                  alt={challenge.author}
+                  className={styles.authorImage}
+                />
+              )}
               <span className={styles.authorName}>{challenge.author}</span>
             </div>
             <span className={styles.readMore}>

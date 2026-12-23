@@ -1,7 +1,9 @@
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import Navbar from "./components/common/Navbar";
 import { PathBar, StatusBar } from "./components/common/WorkspaceBars";
+import SiteHead from "./components/common/SiteHead";
 import Footer from "./components/common/Footer";
 import AnimatedSection from "./components/common/AnimatedSection";
 import Home from "./pages/Home";
@@ -48,8 +50,8 @@ function App() {
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
-    <>
-      {!isAdmin && <><Navbar /><PathBar /></>}
+    <MotionConfig reducedMotion="user">
+      {!isAdmin && <><SiteHead /><Navbar /><PathBar /></>}
       <ScrollToTop />
       <main>
         <Suspense fallback={<p className="page-loading" role="status">Loading page…</p>}>
@@ -59,7 +61,7 @@ function App() {
         </Suspense>
       </main>
       {!isAdmin && <><AnimatedSection><Footer /></AnimatedSection><StatusBar /></>}
-    </>
+    </MotionConfig>
   );
 }
 

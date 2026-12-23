@@ -78,6 +78,7 @@
 .checked {
   background: var(--mint-deep);
   color: var(--on-accent);
+  --control-main: currentColor;
   display: flex;
   align-items: center;
   justify-content: center;

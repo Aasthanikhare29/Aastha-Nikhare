@@ -1,263 +1,185 @@
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { BookOpen, Calendar, GeometricFolder, Target, Lightbulb, Wrench, Star, ArrowLeft, ExternalLink, ArrowUpRight } from "../components/icons/GeometricIcons";
-import { FiGithub } from "../components/icons/GeometricIcons";
+import { ArrowLeft, ArrowUpRight, FiGithub, Monitor, Search } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
-import { publicProjectService } from "../admin/services/adminDataService";
+import FileNav from "../components/common/FileNav";
 import TagButton from "../components/ui/TagButton";
+import { publicProjectService } from "../admin/services/adminDataService";
+import { usePublicData } from "../hooks/usePublicData";
+import code from "../components/sections/Hero.module.css";
 import styles from "./ProjectDetailPage.module.css";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.1, ease: [0.25, 0.46, 0.45, 0.94] },
-  }),
-};
+const realUrl = (url) => (url && url !== "#" ? url : null);
+const shortUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const asList = (value) => (Array.isArray(value) ? value : value ? [value] : []);
+const fileName = (path) => decodeURIComponent(path.split(/[?#]/)[0].split("/").pop());
 
-const accentColors = {
-  pink: { bg: "var(--palette-project-detail-page-pink)", border: "var(--palette-project-detail-page-pink-2)", dot: "var(--palette-project-detail-page-pink-3)" },
-  lavender: { bg: "var(--palette-project-detail-page-lavender)", border: "var(--palette-project-detail-page-lavender-2)", dot: "var(--palette-project-detail-page-lavender-3)" },
-  mint: { bg: "var(--palette-project-detail-page-mint)", border: "var(--palette-project-detail-page-mint-2)", dot: "var(--palette-project-detail-page-mint-3)" },
-  peach: { bg: "var(--palette-project-detail-page-peach)", border: "var(--palette-project-detail-page-peach-2)", dot: "var(--palette-project-detail-page-peach-3)" },
-};
+/** The project's facts, written as the object they would be in code. */
+function ProjectFacts({ project }) {
+  const facts = {
+    category: project.category,
+    role: project.role,
+    year: project.year || project.startDate?.slice(0, 4),
+    duration: project.duration,
+  };
+  const text = (value) => <span className={code.string}>{JSON.stringify(String(value))}</span>;
+  const technologies = project.technologies || [];
+
+  const lines = [
+    <><span className={code.keyword}>const</span> project = {"{"}</>,
+    ...Object.entries(facts).filter(([, value]) => value)
+      .map(([key, value]) => <>{"  "}{key}: {text(value)},</>),
+    ...(technologies.length ? [
+      <>{"  "}builtWith: [</>,
+      ...technologies.map(name => <>{"    "}{text(name)},</>),
+      <>{"  "}],</>,
+    ] : []),
+    <>{"};"}</>,
+  ];
+
+  return (
+    <div className={styles.facts} role="group" aria-label="Project details">
+      <div className={code.editorBar}><span>project.js</span></div>
+      <pre className={code.code}>
+        {lines.map((line, i) => (
+          <span key={i} className={code.codeLine}><code>{line}</code></span>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
+/** The project's screenshots. With more than one, each opens from its own file tab. */
+function Preview({ title, images, url }) {
+  const [selected, setSelected] = useState(0);
+  const image = images[selected] || images[0];
+
+  return (
+    <div className={styles.preview}>
+      <div className={styles.previewBar}>
+        {images.length > 1 ? (
+          <div className={styles.files} role="group" aria-label="Screenshots">
+            {images.map((src, i) => (
+              <button key={src} type="button" aria-pressed={src === image} onClick={() => setSelected(i)}>
+                {fileName(src)}
+              </button>
+            ))}
+          </div>
+        ) : <span className={styles.file}>{fileName(image)}</span>}
+        {url && (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {shortUrl(url)} <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+      <div className={styles.canvas}>
+        <img key={image} src={image} alt={`${title}, screenshot ${images.indexOf(image) + 1} of ${images.length}`} />
+      </div>
+    </div>
+  );
+}
+
+function Row({ title, children }) {
+  return (
+    <AnimatedSection>
+      <section className={styles.row}>
+        <h2>{title}</h2>
+        <div>{children}</div>
+      </section>
+    </AnimatedSection>
+  );
+}
+
+function NumberedList({ items }) {
+  return <ol className={styles.numbered}>{items.map(item => <li key={item}>{item}</li>)}</ol>;
+}
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
-  const project = publicProjectService.getById(id);
+  const project = usePublicData(() => publicProjectService.getById(id), [id]);
+  const projects = usePublicData(() => publicProjectService.getAll());
+
+  useEffect(() => {
+    if (project) document.title = `${project.title} | Aastha Nikhare`;
+  }, [project]);
 
   if (!project) {
     return (
-      <div className={styles.page}>
-        <div className="container" style={{ paddingTop: "200px", textAlign: "center" }}>
-          <h1>Project Not Found</h1>
-          <p style={{ color: "var(--muted)", margin: "1rem 0 2rem" }}>
-            The project you're looking for doesn't exist.
-          </p>
-          <TagButton as={Link} tone="quiet" to="/projects" className={styles.backBtn}>
-            <ArrowLeft size={16} /> Back to Projects
-          </TagButton>
-        </div>
+      <div className={`container ${styles.missing}`}>
+        <Search size={80} greet />
+        <h1>Project not found</h1>
+        <p>It may have moved, or the link may be wrong.</p>
+        <Link to="/projects" className={styles.back}><ArrowLeft size={16} /> All projects</Link>
       </div>
     );
   }
 
-  const accent = accentColors[project.accent] || accentColors.lavender;
-  const technologies = project.technologies || [];
-  const responsibilities = project.responsibilities || project.features || [];
-  const highlights = project.highlights || [];
+  const liveUrl = realUrl(project.liveUrl);
+  const githubUrl = realUrl(project.githubUrl);
+  const summary = project.shortSummary || project.description;
+  const overview = project.fullDescription || project.longDescription || project.description;
+  const problem = project.problem || project.challenges;
+  const solution = project.solution || project.solutions;
+  const responsibilities = asList(project.responsibilities);
+  const features = asList(project.features);
+  const highlights = asList(project.highlights);
+  const images = [...new Set([project.coverImage || project.image, ...asList(project.galleryImages)].filter(Boolean))];
+
+  const index = projects.findIndex(item => item.id === project.id);
+  const neighbor = (offset) => {
+    const item = index < 0 ? null : projects[index + offset];
+    return item && { to: `/projects/${item.slug || item.id}`, title: item.title };
+  };
 
   return (
-    <div className={styles.page}>
-
-      {/* ── Header ── */}
-      <header className={styles.header}>
-        <div className={styles.gridBg} />
-        <div className="container">
-          <motion.div
-            className={styles.headerInner}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div variants={fadeUp} custom={0}>
-              <TagButton as={Link} tone="quiet" to="/projects" className={styles.backBtn}>
-                <ArrowLeft size={16} /> Back to Projects
-              </TagButton>
-            </motion.div>
-
-            <motion.div className={styles.headerMeta} variants={fadeUp} custom={1}>
-              {project.category && <span className={styles.categoryBadge}><GeometricFolder size={16} />{project.category}</span>}
-              {project.year && <span className={styles.yearBadge}><Calendar size={16} />{project.year}</span>}
-              {project.duration && <span className={styles.durationBadge}>{project.duration}</span>}
-            </motion.div>
-
-            <motion.h1 className={styles.title} variants={fadeUp} custom={2}>
-              {project.title}
-            </motion.h1>
-
-            <motion.p className={styles.headerDesc} variants={fadeUp} custom={3}>
-              {project.description}
-            </motion.p>
-
-            <motion.div className={styles.headerTags} variants={fadeUp} custom={4}>
-              {(project.technologies || []).map((tech) => (
-                <span key={tech} className={styles.headerTag}>{tech}</span>
-              ))}
-            </motion.div>
-
-            <motion.div className={styles.headerActions} variants={fadeUp} custom={5}>
-              {project.liveUrl && project.liveUrl !== "#" && (
-                <TagButton as="a" tone="quiet" href={project.liveUrl} className={styles.actionBtn} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink size={16} /> Live Site <ArrowUpRight size={14} />
+    <article className={styles.page}>
+      <header className={`container ${styles.header}`}>
+        <div className={styles.intro}>
+          <Link to="/projects" className={styles.back}><ArrowLeft size={16} /> All projects</Link>
+          <h1>{project.title}</h1>
+          <p>{summary}</p>
+          {(liveUrl || githubUrl) && (
+            <div className={styles.actions}>
+              {liveUrl && (
+                <TagButton as="a" href={liveUrl} className={styles.action} target="_blank" rel="noopener noreferrer">
+                  Visit the site
                 </TagButton>
               )}
-              {project.githubUrl && project.githubUrl !== "#" && (
-                <TagButton as="a" tone="quiet" href={project.githubUrl} className={`${styles.actionBtn} ${styles.actionBtnOutline}`} target="_blank" rel="noopener noreferrer">
-                  <FiGithub size={16} /> View Code
+              {githubUrl && (
+                <TagButton as="a" tone={liveUrl ? "quiet" : "primary"} href={githubUrl}
+                  className={styles.action} target="_blank" rel="noopener noreferrer">
+                  {liveUrl && <FiGithub size={16} />} Read the code
                 </TagButton>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          )}
         </div>
+        <ProjectFacts project={project} />
       </header>
 
-      {/* ── Screenshot Showcase ── */}
-      <section className={styles.showcase}>
+      {images.length > 0 && (
         <div className="container">
           <AnimatedSection>
-            <div className={styles.browserFrame}>
-              <div className={styles.browserBar}>
-                <span className={styles.dot} />
-                <span className={styles.dot} />
-                <span className={styles.dot} />
-                {project.liveUrl && project.liveUrl !== "#" && (
-                  <span className={styles.urlBar}>{project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
-                )}
-              </div>
-              <img
-                src={project.coverImage || project.image}
-                alt={`${project.title} screenshot`}
-                className={styles.screenshot}
-                loading="lazy"
-              />
+            <div className={styles.stage}>
+              <Monitor size={64} className="character-perch" greet />
+              <Preview key={project.id} title={project.title} images={images} url={liveUrl} />
             </div>
           </AnimatedSection>
         </div>
-      </section>
+      )}
 
-      {/* ── Content ── */}
-      <div className={styles.content}>
-        <div className="container">
-          <div className={styles.layout}>
-
-            {/* Main */}
-            <div className={styles.main}>
-
-              <AnimatedSection>
-                <div className={styles.overviewCard}>
-                  <span className={styles.sectionLabel}>
-                    <BookOpen size={14} strokeWidth={1.5} /> Overview
-                  </span>
-                  <p className={styles.overviewText}>{project.fullDescription || project.longDescription || project.description}</p>
-                </div>
-              </AnimatedSection>
-
-              {(project.problem || project.solution) && (
-                <div className={styles.psGrid}>
-                  {project.problem && (
-                    <AnimatedSection delay={0.1}>
-                      <div className={styles.psCard} style={{ borderTopColor: "var(--palette-project-detail-page-pink-3)" }}>
-                        <span className={styles.psLabel}><Target size={14} strokeWidth={1.5} /> The Problem</span>
-                        <p className={styles.psText}>{project.problem}</p>
-                      </div>
-                    </AnimatedSection>
-                  )}
-
-                  {project.solution && (
-                    <AnimatedSection delay={0.15}>
-                      <div className={styles.psCard} style={{ borderTopColor: "var(--palette-project-detail-page-lavender-3)" }}>
-                        <span className={styles.psLabel}><Lightbulb size={14} strokeWidth={1.5} /> The Solution</span>
-                        <p className={styles.psText}>{project.solution}</p>
-                      </div>
-                    </AnimatedSection>
-                  )}
-                </div>
-              )}
-
-              {responsibilities.length > 0 && (
-                <AnimatedSection delay={0.2}>
-                  <div className={styles.responsibilitiesBlock}>
-                    <span className={styles.sectionLabel}>
-                      <Wrench size={14} strokeWidth={1.5} />
-                      {project.responsibilities ? "My Responsibilities" : "Key Features"}
-                    </span>
-                    <div className={styles.respGrid}>
-                      {responsibilities.map((r, i) => (
-                        <div key={r} className={styles.respPill}>
-                          <span className={styles.respNum}>{String(i + 1).padStart(2, "0")}</span>
-                          <span>{r}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </AnimatedSection>
-              )}
-
-              {technologies.length > 0 && (
-                <AnimatedSection delay={0.25}>
-                  <div className={styles.techBlock}>
-                    <span className={styles.sectionLabel}>Technologies Used</span>
-                    <div className={styles.techPills}>
-                      {technologies.map((tech) => (
-                        <span key={tech} className={styles.techPill}>{tech}</span>
-                      ))}
-                    </div>
-                  </div>
-                </AnimatedSection>
-              )}
-            </div>
-
-            {/* Sidebar */}
-            <aside className={styles.sidebar}>
-              <AnimatedSection delay={0.1}>
-                <div className={styles.infoCard}>
-                  <h4 className={styles.infoTitle}>Project Details</h4>
-                  {project.role && (
-                    <div className={styles.infoRow}>
-                      <span className={styles.infoLabel}>Role</span>
-                      <span className={styles.infoValue}>{project.role}</span>
-                    </div>
-                  )}
-                  {project.year && (
-                    <div className={styles.infoRow}>
-                      <span className={styles.infoLabel}>Year</span>
-                      <span className={styles.infoValue}>{project.year}</span>
-                    </div>
-                  )}
-                  {project.duration && (
-                    <div className={styles.infoRow}>
-                      <span className={styles.infoLabel}>Duration</span>
-                      <span className={styles.infoValue}>{project.duration}</span>
-                    </div>
-                  )}
-                </div>
-              </AnimatedSection>
-
-              {highlights.length > 0 && (
-                <AnimatedSection delay={0.15}>
-                  <div className={styles.highlightsCard}>
-                    <h4 className={styles.infoTitle}>
-                      <Star size={14} strokeWidth={1.5} /> Key Highlights
-                    </h4>
-                    <div className={styles.highlightsList}>
-                      {highlights.map((h) => (
-                        <div key={h} className={styles.highlightItem}>
-                          <span className={styles.highlightDot} style={{ background: accent.dot }} />
-                          <span>{h}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </AnimatedSection>
-              )}
-            </aside>
-
-          </div>
-        </div>
+      <div className={`container ${styles.rows}`}>
+        {overview && overview !== summary && <Row title="About the project"><p>{overview}</p></Row>}
+        {problem && <Row title="The problem"><p>{problem}</p></Row>}
+        {solution && <Row title="What I did about it"><p>{solution}</p></Row>}
+        {responsibilities.length > 0 && <Row title="My part"><NumberedList items={responsibilities} /></Row>}
+        {features.length > 0 && <Row title="What it does"><NumberedList items={features} /></Row>}
+        {highlights.length > 0 && <Row title="Highlights"><NumberedList items={highlights} /></Row>}
       </div>
 
-      {/* ── Bottom CTA ── */}
-      <section className={styles.ctaSection}>
-        <div className="container">
-          <AnimatedSection>
-            <Link to="/projects" className={styles.ctaLink}>
-              <ArrowLeft size={18} /> View All Projects
-            </Link>
-          </AnimatedSection>
-        </div>
-      </section>
-
-    </div>
+      <div className="container">
+        <FileNav label="More projects" previous={neighbor(-1)} next={neighbor(1)} />
+      </div>
+    </article>
   );
 }

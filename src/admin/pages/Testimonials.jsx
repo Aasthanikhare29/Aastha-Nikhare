@@ -4,9 +4,11 @@ import {
   MessageSquareQuote, ChevronDown, Filter,
   X,
 } from "../../components/icons/SiteIcons";
-import { testimonialService, formatDate, addActivity } from "../services/adminDataService";
-import { testimonialApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { testimonialService, fillForm } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import { useToast } from "../context/ToastContext";
 import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
@@ -33,7 +35,7 @@ export default function AdminTestimonials() {
   const [saving, setSaving] = useState(false);
   const perPage = 10;
 
-  const { data: testimonials, setData: setTestimonials } = useApiData(testimonialApi.getAll, testimonialService.getAll);
+  const { data: testimonials, loading, error, reload, save } = useAdminList(testimonialService);
 
   const filtered = useMemo(() => {
     let result = [...testimonials];
@@ -69,82 +71,74 @@ export default function AdminTestimonials() {
 
   const openEdit = (testimonial) => {
     setEditing(testimonial);
-    setForm({ ...testimonial });
+    setForm(fillForm(defaultForm, testimonial));
     setModalOpen(true);
   };
 
   const handleSave = async () => {
-    if (!form.name || !form.content) {
-      addToast("Name and testimonial content are required", "error");
+    if (!form.name.trim() || !form.role.trim() || !form.content.trim()) {
+      addToast("Name, role and testimonial content are required", "error");
       return;
     }
     setSaving(true);
-    try {
-      if (editing) {
-        testimonialService.update(editing.id, form);
-        addToast("Testimonial updated successfully", "success");
-        addActivity("Testimonial updated", `"${form.name}" was updated`);
-      } else {
-        testimonialService.add({ ...form, order: testimonials.length + 1 });
-        addToast("Testimonial added successfully", "success");
-        addActivity("Testimonial added", `"${form.name}" was added`);
-      }
-      setTestimonials(testimonialService.getAll());
-      setModalOpen(false);
-    } catch {
-      addToast("Failed to save testimonial", "error");
-    }
+    const saved = await save(
+      () => {
+        if (editing) return testimonialService.update(editing.id, form);
+        const last = Math.max(0, ...testimonials.map((item) => item.order || 0));
+        return testimonialService.add({ ...form, order: form.order || last + 1 });
+      },
+      editing ? "Testimonial updated" : "Testimonial added",
+      [editing ? "Testimonial updated" : "Testimonial added", `"${form.name}"`],
+    );
     setSaving(false);
+    // Keep the form open when saving fails, so nothing typed is lost.
+    if (saved) setModalOpen(false);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    try {
-      testimonialService.delete(deleteTarget.id);
-      setTestimonials(testimonialService.getAll());
-      addToast("Testimonial deleted successfully", "success");
-      addActivity("Testimonial deleted", `"${deleteTarget.name}" was deleted`);
-    } catch {
-      addToast("Failed to delete testimonial", "error");
-    }
+    await save(
+      () => testimonialService.delete(deleteTarget.id),
+      "Testimonial deleted",
+      ["Testimonial deleted", `"${deleteTarget.name}" was deleted`],
+    );
     setDeleting(false);
     setDeleteTarget(null);
   };
 
-  const handleToggleFeatured = (t) => {
-    testimonialService.toggleFeatured(t.id);
-    setTestimonials(testimonialService.getAll());
-    addToast(t.featured ? "Unfeatured testimonial" : "Featured testimonial", "success");
-    addActivity("Testimonial feature toggled", `"${t.name}" was ${t.featured ? "unfeatured" : "featured"}`);
-  };
+  const handleToggleFeatured = (t) => save(
+    () => testimonialService.toggle(t, "featured"),
+    t.featured ? "Testimonial unfeatured" : "Testimonial featured",
+    [`Testimonial ${t.featured ? "unfeatured" : "featured"}`, `"${t.name}"`],
+  );
 
-  const handleToggleVisibility = (t) => {
-    testimonialService.toggleVisibility(t.id);
-    setTestimonials(testimonialService.getAll());
-    addToast(t.visible ? "Testimonial hidden" : "Testimonial shown", "success");
-    addActivity("Testimonial visibility toggled", `"${t.name}" was ${t.visible ? "hidden" : "shown"}`);
-  };
+  const handleToggleVisibility = (t) => save(
+    () => testimonialService.toggle(t, "visible"),
+    t.visible ? "Testimonial hidden" : "Testimonial shown",
+    [`Testimonial ${t.visible ? "hidden" : "shown"}`, `"${t.name}"`],
+  );
 
-  const handleApprove = (t) => {
-    testimonialService.approve(t.id);
-    setTestimonials(testimonialService.getAll());
-    addToast("Testimonial approved", "success");
-    addActivity("Testimonial approved", `"${t.name}" was approved`);
-  };
+  const handleApprove = (t) => save(
+    () => testimonialService.update(t.id, { approved: true }),
+    "Testimonial approved",
+    ["Testimonial approved", `"${t.name}"`],
+  );
 
-  const handleReject = (t) => {
-    testimonialService.reject(t.id);
-    setTestimonials(testimonialService.getAll());
-    addToast("Testimonial rejected", "success");
-    addActivity("Testimonial rejected", `"${t.name}" was rejected`);
-  };
+  const handleReject = (t) => save(
+    () => testimonialService.update(t.id, { approved: false }),
+    "Testimonial rejected",
+    ["Testimonial rejected", `"${t.name}"`],
+  );
 
   const renderStars = (rating) => {
     return Array.from({ length: 5 }, (_, i) => (
       <Star key={i} size={12} fill={i < rating ? "var(--yellow-deep)" : "none"} color={i < rating ? "var(--yellow-deep)" : "var(--admin-border)"} />
     ));
   };
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>
@@ -285,7 +279,7 @@ export default function AdminTestimonials() {
               <label className="admin-form-label">Person Name <span className="required">*</span></label>
               <input className="admin-input" type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. John Doe" />
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Designation</label>
                 <input className="admin-input" type="text" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} placeholder="e.g. CEO" />
@@ -305,7 +299,7 @@ export default function AdminTestimonials() {
                 {[5, 4, 3, 2, 1].map((r) => <option key={r} value={r}>{r} Star{r > 1 ? "s" : ""}</option>)}
               </select>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Display Order</label>
                 <input className="admin-input" type="number" value={form.order ?? 0} onChange={(e) => setForm({ ...form, order: parseInt(e.target.value) || 0 })} />

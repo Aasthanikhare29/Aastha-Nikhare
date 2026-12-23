@@ -1,4 +1,5 @@
 import ProjectCard from "../components/cards/ProjectCard";
+import { GeometricFolder } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
 import { usePublicData } from "../hooks/usePublicData";
 import { publicProjectService } from "../admin/services/adminDataService";
@@ -16,6 +17,7 @@ export default function ProjectsPage() {
             {projects.length === 0 && (
               <p className={styles.empty}>No projects to show yet.</p>
             )}
+            {projects.length > 0 && <GeometricFolder size={64} className="character-perch" greet />}
             {projects.map((project) => (
               <AnimatedSection key={project.id} delay={0.1}>
                 <ProjectCard project={project} />

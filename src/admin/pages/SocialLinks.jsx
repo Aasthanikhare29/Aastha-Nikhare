@@ -1,16 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Plus, Edit, Trash2, Eye, EyeOff, ChevronUp, ChevronDown, Link, Globe,
 } from "../../components/icons/SiteIcons";
-import { portfolioStorageService, addActivity } from "../services/adminDataService";
+import { socialLinksOf } from "../services/adminDataService";
+import { useProfile } from "../hooks/useProfile";
+import LoadError from "../components/LoadError";
+import AdminLoader from "../components/AdminLoader";
 import ConfirmationModal from "../components/ConfirmationModal";
-import { useToast } from "../context/ToastContext";
 
-const emptyLink = { platform: "", url: "", icon: "", order: 1, visible: true };
+const emptyLink = { platform: "", url: "", order: 1, visible: true };
 
 export default function AdminSocialLinks() {
-  const { addToast } = useToast();
-  const [links, setLinks] = useState([]);
+  const { profile, error, reload, save } = useProfile();
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [form, setForm] = useState(emptyLink);
@@ -19,9 +20,15 @@ export default function AdminSocialLinks() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    setLinks(portfolioStorageService.getSocialLinks());
-  }, []);
+  if (error) return <LoadError message={error} onRetry={reload} />;
+  if (!profile) return <AdminLoader />;
+
+  const links = socialLinksOf(profile);
+  const saveLinks = (next, message, activity) => save(
+    { socialLinks: [...next].sort((a, b) => a.order - b.order).map((link, i) => ({ ...link, order: i + 1 })) },
+    message,
+    activity,
+  );
 
   const handleOpenAdd = () => {
     const maxOrder = links.length > 0 ? Math.max(...links.map((l) => l.order)) : 0;
@@ -59,63 +66,49 @@ export default function AdminSocialLinks() {
     return errs;
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const errs = validate();
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
     setSaving(true);
-    setTimeout(() => {
-      if (editTarget) {
-        portfolioStorageService.updateSocialLink(editTarget.id, form);
-        addToast("Social link updated", "success");
-        addActivity("Social link updated", `"${form.platform}" was updated`);
-      } else {
-        portfolioStorageService.addSocialLink(form);
-        addToast("Social link added", "success");
-        addActivity("Social link added", `"${form.platform}" was added`);
-      }
-      setLinks(portfolioStorageService.getSocialLinks());
-      setSaving(false);
-      handleCloseModal();
-    }, 500);
+    const action = editTarget ? "updated" : "added";
+    const saved = await saveLinks(
+      editTarget
+        ? links.map((link) => (link.id === editTarget.id ? { ...link, ...form } : link))
+        : [...links, { ...form, id: `link-${Date.now()}` }],
+      `Social link ${action}`,
+      [`Social link ${action}`, `"${form.platform}"`],
+    );
+    setSaving(false);
+    if (saved) handleCloseModal();
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    setTimeout(() => {
-      portfolioStorageService.deleteSocialLink(deleteTarget.id);
-      setLinks(portfolioStorageService.getSocialLinks());
-      addToast("Social link deleted", "success");
-      addActivity("Social link deleted", `"${deleteTarget.platform}" was deleted`);
-      setDeleting(false);
-      setDeleteTarget(null);
-    }, 500);
+    await saveLinks(
+      links.filter((link) => link.id !== deleteTarget.id),
+      "Social link deleted",
+      ["Social link deleted", `"${deleteTarget.platform}"`],
+    );
+    setDeleting(false);
+    setDeleteTarget(null);
   };
 
-  const handleToggleVisibility = (link) => {
-    portfolioStorageService.updateSocialLink(link.id, { visible: !link.visible });
-    setLinks(portfolioStorageService.getSocialLinks());
-    addToast(link.visible ? "Link hidden" : "Link visible", "success");
-  };
+  const handleToggleVisibility = (target) => saveLinks(
+    links.map((link) => (link.id === target.id ? { ...link, visible: !link.visible } : link)),
+    target.visible ? "Link hidden" : "Link visible",
+  );
 
-  const handleMoveUp = (index) => {
-    if (index === 0) return;
-    const reordered = [...links];
-    [reordered[index - 1], reordered[index]] = [reordered[index], reordered[index - 1]];
-    reordered.forEach((l, i) => { l.order = i + 1; });
-    portfolioStorageService.updateSocialLinks(reordered);
-    setLinks([...reordered]);
+  const swap = (index, other) => {
+    if (!links[other]) return;
+    saveLinks(links.map((link, i) => {
+      if (i === index) return { ...link, order: other + 1 };
+      return { ...link, order: i === other ? index + 1 : i + 1 };
+    }), "Order saved");
   };
-
-  const handleMoveDown = (index) => {
-    if (index === links.length - 1) return;
-    const reordered = [...links];
-    [reordered[index], reordered[index + 1]] = [reordered[index + 1], reordered[index]];
-    reordered.forEach((l, i) => { l.order = i + 1; });
-    portfolioStorageService.updateSocialLinks(reordered);
-    setLinks([...reordered]);
-  };
+  const handleMoveUp = (index) => swap(index, index - 1);
+  const handleMoveDown = (index) => swap(index, index + 1);
 
   return (
     <div>
@@ -148,7 +141,6 @@ export default function AdminSocialLinks() {
                 <th style={{ width: 40 }}>#</th>
                 <th>Platform</th>
                 <th>URL</th>
-                <th>Icon</th>
                 <th>Order</th>
                 <th>Visible</th>
                 <th style={{ width: 180 }}>Actions</th>
@@ -164,7 +156,6 @@ export default function AdminSocialLinks() {
                       {link.url}
                     </a>
                   </td>
-                  <td style={{ fontFamily: "monospace", fontSize: "0.8125rem", color: "var(--admin-text-secondary)" }}>{link.icon || "—"}</td>
                   <td>{link.order}</td>
                   <td>
                     <label className="admin-toggle">
@@ -227,12 +218,6 @@ export default function AdminSocialLinks() {
               <label className="admin-form-label">URL <span className="required">*</span></label>
               <input className={`admin-input ${errors.url ? "error" : ""}`} type="url" value={form.url} onChange={(e) => handleChange("url", e.target.value)} placeholder="https://..." />
               {errors.url && <span className="admin-error-text">{errors.url}</span>}
-            </div>
-
-            <div className="admin-form-group">
-              <label className="admin-form-label">Icon Name</label>
-              <input className="admin-input" type="text" value={form.icon} onChange={(e) => handleChange("icon", e.target.value)} placeholder="e.g., FiGithub, FiLinkedin" />
-              <span className="admin-helper-text">Icon identifier used in your portfolio theme</span>
             </div>
 
             <div className="admin-form-group">

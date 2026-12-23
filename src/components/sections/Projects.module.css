@@ -13,6 +13,7 @@
   font-weight: 600;
   margin-bottom: var(--space-lg);
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .subtitle {

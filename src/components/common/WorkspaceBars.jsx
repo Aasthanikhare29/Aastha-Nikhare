@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { publicSocialService } from "../../admin/services/adminDataService";
 import { usePublicData } from "../../hooks/usePublicData";
+import Copyright from "./Copyright";
 import { workspaceFiles } from "./workspaceFiles";
 import styles from "./WorkspaceBars.module.css";
 
@@ -46,6 +47,7 @@ export function StatusBar() {
           </a>
         );
       })}
+      <Copyright className={styles.copyright} />
       <span className={styles.clock}>Nagpur, India {timeFormat.format(now)} IST</span>
     </aside>
   );

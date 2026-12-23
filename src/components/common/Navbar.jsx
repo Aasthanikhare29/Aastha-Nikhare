@@ -1,9 +1,8 @@
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiMenu, HiX } from "../icons/GeometricIcons";
-import { Sun, Moon } from "../icons/SolidControls";
 import lightLogo from "../../assets/images/an-light.png";
 import darkLogo from "../../assets/images/an-dark.png";
 import { workspaceFiles } from "./workspaceFiles";
@@ -12,6 +11,7 @@ import styles from "./Navbar.module.css";
 function ThemeSwitch() {
   const root = document.documentElement;
   const [theme, setTheme] = useState(() => root.dataset.theme || "dark");
+  const swipe = useRef(null);
   const next = theme === "dark" ? "light" : "dark";
 
   useEffect(() => {
@@ -25,6 +25,8 @@ function ThemeSwitch() {
   }, [root]);
 
   useLayoutEffect(() => {
+    // During a rewind the live page must keep the incoming colors until the mask closes.
+    if (swipe.current?.rewinding) return;
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).getPropertyValue("--canvas").trim();
@@ -32,16 +34,39 @@ function ThemeSwitch() {
 
   function toggle(event) {
     root.dataset.themeSaved = "true";
-    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const running = swipe.current;
+    const animate = document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animate && running?.mask?.playState === "running") {
+      running.rewinding = !running.rewinding;
+      running.mask.reverse();
+      setTheme(next);
+    } else if (animate) {
       const rect = event.currentTarget.getBoundingClientRect();
-      root.style.setProperty("--theme-x", (rect.left + rect.width / 2) + "px");
-      root.style.setProperty("--theme-y", (rect.top + rect.height / 2) + "px");
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.style.setProperty("--reveal-origin", x + "px " + y + "px");
+      root.style.setProperty("--reveal-radius", Math.ceil(radius) + "px");
       root.dataset.themeSwipe = next;
+      const current = { rewinding: false };
+      swipe.current = current;
       const transition = document.startViewTransition(() => {
         flushSync(() => setTheme(next));
       });
+      transition.ready.then(() => {
+        current.mask = document.getAnimations().find(a => a.animationName === "theme-reveal");
+        current.mask?.finished.then(() => {
+          if (current.rewinding && swipe.current === current) {
+            root.dataset.theme = theme;
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.content = getComputedStyle(root).getPropertyValue("--canvas").trim();
+          }
+        }, () => {});
+      }, () => {});
       transition.finished.finally(() => {
-        if (root.dataset.themeSwipe === next) delete root.dataset.themeSwipe;
+        if (swipe.current !== current) return;
+        swipe.current = null;
+        delete root.dataset.themeSwipe;
       });
     } else {
       setTheme(next);
@@ -56,7 +81,22 @@ function ThemeSwitch() {
   return (
     <button type="button" className={styles.themeSwitch} onClick={toggle}
       aria-label={`Switch to ${next} mode`}>
-      {next === "light" ? <Sun size={28} /> : <Moon size={28} />}
+      <span data-theme-sky={theme} className={styles.sky} aria-hidden="true">
+        <svg viewBox="0 0 44 44" className={styles.night}>
+          <path fill="currentColor" d="M10 9l.7 2.3L13 12l-2.3.7L10 15l-.7-2.3L7 12l2.3-.7ZM33 16l.6 2 2 .6-2 .6-.6 2-.6-2-2-.6 2-.6Z" />
+          <circle cx="12" cy="32" r=".7" fill="currentColor" />
+          <circle cx="28" cy="7" r=".7" fill="currentColor" />
+          <circle cx="37" cy="28" r=".6" fill="currentColor" />
+        </svg>
+        <svg viewBox="0 0 44 44" className={styles.moon}>
+          <path fill="currentColor" d="M25 12a10.5 10.5 0 1 0 7 15A10 10 0 0 1 25 12Z" />
+        </svg>
+        <svg viewBox="0 0 44 44" className={styles.sun} stroke="currentColor"
+          strokeWidth="2.5" strokeLinecap="round" fill="none">
+          <circle cx="22" cy="22" r="5.5" />
+          <path d="M22 9v3m0 20v3M9 22h3m20 0h3M13 13l2 2m14 14 2 2M13 31l2-2m14-14 2-2" />
+        </svg>
+      </span>
     </button>
   );
 }

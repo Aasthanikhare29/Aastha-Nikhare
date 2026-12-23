@@ -1,8 +1,6 @@
-import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 import { ToastProvider } from "./context/ToastContext";
-import { syncAdminData } from "./services/adminDataService";
 import "./styles/admin.css";
 import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
 import AdminLayout from "./components/AdminLayout";
@@ -54,10 +52,6 @@ function AdminRoutes() {
 }
 
 export default function AdminApp() {
-  useEffect(() => {
-    syncAdminData();
-  }, []);
-
   return (
     <AdminAuthProvider>
       <ToastProvider>

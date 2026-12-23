@@ -1,18 +1,18 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Plus, Search, Edit, Eye, Trash2, Star } from "../../components/icons/SiteIcons";
-import { caseStudyService, formatDate, slugify, addActivity } from "../services/adminDataService";
-import { caseStudyApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { caseStudyService } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
 import ConfirmationModal from "../components/ConfirmationModal";
-import { useToast } from "../context/ToastContext";
 
 export default function AdminCaseStudies() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
-  const { data: studies, setData: setStudies } = useApiData(caseStudyApi.getAll, caseStudyService.getAll);
+  const { data: studies, loading, error, reload, save } = useAdminList(caseStudyService);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
   const [filterFeatured, setFilterFeatured] = useState("All");
@@ -44,30 +44,31 @@ export default function AdminCaseStudies() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    try {
-      caseStudyService.delete(deleteTarget.id);
-      setStudies(caseStudyService.getAll());
-      addToast("Case study deleted", "success");
-      addActivity("Case study deleted", `"${deleteTarget.title}" was deleted`);
-    } catch { addToast("Failed to delete", "error"); }
+    await save(
+      () => caseStudyService.delete(deleteTarget.id),
+      "Case study deleted",
+      ["Case study deleted", `"${deleteTarget.title}" was deleted`],
+    );
     setDeleting(false);
     setDeleteTarget(null);
   };
 
-  const handleTogglePublish = (cs) => {
-    caseStudyService.togglePublish(cs.id);
-    setStudies(caseStudyService.getAll());
-    addToast(cs.published ? "Unpublished" : "Published", "success");
-    addActivity(`Case study ${cs.published ? "unpublished" : "published"}`, `"${cs.title}"`);
-  };
+  const handleTogglePublish = (cs) => save(
+    () => caseStudyService.toggle(cs, "published"),
+    cs.published ? "Case study unpublished" : "Case study published",
+    [`Case study ${cs.published ? "unpublished" : "published"}`, `"${cs.title}"`],
+  );
 
-  const handleToggleFeatured = (cs) => {
-    caseStudyService.toggleFeatured(cs.id);
-    setStudies(caseStudyService.getAll());
-    addToast(cs.featured ? "Unfeatured" : "Featured", "success");
-  };
+  const handleToggleFeatured = (cs) => save(
+    () => caseStudyService.toggle(cs, "featured"),
+    cs.featured ? "Case study unfeatured" : "Case study featured",
+    [`Case study ${cs.featured ? "unfeatured" : "featured"}`, `"${cs.title}"`],
+  );
 
   useEffect(() => { setPage(1); }, [search, filterStatus, filterFeatured, sortBy]);
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>

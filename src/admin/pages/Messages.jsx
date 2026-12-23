@@ -4,9 +4,10 @@ import {
   Copy, ExternalLink, ChevronDown, MessageSquare, Inbox, AlertTriangle,
   RotateCcw, X,
 } from "../../components/icons/SiteIcons";
-import { messageService, formatDate, addActivity } from "../services/adminDataService";
-import { contactApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { messageService } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
 import { useToast } from "../context/ToastContext";
 import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
@@ -14,35 +15,21 @@ import ConfirmationModal from "../components/ConfirmationModal";
 
 export default function AdminMessages() {
   const { addToast } = useToast();
-  const { data: messages, setData: setMessages, loading, error } = useApiData(contactApi.getAll, messageService.getAll);
+  const { data: messages, loading, error, reload, save } = useAdminList(messageService);
   const [search, setSearch] = useState("");
   const [filterTab, setFilterTab] = useState("All");
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const selectedMessage = messages.find((m) => m.id === selectedId) || null;
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshError, setRefreshError] = useState("");
   const perPage = 15;
-
-  useEffect(() => { setRefreshError(""); }, [messages?.length]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    setRefreshError("");
-    try {
-      const data = await contactApi.getAll();
-      if (Array.isArray(data)) {
-        setMessages(data);
-        addToast("Messages refreshed", "success");
-      } else {
-        setMessages(messageService.getAll());
-      }
-    } catch {
-      setRefreshError("Unable to fetch messages. Your session may have expired.");
-    } finally {
-      setRefreshing(false);
-    }
+    if (await reload()) addToast("Messages refreshed", "success");
+    setRefreshing(false);
   };
 
   useEffect(() => { setPage(1); }, [search, filterTab]);
@@ -71,53 +58,31 @@ export default function AdminMessages() {
 
   const tabs = ["All", "Unread", "Starred", "Archived"];
 
-  const handleMarkRead = (msg) => {
-    messageService.markRead(msg.id);
-    setMessages(messageService.getAll());
-    if (selectedMessage?.id === msg.id) setSelectedMessage({ ...selectedMessage, read: true });
-  };
+  const setFlags = (msg, flags, message, action) => save(
+    () => messageService.update(msg.id, flags),
+    message,
+    action && [action, `"${msg.subject}" from ${msg.name}`],
+  );
 
-  const handleMarkUnread = (msg) => {
-    messageService.markUnread(msg.id);
-    setMessages(messageService.getAll());
-    if (selectedMessage?.id === msg.id) setSelectedMessage({ ...selectedMessage, read: false });
-  };
+  const handleMarkRead = (msg) => setFlags(msg, { read: true });
+  const handleMarkUnread = (msg) => setFlags(msg, { read: false });
+  const handleToggleStar = (msg) =>
+    setFlags(msg, { starred: !msg.starred }, msg.starred ? "Message unstarred" : "Message starred");
+  const handleUnarchive = (msg) =>
+    setFlags(msg, { archived: false }, "Message restored from archive", "Message restored");
 
-  const handleToggleStar = (msg) => {
-    messageService.toggleStar(msg.id);
-    setMessages(messageService.getAll());
-    addToast(msg.starred ? "Unstarred message" : "Starred message", "success");
-    if (selectedMessage?.id === msg.id) setSelectedMessage({ ...selectedMessage, starred: !msg.starred });
-  };
-
-  const handleArchive = (msg) => {
-    messageService.archive(msg.id);
-    setMessages(messageService.getAll());
-    addToast("Message archived", "success");
-    addActivity("Message archived", `"${msg.subject}" from ${msg.name} was archived`);
-    if (selectedMessage?.id === msg.id) setSelectedMessage(null);
-  };
-
-  const handleUnarchive = (msg) => {
-    messageService.unarchive(msg.id);
-    setMessages(messageService.getAll());
-    addToast("Message restored from archive", "success");
-    addActivity("Message restored", `"${msg.subject}" from ${msg.name} was restored`);
-    if (selectedMessage?.id === msg.id) setSelectedMessage({ ...selectedMessage, archived: false });
+  const handleArchive = async (msg) => {
+    if (await setFlags(msg, { archived: true }, "Message archived", "Message archived")) setSelectedId(null);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    try {
-      await contactApi.delete(deleteTarget.id);
-      setMessages(messageService.getAll());
-      addToast("Message deleted", "success");
-      addActivity("Message deleted", `"${deleteTarget.subject}" from ${deleteTarget.name} was deleted`);
-      if (selectedMessage?.id === deleteTarget.id) setSelectedMessage(null);
-    } catch {
-      addToast("Failed to delete message", "error");
-    }
+    await save(
+      () => messageService.delete(deleteTarget.id),
+      "Message deleted",
+      ["Message deleted", `"${deleteTarget.subject}" from ${deleteTarget.name}`],
+    );
     setDeleting(false);
     setDeleteTarget(null);
   };
@@ -131,16 +96,15 @@ export default function AdminMessages() {
   };
 
   const openMessage = (msg) => {
-    if (!msg.read) {
-      messageService.markRead(msg.id);
-      setMessages(messageService.getAll());
-    }
-    setSelectedMessage({ ...msg, read: true });
+    setSelectedId(msg.id);
+    if (!msg.read) handleMarkRead(msg);
   };
 
   const unreadCount = messages.filter((m) => !m.read && !m.archived).length;
   const starredCount = messages.filter((m) => m.starred).length;
   const archivedCount = messages.filter((m) => m.archived).length;
+
+  if (loading) return <AdminLoader />;
 
   return (
     <div>
@@ -163,18 +127,8 @@ export default function AdminMessages() {
           display: "flex", alignItems: "center", gap: "0.5rem",
         }}>
           <AlertTriangle size={14} />
-          Session expired. Please <a href="/admin/login" style={{ color: "var(--lavender-deep)", fontWeight: 600 }}>log in</a> again to load messages.
-        </div>
-      )}
-
-      {refreshError && (
-        <div className="admin-error-banner" style={{
-          padding: "0.75rem 1rem", background: "var(--color-error-light)",
-          border: "1px solid var(--color-error)", borderRadius: "var(--radius-sm)",
-          color: "var(--color-error)", fontSize: "0.8125rem", marginBottom: "1rem",
-        }}>
-          {refreshError}
-          <button onClick={handleRefresh} className="admin-btn admin-btn-ghost admin-btn-sm" style={{ marginLeft: "auto" }}>Retry</button>
+          {error}
+          <button onClick={handleRefresh} className="admin-btn admin-btn-ghost admin-btn-sm" style={{ marginLeft: "auto" }}>Try again</button>
         </div>
       )}
 
@@ -326,7 +280,7 @@ export default function AdminMessages() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1rem" }}>
               <h3 style={{ fontSize: "1rem", fontWeight: 600, flex: 1, marginRight: "1rem" }}>{selectedMessage.subject || "(No subject)"}</h3>
               <button
-                onClick={() => setSelectedMessage(null)}
+                onClick={() => setSelectedId(null)}
                 style={{ background: "none", border: "none", cursor: "pointer", padding: "4px", color: "var(--admin-text-secondary)", flexShrink: 0 }}
               >
                 <X size={18} />
@@ -366,11 +320,11 @@ export default function AdminMessages() {
 
             <div className="admin-actions" style={{ gap: "0.5rem", flexWrap: "wrap", borderTop: "1px solid var(--admin-border)", paddingTop: "1rem" }}>
               {selectedMessage.read ? (
-                <button onClick={() => { handleMarkUnread(selectedMessage); setSelectedMessage({ ...selectedMessage, read: false }); }} className="admin-btn admin-btn-ghost admin-btn-sm">
+                <button onClick={() => handleMarkUnread(selectedMessage)} className="admin-btn admin-btn-ghost admin-btn-sm">
                   <MailOpen size={14} /> Mark Unread
                 </button>
               ) : (
-                <button onClick={() => { handleMarkRead(selectedMessage); setSelectedMessage({ ...selectedMessage, read: true }); }} className="admin-btn admin-btn-ghost admin-btn-sm">
+                <button onClick={() => handleMarkRead(selectedMessage)} className="admin-btn admin-btn-ghost admin-btn-sm">
                   <Mail size={14} /> Mark Read
                 </button>
               )}

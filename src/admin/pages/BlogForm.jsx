@@ -1,7 +1,12 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Save, Send, ArrowLeft, Eye } from "../../components/icons/SiteIcons";
-import { blogService, slugify, addActivity } from "../services/adminDataService";
+import { blogService, fillForm } from "../services/adminContent";
+import { slugify, addActivity } from "../services/adminDataService";
+import { errorMessage } from "../../services/api";
+import { useEditItem } from "../hooks/useEditItem";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import ImageUploader from "../components/ImageUploader";
 import TagInput from "../components/TagInput";
 import { useToast } from "../context/ToastContext";
@@ -24,20 +29,15 @@ export default function BlogForm() {
   const [saving, setSaving] = useState(false);
   const [contentTab, setContentTab] = useState("write");
 
-  useEffect(() => {
-    if (isEdit) {
-      const blog = blogService.getById(id);
-      if (blog) setForm(blog);
-      else { addToast("Blog post not found", "error"); navigate("/admin/blogs"); }
-    }
-  }, [id, isEdit, navigate, addToast]);
+  // The slug is part of the page address, so changing the title of a saved item leaves it alone.
+  const { status, error: loadError } = useEditItem(blogService, id, (item) =>
+    setForm({ ...fillForm(defaultBlog, item), _slugEdited: true }));
 
   const handleChange = useCallback((field, value) => {
     setForm((prev) => {
       const next = { ...prev, [field]: value };
-      if (field === "title" && (!prev.slug || prev.slug === slugify(prev.title) || !prev._slugEdited)) {
+      if (field === "title" && !prev._slugEdited) {
         next.slug = slugify(value);
-        next._slugEdited = false;
       }
       return next;
     });
@@ -57,7 +57,7 @@ export default function BlogForm() {
     return errs;
   };
 
-  const handleSave = (publish = false) => {
+  const handleSave = async (publish = false) => {
     const errs = validate();
     errorsRef.current = errs;
     setErrors(errs);
@@ -66,23 +66,24 @@ export default function BlogForm() {
       return;
     }
     setSaving(true);
-    setTimeout(() => {
+    try {
       const data = { ...form, published: publish };
-      if (isEdit) {
-        blogService.update(id, data);
-        addToast("Blog post updated successfully", "success");
-        addActivity("Blog updated", `"${form.title}" was updated`);
-      } else {
-        blogService.add(data);
-        addToast("Blog post created successfully", "success");
-        addActivity("Blog created", `"${form.title}" was created`);
-      }
-      setSaving(false);
+      if (isEdit) await blogService.update(id, data);
+      else await blogService.add(data);
+      const action = isEdit ? "updated" : "created";
+      addToast(`Blog post ${action}`, "success");
+      addActivity(`Blog post ${action}`, `"${form.title}" was ${action}`);
       navigate("/admin/blogs");
-    }, 500);
+    } catch (err) {
+      addToast(`Not saved. ${errorMessage(err)}`, "error", 8000);
+      setSaving(false);
+    }
   };
 
   const inputStyle = (field) => `admin-input ${errorsRef.current[field] ? "error" : ""}`;
+
+  if (status === "loading") return <AdminLoader />;
+  if (status !== "ready") return <LoadError message={loadError} />;
 
   return (
     <div>
@@ -107,9 +108,9 @@ export default function BlogForm() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1.5rem" }}>
+      <div className="admin-grid admin-grid-main" style={{ gap: "1.5rem" }}>
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
             <div className="admin-form-group" style={{ gridColumn: "1 / -1" }}>
               <label className="admin-form-label">Blog Title <span className="required">*</span></label>
               <input className={inputStyle("title")} type="text" value={form.title} onChange={(e) => handleChange("title", e.target.value)} placeholder="Enter blog post title" />
@@ -210,7 +211,7 @@ export default function BlogForm() {
 
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
           <h3 className="admin-card-title" style={{ marginBottom: "1rem" }}>SEO</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
             <div className="admin-form-group">
               <label className="admin-form-label">SEO Title</label>
               <input className="admin-input" type="text" value={form.seoTitle} onChange={(e) => handleChange("seoTitle", e.target.value)} placeholder="SEO title" maxLength={60} />

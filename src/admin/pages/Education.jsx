@@ -4,23 +4,23 @@ import {
   Plus, Search, Edit, EyeOff, Eye, Trash2, X, GraduationCap,
   MapPin, Calendar, Award, ChevronUp, ChevronDown,
 } from "../../components/icons/SiteIcons";
-import { educationService, addActivity, formatDate } from "../services/adminDataService";
-import { educationApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { educationService, fillForm, moveId } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmationModal from "../components/ConfirmationModal";
 import TagInput from "../components/TagInput";
-import { useToast } from "../context/ToastContext";
 
 const emptyForm = {
   degree: "", institution: "", location: "", startYear: "", endYear: "",
   grade: "", description: "", achievements: [], institutionLogo: "",
-  order: 1, visible: true,
+  order: "", visible: true,
 };
 
 export default function AdminEducation() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -29,7 +29,7 @@ export default function AdminEducation() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [errors, setErrors] = useState({});
 
-  const { data: education, setData: setEducation } = useApiData(educationApi.getAll, educationService.getAll);
+  const { data: education, loading, error, reload, save } = useAdminList(educationService);
 
   const filtered = useMemo(() => {
     let result = [...education];
@@ -49,7 +49,8 @@ export default function AdminEducation() {
     const errs = {};
     if (!form.degree.trim()) errs.degree = "Degree is required";
     if (!form.institution.trim()) errs.institution = "Institution is required";
-    if (!form.startYear) errs.startYear = "Start year is required";
+    if (!/^\d{4}$/.test(form.startYear)) errs.startYear = "Enter a year, like 2019";
+    if (form.endYear && !/^\d{4}$/.test(form.endYear)) errs.endYear = "Enter a year, like 2023";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -57,23 +58,18 @@ export default function AdminEducation() {
   const handleSave = async () => {
     if (!validate()) return;
     setSaving(true);
-    try {
-      if (editingId) {
-        educationService.update(editingId, form);
-        addToast("Education updated", "success");
-        addActivity("Education updated", `"${form.degree}" at ${form.institution} was updated`);
-      } else {
-        const maxOrder = education.reduce((max, e) => Math.max(max, e.order || 0), 0);
-        educationService.add({ ...form, order: form.order || maxOrder + 1 });
-        addToast("Education added", "success");
-        addActivity("Education added", `"${form.degree}" at ${form.institution} was added`);
-      }
-      setEducation(educationService.getAll());
-      closeModal();
-    } catch {
-      addToast("Failed to save education entry", "error");
-    }
+    const saved = await save(
+      () => {
+        if (editingId) return educationService.update(editingId, form);
+        const last = Math.max(0, ...education.map((item) => item.order || 0));
+        return educationService.add({ ...form, order: form.order || last + 1 });
+      },
+      editingId ? "Education updated" : "Education added",
+      [editingId ? "Education updated" : "Education added", `"${form.degree}" at ${form.institution}`],
+    );
     setSaving(false);
+    // Keep the form open when saving fails, so nothing typed is lost.
+    if (saved) closeModal();
   };
 
   const closeModal = () => {
@@ -85,46 +81,35 @@ export default function AdminEducation() {
 
   const openEdit = (edu) => {
     setEditingId(edu.id);
-    setForm({ ...edu, achievements: edu.achievements || [] });
+    setForm(fillForm(emptyForm, edu));
     setModalOpen(true);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    try {
-      educationService.delete(deleteTarget.id);
-      setEducation(educationService.getAll());
-      addToast("Education entry deleted", "success");
-      addActivity("Education deleted", `"${deleteTarget.degree}" at ${deleteTarget.institution} was deleted`);
-    } catch { addToast("Failed to delete education entry", "error"); }
+    setSaving(true);
+    await save(() => educationService.delete(deleteTarget.id), "Education deleted", ["Education deleted", `"${deleteTarget.degree}" at ${deleteTarget.institution} was deleted`]);
+    setSaving(false);
     setDeleteTarget(null);
   };
 
-  const handleToggleVisibility = (edu) => {
-    educationService.toggleVisibility(edu.id);
-    setEducation(educationService.getAll());
-    addToast(edu.visible ? "Education hidden" : "Education shown", "success");
-  };
+  const handleToggleVisibility = (edu) => save(
+    () => educationService.toggle(edu, "visible"),
+    edu.visible ? "Education hidden" : "Education shown",
+    [`Education ${edu.visible ? "hidden" : "shown"}`, `"${edu.degree}"`],
+  );
 
   const moveItem = (edu, direction) => {
-    const sorted = [...filtered].sort((a, b) => (a.order || 0) - (b.order || 0));
-    const idx = sorted.findIndex((e) => e.id === edu.id);
-    if (idx === -1) return;
-    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= sorted.length) return;
-    const updated = education.map((e) => {
-      if (e.id === sorted[idx].id) return { ...e, order: sorted[swapIdx].order };
-      if (e.id === sorted[swapIdx].id) return { ...e, order: sorted[idx].order };
-      return e;
-    });
-    setEducation(updated);
-    const orderedIds = updated.sort((a, b) => (a.order || 0) - (b.order || 0)).map((e) => e.id);
-    const { reorder } = educationService;
-    if (reorder) reorder(orderedIds);
-    setEducation(educationService.getAll());
+    // Always number the full list, so an active search does not change the hidden rows.
+    const sorted = [...education].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const ids = moveId(sorted.map((item) => item.id), edu.id, direction);
+    if (ids) save(() => educationService.saveOrder(ids), "Order saved");
   };
 
   const handleField = (field, value) => setForm({ ...form, [field]: value });
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>
@@ -260,7 +245,7 @@ export default function AdminEducation() {
               {errors.degree && <span className="admin-error-text">{errors.degree}</span>}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Institution <span className="required">*</span></label>
                 <input className={`admin-input ${errors.institution ? "error" : ""}`} value={form.institution} onChange={(e) => handleField("institution", e.target.value)} placeholder="e.g. MIT" />
@@ -272,7 +257,7 @@ export default function AdminEducation() {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-3" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Start Year <span className="required">*</span></label>
                 <input type="text" className={`admin-input ${errors.startYear ? "error" : ""}`} value={form.startYear} onChange={(e) => handleField("startYear", e.target.value)} placeholder="e.g. 2019" />
@@ -280,7 +265,8 @@ export default function AdminEducation() {
               </div>
               <div className="admin-form-group">
                 <label className="admin-form-label">End Year</label>
-                <input type="text" className="admin-input" value={form.endYear} onChange={(e) => handleField("endYear", e.target.value)} placeholder="e.g. 2023" />
+                <input type="text" className={`admin-input ${errors.endYear ? "error" : ""}`} value={form.endYear} onChange={(e) => handleField("endYear", e.target.value)} placeholder="e.g. 2023" />
+                {errors.endYear && <span className="admin-error-text">{errors.endYear}</span>}
               </div>
               <div className="admin-form-group">
                 <label className="admin-form-label">Grade</label>

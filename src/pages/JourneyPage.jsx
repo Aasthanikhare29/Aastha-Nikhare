@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { MapPin, Star } from "../components/icons/GeometricIcons";
+import { Briefcase, MapPin, Star } from "../components/icons/GeometricIcons";
 import { motion, useScroll } from "framer-motion";
 import JourneyProcess from "../components/sections/JourneyProcess";
 import { useReducedMotion } from "../hooks/useReducedMotion";
@@ -58,6 +58,7 @@ export default function JourneyPage() {
           <div className={styles.timelineTrack} ref={timelineRef}>
             {experiences.length > 0 ? (
               <>
+                <Briefcase size={64} className={`character-perch ${styles.perch}`} greet />
                 <div className={styles.rail} aria-hidden="true">
                   <motion.div
                     className={styles.progress}

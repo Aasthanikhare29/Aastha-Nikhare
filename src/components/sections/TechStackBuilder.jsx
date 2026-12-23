@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInView } from "framer-motion";
+import { Terminal } from "../icons/GeometricIcons";
 import { usePublicData } from "../../hooks/usePublicData";
 import { publicProjectService, publicSkillService } from "../../admin/services/adminDataService";
 import { DOCK_TOOLS, getCategoryMeta, getTechKey, resolveTechMeta } from "../../data/techStack";
@@ -68,7 +69,7 @@ export default function TechStackBuilder() {
     <section ref={sectionRef} className={styles.section} id="tech-stack-builder" aria-labelledby="tech-stack-title">
       <div className="container">
         <div className={styles.header}>
-          <h2 id="tech-stack-title">Tech Stack</h2>
+          <h2 id="tech-stack-title"><Terminal size={48} /> Tech stack</h2>
           <p>
             Press a key to see where I’ve used it.
             <span className={styles.typingHint}> You can also type its first letter on your own keyboard.</span>

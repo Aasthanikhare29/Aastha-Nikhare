@@ -6,7 +6,7 @@ export default function BlogCard({ blog, compact = false }) {
   return (
     <div className={`${styles.card} ${compact ? styles.compact : ""}`}>
       <div className={styles.imageWrap}>
-        <img src={blog.coverImage} alt={blog.title} className={styles.image} loading="lazy" />
+        {blog.coverImage && <img src={blog.coverImage} alt={blog.title} className={styles.image} loading="lazy" />}
         {blog.category && (
           <span className={styles.categoryBadge}>{blog.category}</span>
         )}

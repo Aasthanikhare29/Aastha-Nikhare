@@ -1,6 +1,6 @@
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   min-height: calc(100svh - var(--nav-height) - var(--status-height, 0px));
   border-bottom: 1px solid var(--line);
   background: var(--canvas);

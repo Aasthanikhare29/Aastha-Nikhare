@@ -1,11 +1,18 @@
-import { colors } from "../../styles/colors.js";
 import {
-  projectApi, blogApi, skillApi, experienceApi, educationApi,
-  testimonialApi, serviceApi, contactApi, certificateApi, settingsApi,
-  caseStudyApi, profileApi,
+  projectApi, blogApi, skillApi, experienceApi,
+  testimonialApi, settingsApi, profileApi,
 } from "../../services/api";
+import staticProjects from "../../data/projects";
+import staticExperiences from "../../data/experiences";
+import { frontendSkills, designSkills, toolsSkills, softSkills } from "../../data/skills";
 
-const STORAGE_KEYS = {
+/* ── What the public site reads ──
+ * Each read returns the copy in localStorage at once, and refreshes it from the
+ * API once per visit. New data dispatches "portfolio:data", which re-renders
+ * the components that use usePublicData. Admin edits live in adminContent.js.
+ */
+
+export const STORAGE_KEYS = {
   projects: 'portfolio_projects',
   blogs: 'portfolio_blogs',
   skills: 'portfolio_skills',
@@ -13,13 +20,9 @@ const STORAGE_KEYS = {
   education: 'portfolio_education',
   testimonials: 'portfolio_testimonials',
   services: 'portfolio_services',
-  messages: 'portfolio_messages',
   profile: 'portfolio_profile',
-  resume: 'portfolio_resume',
-  socialLinks: 'portfolio_socialLinks',
   settings: 'portfolio_settings',
   caseStudies: 'portfolio_caseStudies',
-  certificates: 'portfolio_certificates',
 };
 
 function generateId() {
@@ -35,144 +38,17 @@ function setData(key, data) {
     const serialized = JSON.stringify(data);
     if (localStorage.getItem(key) === serialized) return true;
     localStorage.setItem(key, serialized);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("portfolio:data", { detail: { key } }));
-    }
+    window.dispatchEvent(new CustomEvent("portfolio:data", { detail: { key } }));
     return true;
   } catch { return false; }
 }
 
-function getAll(key) { const d = getData(key); return Array.isArray(d) ? d : []; }
+export const writePublicCopy = setData;
 
-function sameId(a, b) { return a != null && b != null && String(a) === String(b); }
+// Earlier versions kept visitors' messages in the browser. They belong on the server only.
+try { localStorage.removeItem("portfolio_messages"); } catch { /* storage is blocked */ }
 
-function getById(key, id) { return getAll(key).find(item => sameId(item.id, id)) || null; }
-
-function addItem(key, item) {
-  const items = getAll(key);
-  const newItem = { ...item, id: item.id || generateId(), createdAt: item.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
-  items.push(newItem); setData(key, items); return newItem;
-}
-
-function updateItem(key, id, updates) {
-  const items = getAll(key); const idx = items.findIndex(item => sameId(item.id, id));
-  if (idx === -1) return null;
-  items[idx] = { ...items[idx], ...updates, updatedAt: new Date().toISOString() };
-  setData(key, items); return items[idx];
-}
-
-function deleteItem(key, id) {
-  const items = getAll(key); const filtered = items.filter(item => !sameId(item.id, id));
-  if (filtered.length === items.length) return false;
-  setData(key, filtered); return true;
-}
-
-function toggleField(key, id, field) { const item = getById(key, id); return item ? updateItem(key, id, { [field]: !item[field] }) : null; }
-
-function reorderItems(key, orderedIds) {
-  const items = getAll(key); const map = {}; items.forEach(item => { map[String(item.id)] = item; });
-  const reordered = orderedIds.map(id => map[String(id)]).filter(Boolean);
-  setData(key, reordered); return reordered;
-}
-
-const defaultProfile = {
-  fullName: 'Aastha Nikhare',
-  professionalTitle: 'UI & Frontend Developer',
-  heroHeading: 'I design thoughtful interfaces and bring them to life with code.',
-  heroSubheading: 'UI and Frontend Developer who enjoys transforming ideas into colorful, responsive and easy-to-use digital experiences.',
-  shortIntro: 'Hi there! I\'m Aastha — a UI and Frontend Developer who loves turning ideas into clean, colorful and responsive digital experiences.',
-  aboutDescription: 'Hi there! I\'m Aastha — a UI and Frontend Developer who loves turning ideas into clean, colorful and responsive digital experiences.',
-  profileImage: 'https://picsum.photos/seed/aastha-profile/400/400',
-  aboutImage: 'https://picsum.photos/seed/aastha-hero/460/580',
-  location: 'Nagpur, India',
-  email: 'aastha@example.com',
-  phone: '',
-  availabilityStatus: 'Open to UI & Frontend opportunities',
-  yearsOfExperience: 3,
-  projectsCompleted: 10,
-  resumeLink: '/resume.pdf',
-  primaryCtaText: 'View My Projects',
-  primaryCtaLink: '#projects',
-  secondaryCtaText: 'Download Resume',
-  secondaryCtaLink: '/resume.pdf',
-  funFacts: ['Powered by curiosity and creativity', 'Coffee enthusiast', 'Love exploring new frontend techniques'],
-  personalValues: ['Clean code', 'Thoughtful design', 'Continuous learning'],
-  interests: ['UI Design', 'Frontend Development', 'Design Systems', 'Accessibility'],
-  achievements: [],
-};
-
-const defaultSettings = {
-  portfolioName: 'Aastha Nikhare',
-  websiteTitle: 'Aastha Nikhare — UI & Frontend Developer',
-  tagline: 'Designed with curiosity, coded with care',
-  contactEmail: 'aastha@example.com',
-  copyrightText: '© 2026 Aastha Nikhare. All rights reserved.',
-  favicon: '',
-  logo: '',
-  defaultProfileImage: 'https://picsum.photos/seed/default-avatar/200/200',
-  appearance: {
-    primaryColor: colors.plum, secondaryColor: colors.lilac,
-    accentColors: { pink: colors.blush, mint: colors.mint, lavender: colors.lavender, blue: colors.sky, yellow: colors.butter },
-    backgroundColor: colors.white, headingFont: 'Sora', bodyFont: 'Inter',
-    borderRadius: '12px', darkMode: false,
-  },
-  seo: {
-    metaTitle: 'Aastha Nikhare — UI & Frontend Developer',
-    metaDescription: 'Portfolio of Aastha Nikhare, a UI and Frontend Developer.',
-    keywords: 'UI designer, frontend developer, React developer, portfolio, web developer',
-    ogImage: '', twitterCard: '',
-  },
-  homepageSections: {
-    hero: true, about: true, skills: true, projects: true, caseStudies: false,
-    experience: true, services: false, testimonials: true, blog: true, contact: true,
-  },
-};
-
-const defaultSocialLinks = [
-  { id: 'soc-1', platform: 'GitHub', url: 'https://github.com/', icon: 'FiGithub', order: 1, visible: true },
-  { id: 'soc-2', platform: 'LinkedIn', url: 'https://linkedin.com/', icon: 'FiLinkedin', order: 2, visible: true },
-  { id: 'soc-3', platform: 'Email', url: 'mailto:aastha@example.com', icon: 'FiMail', order: 3, visible: true },
-  { id: 'soc-4', platform: 'Instagram', url: 'https://instagram.com/', icon: 'FiInstagram', order: 4, visible: false },
-  { id: 'soc-5', platform: 'Behance', url: 'https://behance.net/', icon: 'FiBehance', order: 5, visible: false },
-  { id: 'soc-6', platform: 'Dribbble', url: 'https://dribbble.com/', icon: 'FiDribbble', order: 6, visible: false },
-];
-
-const defaultResume = {
-  fileName: 'Aastha_Nikhare_Resume.pdf', fileSize: '245 KB', fileUrl: '/resume.pdf',
-  uploadDate: new Date().toISOString(), visible: true,
-};
-
-function seedData() {
-  if (!getData(STORAGE_KEYS.profile)) setData(STORAGE_KEYS.profile, defaultProfile);
-  if (!getData(STORAGE_KEYS.settings)) setData(STORAGE_KEYS.settings, defaultSettings);
-  if (!getData(STORAGE_KEYS.socialLinks)) setData(STORAGE_KEYS.socialLinks, defaultSocialLinks);
-  if (!getData(STORAGE_KEYS.resume)) setData(STORAGE_KEYS.resume, defaultResume);
-  if (!getData(STORAGE_KEYS.messages)) setData(STORAGE_KEYS.messages, []);
-}
-
-seedData();
-
-/* ── Portfolio Storage (localStorage) ── */
-export const portfolioStorageService = {
-  getProfile: () => getData(STORAGE_KEYS.profile) || defaultProfile,
-  updateProfile: (data) => setData(STORAGE_KEYS.profile, { ...getData(STORAGE_KEYS.profile), ...data, updatedAt: new Date().toISOString() }),
-  getSettings: () => getData(STORAGE_KEYS.settings) || defaultSettings,
-  updateSettings: (data) => setData(STORAGE_KEYS.settings, { ...getData(STORAGE_KEYS.settings), ...data, updatedAt: new Date().toISOString() }),
-  getResume: () => getData(STORAGE_KEYS.resume) || defaultResume,
-  updateResume: (data) => setData(STORAGE_KEYS.resume, { ...getData(STORAGE_KEYS.resume), ...data, updatedAt: new Date().toISOString() }),
-  getSocialLinks: () => getAll(STORAGE_KEYS.socialLinks),
-  updateSocialLinks: (links) => setData(STORAGE_KEYS.socialLinks, links),
-  addSocialLink: (link) => addItem(STORAGE_KEYS.socialLinks, link),
-  updateSocialLink: (id, updates) => updateItem(STORAGE_KEYS.socialLinks, id, updates),
-  deleteSocialLink: (id) => deleteItem(STORAGE_KEYS.socialLinks, id),
-};
-
-/* ── API-driven Data Services ──
- * Each service reads localStorage synchronously for instant render and
- * hydrates it from the API once per session. When the API response is
- * written, a "portfolio:data" event is dispatched so public components
- * (via usePublicData) re-render with the fresh data.
- */
+function ensureArray(arr) { return Array.isArray(arr) ? arr : []; }
 
 const fetchedResources = new Set();
 
@@ -185,169 +61,204 @@ function apiOnce(apiFn, storageKey) {
     .catch(() => { fetchedResources.delete(storageKey); });
 }
 
-/* Warm the editable data used by the admin screens. */
-export function syncAdminData() {
-  apiOnce(projectApi.getAll, STORAGE_KEYS.projects);
-  apiOnce(blogApi.getAll, STORAGE_KEYS.blogs);
-  apiOnce(skillApi.getAll, STORAGE_KEYS.skills);
-  apiOnce(experienceApi.getAll, STORAGE_KEYS.experience);
-  apiOnce(educationApi.getAll, STORAGE_KEYS.education);
-  apiOnce(testimonialApi.getAll, STORAGE_KEYS.testimonials);
-  apiOnce(serviceApi.getAll, STORAGE_KEYS.services);
-  apiOnce(certificateApi.getAll, STORAGE_KEYS.certificates);
-  apiOnce(caseStudyApi.getAll, STORAGE_KEYS.caseStudies);
-  apiOnce(profileApi.get, STORAGE_KEYS.profile);
-  apiOnce(settingsApi.get, STORAGE_KEYS.settings);
+const publicApis = {
+  projects: projectApi,
+  blogs: blogApi,
+  skills: skillApi,
+  experience: experienceApi,
+  testimonials: testimonialApi,
+};
+
+function read(name) {
+  apiOnce(publicApis[name].getAll, STORAGE_KEYS[name]);
+  return ensureArray(getData(STORAGE_KEYS[name]));
 }
 
-/* Projects */
-export const projectService = {
-  getAll: () => {
-    apiOnce(projectApi.getAll, STORAGE_KEYS.projects);
-    return getAll(STORAGE_KEYS.projects);
-  },
-  getById: (id) => getById(STORAGE_KEYS.projects, id),
-  add: (project) => { const p = addItem(STORAGE_KEYS.projects, project); projectApi.create(convertProject(p)).catch(() => {}); return p; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.projects, id, updates); if (u) projectApi.update(id, convertProject(u)).catch(() => {}); return u; },
-  delete: (id) => { projectApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.projects, id); },
-  togglePublish: (id) => toggleField(STORAGE_KEYS.projects, id, 'published'),
-  toggleFeatured: (id) => toggleField(STORAGE_KEYS.projects, id, 'featured'),
-  duplicate: (id) => {
-    const orig = getById(STORAGE_KEYS.projects, id);
-    if (!orig) return null;
-    const { id: _, createdAt, updatedAt, ...rest } = orig;
-    return addItem(STORAGE_KEYS.projects, { ...rest, title: `${rest.title} (Copy)`, slug: `${rest.slug}-copy`, published: false });
+/* ── Profile ── */
+
+const defaultProfile = {
+  fullName: 'Aastha Nikhare',
+  professionalTitle: 'UI & Frontend Developer',
+  heroHeading: 'I design thoughtful interfaces and bring them to life with code.',
+  heroSubheading: 'UI and Frontend Developer',
+  shortIntro: '',
+  aboutDescription: 'Hi there! I\'m Aastha, a UI and Frontend Developer who loves turning ideas into clean, colorful and responsive digital experiences.',
+  profileImage: '',
+  aboutImage: '',
+  location: 'Nagpur, India',
+  email: '',
+  phone: '',
+  availabilityStatus: 'Open to UI & Frontend opportunities',
+  yearsOfExperience: '',
+  projectsCompleted: '',
+  resumeLink: '',
+  primaryCtaText: 'View My Projects',
+  primaryCtaLink: '#projects',
+  secondaryCtaText: '',
+  secondaryCtaLink: '',
+  funFacts: ['Powered by curiosity and creativity', 'Coffee enthusiast', 'Love exploring new frontend techniques'],
+  personalValues: ['Clean code', 'Thoughtful design', 'Continuous learning'],
+  interests: ['UI Design', 'Frontend Development', 'Design Systems', 'Accessibility'],
+  achievements: [],
+};
+
+/* The form names on the left, the API names on the right. Every other field has the same name in both. */
+const PROFILE_FIELDS = {
+  fullName: 'name',
+  professionalTitle: 'title',
+  heroSubheading: 'subtitle',
+  heroHeading: 'greeting',
+  shortIntro: 'bio',
+  aboutDescription: 'about',
+  profileImage: 'profilePicture',
+  resumeLink: 'resumeUrl',
+};
+
+export function profileFromApi(data) {
+  const profile = { ...defaultProfile };
+  Object.entries(data || {}).forEach(([key, value]) => { if (value != null) profile[key] = value; });
+  Object.entries(PROFILE_FIELDS).forEach(([field, apiField]) => {
+    if (data?.[apiField] != null) profile[field] = data[apiField];
+  });
+  // The database was seeded with a random stock photo. Nobody should see it as a portrait.
+  if (profile.profileImage.startsWith('https://picsum.photos/')) profile.profileImage = '';
+  return profile;
+}
+
+export function profileToApi(changes) {
+  return Object.fromEntries(
+    Object.entries(changes).map(([field, value]) => [PROFILE_FIELDS[field] || field, value]),
+  );
+}
+
+export async function loadProfile() {
+  const data = await profileApi.get();
+  setData(STORAGE_KEYS.profile, data);
+  return profileFromApi(data);
+}
+
+export async function saveProfile(changes) {
+  const data = await profileApi.update(profileToApi(changes));
+  setData(STORAGE_KEYS.profile, data);
+  return profileFromApi(data);
+}
+
+export const publicProfileService = {
+  get: () => {
+    apiOnce(profileApi.get, STORAGE_KEYS.profile);
+    return profileFromApi(getData(STORAGE_KEYS.profile));
   },
 };
 
-/* Blogs */
-export const blogService = {
-  getAll: () => {
-    apiOnce(blogApi.getAll, STORAGE_KEYS.blogs);
-    return getAll(STORAGE_KEYS.blogs);
-  },
-  getById: (id) => getById(STORAGE_KEYS.blogs, id),
-  getBySlug: (slug) => getAll(STORAGE_KEYS.blogs).find(b => b.slug === slug) || null,
-  add: (blog) => { const b = addItem(STORAGE_KEYS.blogs, blog); blogApi.create(convertBlog(b)).catch(() => {}); return b; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.blogs, id, updates); if (u) blogApi.update(id, convertBlog(u)).catch(() => {}); return u; },
-  delete: (id) => { blogApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.blogs, id); },
-  togglePublish: (id) => toggleField(STORAGE_KEYS.blogs, id, 'published'),
-  toggleFeatured: (id) => toggleField(STORAGE_KEYS.blogs, id, 'featured'),
+/* ── Social links ── */
+
+const GITHUB_URL = 'https://github.com/Aasthanikhare29';
+
+/* The saved list, or one made from the profile until a list is saved. */
+export function socialLinksOf(profile) {
+  if (Array.isArray(profile.socialLinks)) {
+    return [...profile.socialLinks].sort((a, b) => (a.order || 0) - (b.order || 0));
+  }
+  return [
+    ['GitHub', profile.githubUrl || GITHUB_URL],
+    ['LinkedIn', profile.linkedinUrl],
+    ['Twitter', profile.twitterUrl],
+    ['Website', profile.websiteUrl],
+    ['Email', profile.email && `mailto:${profile.email}`],
+  ]
+    .filter(([, url]) => url)
+    .map(([platform, url], i) => ({ id: `profile-${platform.toLowerCase()}`, platform, url, order: i + 1, visible: true }));
+}
+
+export const publicSocialService = {
+  getAll: () => socialLinksOf(publicProfileService.get()).filter(l => l.url && l.visible !== false),
+  getByPlatform: (platform) => publicSocialService.getAll().find(l => l.platform?.toLowerCase() === platform?.toLowerCase()),
 };
 
-/* Skills */
-export const skillService = {
-  getAll: () => {
-    apiOnce(skillApi.getAll, STORAGE_KEYS.skills);
-    return getAll(STORAGE_KEYS.skills);
+/* ── Resume ── */
+
+/* "/resume.pdf" is an old default that never had a file behind it. */
+export function resumeOf(profile) {
+  const url = profile.resumeLink === '/resume.pdf' ? '' : profile.resumeLink;
+  return { fileName: 'Resume.pdf', fileSize: '', uploadDate: '', visible: true, ...profile.resumeFile, fileUrl: url || '' };
+}
+
+export const publicResumeService = {
+  get: () => {
+    const resume = resumeOf(publicProfileService.get());
+    return resume.fileUrl && resume.visible ? resume : null;
   },
-  getById: (id) => getById(STORAGE_KEYS.skills, id),
-  add: (skill) => { const s = addItem(STORAGE_KEYS.skills, skill); skillApi.create(s).catch(() => {}); return s; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.skills, id, updates); if (u) skillApi.update(id, u).catch(() => {}); return u; },
-  delete: (id) => { skillApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.skills, id); },
-  toggleVisibility: (id) => toggleField(STORAGE_KEYS.skills, id, 'visible'),
-  toggleFeatured: (id) => toggleField(STORAGE_KEYS.skills, id, 'featured'),
-  reorder: (orderedIds) => reorderItems(STORAGE_KEYS.skills, orderedIds),
 };
 
-/* Experience */
-export const experienceService = {
-  getAll: () => {
-    apiOnce(experienceApi.getAll, STORAGE_KEYS.experience);
-    return getAll(STORAGE_KEYS.experience);
-  },
-  getById: (id) => getById(STORAGE_KEYS.experience, id),
-  add: (exp) => { const e = addItem(STORAGE_KEYS.experience, exp); experienceApi.create(e).catch(() => {}); return e; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.experience, id, updates); if (u) experienceApi.update(id, u).catch(() => {}); return u; },
-  delete: (id) => { experienceApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.experience, id); },
-  toggleVisibility: (id) => toggleField(STORAGE_KEYS.experience, id, 'visible'),
+/* ── Settings ── */
+
+export const HOMEPAGE_SECTIONS = [
+  ['about', 'About'],
+  ['expertise', 'What I do best'],
+  ['techStack', 'Tech stack'],
+  ['projects', 'Projects'],
+  ['github', 'GitHub activity'],
+  ['thingsILove', 'Things I love'],
+  ['testimonials', 'Testimonials'],
+];
+
+const defaultSettings = {
+  websiteTitle: 'Aastha Nikhare | UI & Frontend Developer',
+  metaDescription: 'Portfolio of Aastha Nikhare, a UI and Frontend Developer creating colorful, responsive and user-friendly web experiences.',
+  keywords: [],
+  copyrightText: '',
+  favicon: '',
 };
 
-/* Education */
-export const educationService = {
-  getAll: () => {
-    apiOnce(educationApi.getAll, STORAGE_KEYS.education);
-    return getAll(STORAGE_KEYS.education);
+export function settingsFromApi(data) {
+  const saved = data || {};
+  // "Portfolio" is what a new database starts with, not a title someone chose.
+  const title = saved.siteTitle === 'Portfolio' ? '' : saved.siteTitle;
+  return {
+    websiteTitle: title || defaultSettings.websiteTitle,
+    metaDescription: saved.siteDescription || defaultSettings.metaDescription,
+    keywords: saved.metaKeywords ? saved.metaKeywords.split(',').map(k => k.trim()).filter(Boolean) : [],
+    copyrightText: saved.copyrightText || '',
+    favicon: saved.favicon || '',
+    homepageSections: Object.fromEntries(
+      HOMEPAGE_SECTIONS.map(([id]) => [id, saved.homepageSections?.[id] !== false]),
+    ),
+  };
+}
+
+export function settingsToApi(settings) {
+  return {
+    siteTitle: settings.websiteTitle,
+    siteDescription: settings.metaDescription,
+    metaKeywords: settings.keywords.join(', '),
+    copyrightText: settings.copyrightText,
+    favicon: settings.favicon,
+    homepageSections: settings.homepageSections,
+  };
+}
+
+export async function loadSettings() {
+  const data = await settingsApi.get();
+  setData(STORAGE_KEYS.settings, data);
+  return settingsFromApi(data);
+}
+
+export async function saveSettings(settings) {
+  const data = await settingsApi.update(settingsToApi(settings));
+  setData(STORAGE_KEYS.settings, data);
+  return settingsFromApi(data);
+}
+
+export const publicSettingsService = {
+  get: () => {
+    apiOnce(settingsApi.get, STORAGE_KEYS.settings);
+    return settingsFromApi(getData(STORAGE_KEYS.settings));
   },
-  getById: (id) => getById(STORAGE_KEYS.education, id),
-  add: (edu) => { const e = addItem(STORAGE_KEYS.education, edu); educationApi.create(e).catch(() => {}); return e; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.education, id, updates); if (u) educationApi.update(id, u).catch(() => {}); return u; },
-  delete: (id) => { educationApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.education, id); },
-  toggleVisibility: (id) => toggleField(STORAGE_KEYS.education, id, 'visible'),
 };
 
-/* Testimonials */
-export const testimonialService = {
-  getAll: () => {
-    apiOnce(testimonialApi.getAll, STORAGE_KEYS.testimonials);
-    return getAll(STORAGE_KEYS.testimonials);
-  },
-  getById: (id) => getById(STORAGE_KEYS.testimonials, id),
-  add: (t) => { const item = addItem(STORAGE_KEYS.testimonials, t); testimonialApi.create(item).catch(() => {}); return item; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.testimonials, id, updates); if (u) testimonialApi.update(id, u).catch(() => {}); return u; },
-  delete: (id) => { testimonialApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.testimonials, id); },
-  toggleFeatured: (id) => toggleField(STORAGE_KEYS.testimonials, id, 'featured'),
-  toggleVisibility: (id) => toggleField(STORAGE_KEYS.testimonials, id, 'visible'),
-  approve: (id) => updateItem(STORAGE_KEYS.testimonials, id, { approved: true }),
-  reject: (id) => updateItem(STORAGE_KEYS.testimonials, id, { approved: false }),
-};
-
-/* Services */
-export const serviceService = {
-  getAll: () => {
-    apiOnce(serviceApi.getAll, STORAGE_KEYS.services);
-    return getAll(STORAGE_KEYS.services);
-  },
-  getById: (id) => getById(STORAGE_KEYS.services, id),
-  add: (s) => { const item = addItem(STORAGE_KEYS.services, s); serviceApi.create(item).catch(() => {}); return item; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.services, id, updates); if (u) serviceApi.update(id, u).catch(() => {}); return u; },
-  delete: (id) => { serviceApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.services, id); },
-  toggleVisibility: (id) => toggleField(STORAGE_KEYS.services, id, 'visible'),
-  toggleFeatured: (id) => toggleField(STORAGE_KEYS.services, id, 'featured'),
-};
-
-/* Messages */
-export const messageService = {
-  getAll: () => {
-    apiOnce(contactApi.getAll, STORAGE_KEYS.messages);
-    return getAll(STORAGE_KEYS.messages);
-  },
-  getById: (id) => getById(STORAGE_KEYS.messages, id),
-  add: (message) => {
-    const m = addItem(STORAGE_KEYS.messages, message);
-    contactApi.submit(message).catch(() => {});
-    return m;
-  },
-  delete: (id) => {
-    contactApi.delete(id).catch(() => {});
-    return deleteItem(STORAGE_KEYS.messages, id);
-  },
-  markRead: (id) => {
-    contactApi.markRead(id).catch(() => {});
-    return updateItem(STORAGE_KEYS.messages, id, { read: true });
-  },
-  markUnread: (id) =>
-    updateItem(STORAGE_KEYS.messages, id, { read: false }),
-  toggleStar: (id) => toggleField(STORAGE_KEYS.messages, id, 'starred'),
-  archive: (id) => updateItem(STORAGE_KEYS.messages, id, { archived: true }),
-  unarchive: (id) => updateItem(STORAGE_KEYS.messages, id, { archived: false }),
-};
-
-/* Case Studies */
-export const caseStudyService = {
-  getAll: () => {
-    apiOnce(caseStudyApi.getAll, STORAGE_KEYS.caseStudies);
-    return getAll(STORAGE_KEYS.caseStudies);
-  },
-  getById: (id) => getById(STORAGE_KEYS.caseStudies, id),
-  add: (cs) => { const item = addItem(STORAGE_KEYS.caseStudies, cs); caseStudyApi.create(item).catch(() => {}); return item; },
-  update: (id, updates) => { const u = updateItem(STORAGE_KEYS.caseStudies, id, updates); if (u) caseStudyApi.update(id, u).catch(() => {}); return u; },
-  delete: (id) => { caseStudyApi.delete(id).catch(() => {}); return deleteItem(STORAGE_KEYS.caseStudies, id); },
-  togglePublish: (id) => toggleField(STORAGE_KEYS.caseStudies, id, 'published'),
-  toggleFeatured: (id) => toggleField(STORAGE_KEYS.caseStudies, id, 'featured'),
-};
-
-/* ── Activity Log ── */
+/* ── Activity Log ──
+ * A short list of recent edits made in this browser, shown on the dashboard.
+ */
 export function getActivityLog() {
   const all = getData('portfolio_activity') || [];
   return all.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 20);
@@ -358,24 +269,6 @@ export function addActivity(action, details) {
   all.unshift({ id: generateId(), action, details, timestamp: new Date().toISOString() });
   if (all.length > 100) all.length = 100;
   setData('portfolio_activity', all);
-}
-
-/* ── Dashboard Stats ── */
-export function getDashboardStats() {
-  const projects = getAll(STORAGE_KEYS.projects);
-  const blogs = getAll(STORAGE_KEYS.blogs);
-  const caseStudies = getAll(STORAGE_KEYS.caseStudies);
-  const messages = getAll(STORAGE_KEYS.messages);
-  const testimonials = getAll(STORAGE_KEYS.testimonials);
-  const skills = getAll(STORAGE_KEYS.skills);
-  return {
-    totalProjects: projects.length, publishedProjects: projects.filter(p => p.published).length,
-    draftProjects: projects.filter(p => !p.published).length, totalBlogs: blogs.length,
-    publishedBlogs: blogs.filter(b => b.published).length, totalCaseStudies: caseStudies.length,
-    unreadMessages: messages.filter(m => !m.read && !m.archived).length, totalMessages: messages.length,
-    totalTestimonials: testimonials.length, totalSkills: skills.length,
-    featuredProjects: projects.filter(p => p.featured).length, featuredBlogs: blogs.filter(b => b.featured).length,
-  };
 }
 
 export function slugify(text) {
@@ -394,47 +287,23 @@ export function formatDateShort(dateStr) {
   catch { return dateStr; }
 }
 
-export { STORAGE_KEYS };
+/* ── Public content ── */
 
-/* ── Public Portfolio Data Bridge ── */
-import staticProjects from "../../data/projects";
-import staticTestimonials from "../../data/testimonials";
-import staticExperiences from "../../data/experiences";
-import { frontendSkills, designSkills, toolsSkills, softSkills } from "../../data/skills";
-
-function ensureArray(arr) { return Array.isArray(arr) ? arr : []; }
-
-function getProjectsWithBundledEntries() {
-  const stored = ensureArray(projectService.getAll());
-  const storedKeys = new Set(stored.flatMap(({ id, slug }) => [String(id), slug]));
-  const bundled = staticProjects.filter(({ id }) => !storedKeys.has(String(id))).map(item => ({
-    ...item,
-    published: item.published !== undefined ? item.published : true,
-    visible: item.visible !== undefined ? item.visible : true,
-    featured: item.featured || false,
-    createdAt: item.createdAt || new Date().toISOString(),
-    updatedAt: item.updatedAt || new Date().toISOString(),
-  }));
-  return [...stored, ...bundled];
+/* The bundled projects are a copy of the real ones, for when the API can't be reached. */
+function getProjects() {
+  const stored = read("projects");
+  return (stored.length > 0 ? stored : staticProjects).filter(p => p.published !== false);
 }
 
 export const publicProjectService = {
-  getAll: (onlyPublished = true) => {
-    const projects = getProjectsWithBundledEntries();
-    return onlyPublished ? projects.filter(p => p.published !== false) : projects;
-  },
-  getById: (id) => {
-    const projects = getProjectsWithBundledEntries();
-    return projects.find(p => String(p.id) === String(id) || p.slug === id) || null;
-  },
-  getFeatured: () => {
-    const projects = getProjectsWithBundledEntries();
-    return projects.filter(p => p.published !== false && p.featured);
-  },
-  getHomepage: (limit = 3) => {
-    const projects = getProjectsWithBundledEntries();
-    return projects.filter(p => p.published !== false).slice(0, limit);
-  },
+  getAll: getProjects,
+  getById: (id) => getProjects().find(p => String(p.id) === String(id) || p.slug === id) || null,
+  getFeatured: () => getProjects().filter(p => p.featured),
+  getHomepage: (limit = 3) => getProjects().slice(0, limit),
+};
+
+export const publicPostService = {
+  getAll: () => read("blogs").filter(b => b.published !== false),
 };
 
 function normalizeTestimonial(t) {
@@ -444,12 +313,8 @@ function normalizeTestimonial(t) {
 }
 
 export const publicTestimonialService = {
-  getAll: () => {
-    const stored = ensureArray(testimonialService.getAll()).map(normalizeTestimonial);
-    if (stored.length > 0) return stored.filter(t => t.visible !== false && t.approved !== false);
-    return ensureArray(staticTestimonials).map((t, i) => ({ ...t, visible: true, approved: true, order: i, featured: i === 0, createdAt: new Date().toISOString() }));
-  },
-  getFeatured: () => { const all = publicTestimonialService.getAll(); return all.filter(t => t.featured); },
+  getAll: () => read("testimonials").map(normalizeTestimonial).filter(t => t.visible !== false && t.approved !== false),
+  getFeatured: () => publicTestimonialService.getAll().filter(t => t.featured),
 };
 
 function normalizeExperience(e) {
@@ -484,7 +349,7 @@ function compareExperienceDates(first, second) {
 
 export const publicExperienceService = {
   getAll: () => {
-    const stored = ensureArray(experienceService.getAll());
+    const stored = read("experience");
     if (stored.length > 0) {
       return stored
         .filter(e => e.visible !== false)
@@ -500,7 +365,7 @@ export const publicExperienceService = {
 
 export const publicSkillService = {
   getGrouped: () => {
-    const stored = ensureArray(skillService.getAll()).filter(s => s.visible !== false);
+    const stored = read("skills").filter(s => s.visible !== false);
     if (stored.length > 0) {
       const groups = {}; stored.forEach(s => { const cat = s.category || "Other"; if (!groups[cat]) groups[cat] = []; groups[cat].push(s.name); });
       const order = ["Frontend", "UI/UX", "Tools", "Soft Skills", "Other"];
@@ -511,7 +376,7 @@ export const publicSkillService = {
     return { Frontend: frontendSkills, Design: designSkills, Tools: toolsSkills, "Soft Skills": softSkills };
   },
   getExpertise: () => {
-    const stored = ensureArray(skillService.getAll()).filter(s => s.visible !== false);
+    const stored = read("skills").filter(s => s.visible !== false);
     if (stored.length > 0) {
       const categories = [...new Set(stored.map(s => s.category))];
       return categories.map(cat => {
@@ -522,67 +387,3 @@ export const publicSkillService = {
     return null;
   },
 };
-
-export const publicProfileService = {
-  get: () => {
-    apiOnce(profileApi.get, STORAGE_KEYS.profile);
-    return portfolioStorageService.getProfile();
-  },
-};
-export const publicResumeService = {
-  get: () => {
-    const resume = portfolioStorageService.getResume() || {};
-    const profile = publicProfileService.get() || {};
-    return { ...resume, fileUrl: profile.resumeUrl || resume.fileUrl };
-  },
-};
-export const publicSocialService = {
-  getAll: () => {
-    const links = ensureArray(getAll(STORAGE_KEYS.socialLinks)).filter(l => l.visible !== false);
-    const profile = publicProfileService.get() || {};
-    const byPlatform = new Map();
-    links.forEach(l => { if (l.platform) byPlatform.set(l.platform.toLowerCase(), l); });
-    const profileLinks = [
-      ["github", profile.githubUrl],
-      ["linkedin", profile.linkedinUrl],
-      ["twitter", profile.twitterUrl],
-      ["website", profile.websiteUrl],
-      ["email", profile.email ? `mailto:${profile.email}` : null],
-    ];
-    profileLinks.forEach(([platform, url], i) => {
-      if (!url) return;
-      const existing = byPlatform.get(platform) || {};
-      byPlatform.set(platform, {
-        ...existing,
-        id: existing.id || `profile-${platform}`,
-        platform,
-        url,
-        order: typeof existing.order === "number" ? existing.order : 100 + i,
-        visible: true,
-      });
-    });
-    return [...byPlatform.values()].sort((a, b) => (a.order || 0) - (b.order || 0));
-  },
-  getByPlatform: (platform) => { const links = publicSocialService.getAll(); return links.find(l => l.platform?.toLowerCase() === platform?.toLowerCase()); },
-};
-
-/* ── Converter helpers ── */
-function convertProject(p) {
-  return {
-    title: p.title, slug: p.slug, description: p.description, shortSummary: p.shortSummary,
-    techStack: p.techStack, liveUrl: p.liveUrl, githubUrl: p.githubUrl, coverImage: p.coverImage,
-    category: p.category, startDate: p.startDate, endDate: p.endDate, featured: p.featured, sortOrder: p.sortOrder,
-    technologies: p.technologies?.map(t => typeof t === 'string' ? t : t.name) || [],
-    features: p.features?.map(f => typeof f === 'string' ? f : f.feature) || [],
-    galleryImages: p.galleryImages?.map(g => typeof g === 'string' ? g : g.url) || [],
-    galleryCaptions: p.galleryImages?.map(g => g.caption)?.filter(Boolean) || [],
-  };
-}
-
-function convertBlog(b) {
-  return {
-    title: b.title, slug: b.slug, content: b.content, excerpt: b.excerpt,
-    coverImage: b.coverImage, readTime: b.readTime, published: b.published,
-    tags: Array.isArray(b.tags) ? b.tags.map(t => typeof t === 'string' ? t : t?.name).filter(Boolean) : [],
-  };
-}

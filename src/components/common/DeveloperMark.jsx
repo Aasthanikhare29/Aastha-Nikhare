@@ -51,7 +51,17 @@ export default function DeveloperMark() {
     setDrag({ id: event.pointerId, source, target: source, start: x, offset: 0 });
   }
 
+  // The face in the "o" watches the pointer.
+  function look(event) {
+    const { x, y } = localPoint(event);
+    const eyes = layout.findIndex(({ letter }) => letter === "o") * pitch + 2;
+    const distance = Math.hypot(x - eyes, y - 2.5) || 1;
+    event.currentTarget.style.setProperty("--look-x", (x - eyes) / distance);
+    event.currentTarget.style.setProperty("--look-y", (y - 2.5) / distance);
+  }
+
   function track(event) {
+    look(event);
     if (!drag || drag.id !== event.pointerId) return;
     const point = localPoint(event);
     setDrag({ ...drag, target: dropSlot(point, drag.source), offset: point.x - drag.start });
@@ -73,9 +83,13 @@ export default function DeveloperMark() {
   const slots = layout.map((_, slot) => slot);
   if (drag) slots.push(...slots.splice(drag.source, 1));
 
+  // Letters rise under the pointer, their neighbours a little less.
+  const raised = drag ? -1 : layout.findIndex(({ i }) => i === hover);
+  const liftOf = (slot) => (raised < 0 ? 0 : [1, 0.45, 0.15][Math.abs(slot - raised)] ?? 0);
+
   return (
     <div className={styles.markArea}>
-      <svg ref={markRef} className={styles.wordmark} viewBox="-0.5 -2.3 45 9.6" data-drawn={drawn}
+      <svg ref={markRef} className={styles.wordmark} viewBox="-0.5 -2.3 45.9 9.6" data-drawn={drawn}
         role="img" aria-label={layout.map(item => item.letter).join("")} data-dragging={Boolean(drag)}
         onPointerMove={track} onPointerDown={startDrag}
         onPointerUp={drop}
@@ -91,7 +105,7 @@ export default function DeveloperMark() {
           ))}
         </defs>
         {slots.map(slot => {
-          const { contours, i } = layout[slot];
+          const { letter, contours, i } = layout[slot];
           const grabbed = slot === drag?.source;
           const active = drag ? grabbed : hover === i;
 
@@ -104,18 +118,30 @@ export default function DeveloperMark() {
               onPointerLeave={() => setHover(null)}
               stroke={active ? "var(--accent)" : "var(--lavender-deep)"}>
               <rect x="-.5" y="-2" width={pitch} height="9" fill="transparent" stroke="none" />
-              <path className={styles.hatch} style={{ "--i": slot }} d={contours.map(loop => "M" + loop.join("L") + "Z").join("")}
+              <g className={styles.lift} style={{ "--lift": liftOf(slot) }}><g className={styles.letter} style={{ "--i": i }}>
+              <path className={styles.hatch} style={{ "--i": i }} d={contours.map(loop => "M" + loop.join("L") + "Z").join("")}
                 stroke="none" fillRule="evenodd" fill={"url(#" + id + (active ? "active" : "base") + ")"} />
               {contours.map((loop, j) => (
-                <path key={j} className={styles.outline} style={{ "--i": slot }} d={"M" + loop.join("L") + "Z"}
-                  fill="none" pathLength="1" />
+                <path key={j} d={"M" + loop.join("L") + "Z"}
+                  fill="none" />
               ))}
               {contours.flat().map(([x,y], j) => (
-                <rect key={j} className={styles.node} style={{ "--i": slot }} x={x - .08} y={y - .08} width=".16" height=".16" fill="var(--canvas)" />
+                <rect key={j} x={x - .08} y={y - .08} width=".16" height=".16" fill="var(--canvas)" />
               ))}
+              {letter === "o" && (
+                <g className={styles.look}>
+                  <g className={`${styles.face} ${styles.eyes}`}>
+                    <ellipse cx="1.5" cy="2.25" rx=".21" ry=".32" />
+                    <ellipse cx="2.5" cy="2.25" rx=".21" ry=".32" />
+                  </g>
+                  <path className={styles.smile} d="M1.6 2.95Q2 3.4 2.4 2.95" />
+                </g>
+              )}
+              </g></g>
             </g>
           );
         })}
+        <rect className={styles.caret} x="44.8" y="-.6" width=".4" height="6" pointerEvents="none" />
       </svg>
       {layout.some((item, slot) => item.i !== slot) && (
         <button type="button" className={styles.resetMark} onClick={() => setLayout(letters)}>
@@ -125,6 +151,3 @@ export default function DeveloperMark() {
     </div>
   );
 }
-
-
-

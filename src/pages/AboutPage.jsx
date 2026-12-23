@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
+import { Lightbulb, Sparkles } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
 import Portrait from "../components/common/Portrait";
 import StageDemo from "../components/sections/StageDemo";
 import TagButton from "../components/ui/TagButton";
 import { usePublicData } from "../hooks/usePublicData";
-import { publicProfileService } from "../admin/services/adminDataService";
+import { publicProfileService, publicResumeService } from "../admin/services/adminDataService";
 import styles from "./AboutPage.module.css";
 
 const values = [
@@ -18,6 +19,7 @@ const values = [
 
 export default function AboutPage() {
   const profile = usePublicData(() => publicProfileService.get());
+  const resume = usePublicData(() => publicResumeService.get());
   const name = profile.fullName || "Aastha Nikhare";
 
   return (
@@ -25,7 +27,7 @@ export default function AboutPage() {
       <div className="container">
         <header className={styles.intro}>
           <div className={styles.copy}>
-            <h1><span>I’m {name.split(" ")[0]}.</span> <span>I design interfaces, then I build them.</span></h1>
+            <h1><span>I’m {name.split(" ")[0]}. <Sparkles size={64} greet /></span> <span>I design interfaces, then I build them.</span></h1>
             <p>
               My journey started with a curiosity about how websites are built and
               a passion for making things look and feel right. Today, I design
@@ -46,6 +48,7 @@ export default function AboutPage() {
               <div><dt>Based in</dt><dd>{profile.location || "Nagpur, India"}</dd></div>
               <div><dt>Studied</dt><dd>B.Tech Computer Science</dd></div>
               {profile.availabilityStatus && <div><dt>Status</dt><dd>{profile.availabilityStatus}</dd></div>}
+              {resume && <div><dt>Resume</dt><dd><a href={resume.fileUrl} target="_blank" rel="noopener noreferrer">View PDF</a></dd></div>}
             </dl>
           </div>
         </header>
@@ -63,7 +66,7 @@ export default function AboutPage() {
         <AnimatedSection>
           <section className={styles.section} aria-labelledby="about-values-title">
             <div className={styles.heading}>
-              <h2 id="about-values-title">What I believe in</h2>
+              <h2 id="about-values-title"><Lightbulb size={48} /> What I believe in</h2>
             </div>
             <ul className={styles.values}>
               {values.map(({ title, desc }) => (

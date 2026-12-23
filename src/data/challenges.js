@@ -51,11 +51,7 @@ input.addEventListener('input', (e) => {
 
 > "Debouncing is one of the most important patterns in frontend development."
 `,
-    coverImage:
-      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=500&fit=crop",
-    author: "Narendra",
-    authorImage:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    author: "Aastha Nikhare",
     date: "2025-07-10",
     category: "JavaScript",
     tags: ["JavaScript", "Closures", "Timers", "Utility"],
@@ -127,11 +123,7 @@ Build a paginated list component that fetches data from an API and supports infi
 
 > "Infinite scroll is where React really shines with its declarative model."
 `,
-    coverImage:
-      "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&h=500&fit=crop",
-    author: "Narendra",
-    authorImage:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    author: "Aastha Nikhare",
     date: "2025-07-05",
     category: "React",
     tags: ["React", "Hooks", "API", "Infinite Scroll"],
@@ -205,11 +197,7 @@ Build an expandable accordion component using only HTML and CSS. The accordion s
 
 > "The best code is no code at all."
 `,
-    coverImage:
-      "https://images.unsplash.com/photo-1507721999472-8ed4421c4af2?w=800&h=500&fit=crop",
-    author: "Narendra",
-    authorImage:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    author: "Aastha Nikhare",
     date: "2025-06-28",
     category: "CSS",
     tags: ["CSS", "HTML", "Accessibility", "Animation"],
@@ -281,11 +269,7 @@ const [user, posts, comments] = await myPromiseAll(promises);
 
 > "Understanding Promises deeply is the key to mastering async JavaScript."
 `,
-    coverImage:
-      "https://images.unsplash.com/photo-1579468118864-1b9ea3c0db4a?w=800&h=500&fit=crop",
-    author: "Narendra",
-    authorImage:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    author: "Aastha Nikhare",
     date: "2025-06-20",
     category: "JavaScript",
     tags: ["JavaScript", "Promises", "Async", "Fundamentals"],
@@ -361,11 +345,7 @@ Build an accessible modal dialog component that works for all users, including t
 
 > "Accessibility is not a feature — it's a social trend and a moral imperative."
 `,
-    coverImage:
-      "https://images.unsplash.com/photo-1573164713988-8665fc963095?w=800&h=500&fit=crop",
-    author: "Narendra",
-    authorImage:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    author: "Aastha Nikhare",
     date: "2025-06-12",
     category: "UI Design",
     tags: ["Accessibility", "React", "WCAG", "Focus Management"],
@@ -438,11 +418,7 @@ Build a virtual scrolling list component that renders only the visible items in 
 
 > "Performance is a feature. Virtual scrolling is how you ship it."
 `,
-    coverImage:
-      "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=500&fit=crop",
-    author: "Narendra",
-    authorImage:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    author: "Aastha Nikhare",
     date: "2025-06-01",
     category: "Performance",
     tags: ["Performance", "React", "Optimization", "DOM"],

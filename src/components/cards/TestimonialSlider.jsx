@@ -32,7 +32,7 @@ export default function TestimonialSlider({ testimonials }) {
             {rating > 0 && (
               <div className={styles.rating} role="img" aria-label={`${rating} out of 5 stars`}>
                 {Array.from({ length: 5 }, (_, star) => (
-                  <Star key={star} size={17} fill={star < rating ? "currentColor" : "none"} aria-hidden="true" />
+                  <Star key={star} size={17} style={{ opacity: star < rating ? 1 : 0.25 }} aria-hidden="true" />
                 ))}
               </div>
             )}

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { GeometricFolder } from "../icons/GeometricIcons";
 import ProjectCard from "../cards/ProjectCard";
 import TagButton from "../ui/TagButton";
 import AnimatedSection from "../common/AnimatedSection";
@@ -13,7 +14,7 @@ export default function Projects() {
     <section className={styles.projects} id="projects">
       <div className="container">
         <AnimatedSection className={styles.header}>
-          <h2 className={styles.title}>Projects I'm Proud Of</h2>
+          <h2 className={styles.title}><GeometricFolder size={48} /> Projects I'm proud of</h2>
           <p className={styles.subtitle}>
             A selection of interfaces and frontend experiences where I combined
             design thinking with development.

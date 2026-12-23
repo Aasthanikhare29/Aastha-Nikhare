@@ -1,9 +1,10 @@
 package com.portfolio.dto.request;
 
+import java.util.Set;
 import lombok.*;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class ProfileRequest {
+public class ProfileRequest extends ExtraFieldsRequest {
     private String name;
     private String title;
     private String subtitle;
@@ -22,4 +23,13 @@ public class ProfileRequest {
     private String shortBio;
     private String greeting;
     private String typingWords;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "availabilityStatus", "primaryCtaText", "primaryCtaLink", "secondaryCtaText", "secondaryCtaLink",
+            "aboutImage", "yearsOfExperience", "projectsCompleted", "funFacts", "personalValues",
+            "interests", "achievements", "socialLinks", "resumeFile"
+        );
+    }
 }

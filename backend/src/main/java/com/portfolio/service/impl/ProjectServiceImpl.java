@@ -99,6 +99,7 @@ public class ProjectServiceImpl implements ProjectService {
             project.setGalleryImages(images);
         }
 
+        project.mergeExtra(request.extraFields());
         return projectRepository.save(project);
     }
 
@@ -159,6 +160,7 @@ public class ProjectServiceImpl implements ProjectService {
             project.getGalleryImages().addAll(images);
         }
 
+        project.mergeExtra(request.extraFields());
         return projectRepository.save(project);
     }
 

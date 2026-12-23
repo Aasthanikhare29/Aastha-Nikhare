@@ -59,6 +59,7 @@ public class PortfolioServiceServiceImpl implements PortfolioServiceService {
             service.setFeatures(features);
         }
 
+        service.mergeExtra(request.extraFields());
         return serviceRepository.save(service);
     }
 
@@ -86,6 +87,7 @@ public class PortfolioServiceServiceImpl implements PortfolioServiceService {
             service.getFeatures().addAll(features);
         }
 
+        service.mergeExtra(request.extraFields());
         return serviceRepository.save(service);
     }
 

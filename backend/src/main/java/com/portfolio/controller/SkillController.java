@@ -20,12 +20,18 @@ public class SkillController {
 
     @GetMapping("/skills")
     public ResponseEntity<ApiResponse<List<Skill>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(skillService.getAllSkills()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(skillService.getAllSkills())));
     }
 
     @GetMapping("/skills/{id}")
     public ResponseEntity<ApiResponse<Skill>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(skillService.getSkillById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(skillService.getSkillById(id))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/skills")
+    public ResponseEntity<ApiResponse<List<Skill>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(skillService.getAllSkills()));
     }
 
     @PostMapping("/admin/skills")

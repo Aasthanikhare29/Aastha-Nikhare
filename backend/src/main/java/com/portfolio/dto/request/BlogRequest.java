@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.portfolio.util.jackson.LenientIntegerDeserializer;
 import com.portfolio.util.jackson.LenientStringSetDeserializer;
 import jakarta.validation.constraints.NotBlank;
-import lombok.*;
 import java.util.Set;
+import lombok.*;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class BlogRequest {
+public class BlogRequest extends ExtraFieldsRequest {
     @NotBlank
     private String title;
     private String slug;
@@ -25,4 +25,11 @@ public class BlogRequest {
 
     @JsonDeserialize(using = LenientStringSetDeserializer.class)
     private Set<String> tags;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "category", "author", "publishDate", "featured", "seoTitle", "seoDescription"
+        );
+    }
 }

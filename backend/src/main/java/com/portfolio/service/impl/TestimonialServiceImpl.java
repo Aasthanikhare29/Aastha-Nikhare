@@ -46,6 +46,7 @@ public class TestimonialServiceImpl implements TestimonialService {
                 .featured(request.getFeatured() != null ? request.getFeatured() : false)
                 .sortOrder(request.getSortOrder())
                 .build();
+        testimonial.mergeExtra(request.extraFields());
         return testimonialRepository.save(testimonial);
     }
 
@@ -61,6 +62,7 @@ public class TestimonialServiceImpl implements TestimonialService {
         if (request.getAvatarUrl() != null) testimonial.setAvatarUrl(request.getAvatarUrl());
         if (request.getFeatured() != null) testimonial.setFeatured(request.getFeatured());
         if (request.getSortOrder() != null) testimonial.setSortOrder(request.getSortOrder());
+        testimonial.mergeExtra(request.extraFields());
         return testimonialRepository.save(testimonial);
     }
 

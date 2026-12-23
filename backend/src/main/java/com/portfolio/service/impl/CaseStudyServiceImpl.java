@@ -57,6 +57,7 @@ public class CaseStudyServiceImpl implements CaseStudyService {
                 .createdAt(LocalDate.now())
                 .build();
         cs.setGalleryImages(buildGallery(cs, request.getGallery()));
+        cs.mergeExtra(request.extraFields());
         return caseStudyRepository.save(cs);
     }
 
@@ -81,6 +82,7 @@ public class CaseStudyServiceImpl implements CaseStudyService {
             cs.getGalleryImages().clear();
             cs.getGalleryImages().addAll(buildGallery(cs, request.getGallery()));
         }
+        cs.mergeExtra(request.extraFields());
         return caseStudyRepository.save(cs);
     }
 

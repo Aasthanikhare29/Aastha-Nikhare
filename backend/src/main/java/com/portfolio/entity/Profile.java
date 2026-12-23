@@ -6,7 +6,7 @@ import lombok.*;
 @Entity
 @Table(name = "profile")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Profile {
+public class Profile extends ExtraFields {
     @Id
     private Long id;
 

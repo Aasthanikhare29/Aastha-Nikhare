@@ -12,7 +12,7 @@ import java.util.List;
 @Entity
 @Table(name = "experiences")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Experience {
+public class Experience extends ExtraFields {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 

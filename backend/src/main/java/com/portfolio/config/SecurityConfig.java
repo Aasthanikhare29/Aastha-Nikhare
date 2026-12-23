@@ -30,7 +30,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${app.cors.allowed-origin-patterns:http://localhost:5173,http://localhost:3000,https://*.vercel.app}")
+    @Value("${app.cors.allowed-origin-patterns:http://localhost:[*],http://127.0.0.1:[*],https://*.vercel.app}")
     private String allowedOriginPatterns;
 
     @Bean

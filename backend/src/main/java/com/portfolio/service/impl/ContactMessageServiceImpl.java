@@ -1,6 +1,7 @@
 package com.portfolio.service.impl;
 
 import com.portfolio.dto.request.ContactRequest;
+import com.portfolio.dto.request.MessageFlagsRequest;
 import com.portfolio.entity.ContactMessage;
 import com.portfolio.exception.ResourceNotFoundException;
 import com.portfolio.repository.ContactMessageRepository;
@@ -43,6 +44,17 @@ public class ContactMessageServiceImpl implements ContactMessageService {
         ContactMessage message = contactMessageRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ContactMessage", id));
         message.setRead(true);
+        return contactMessageRepository.save(message);
+    }
+
+    @Override
+    @Transactional
+    public ContactMessage updateFlags(Long id, MessageFlagsRequest request) {
+        ContactMessage message = contactMessageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ContactMessage", id));
+        if (request.getRead() != null) message.setRead(request.getRead());
+        if (request.getStarred() != null) message.setStarred(request.getStarred());
+        if (request.getArchived() != null) message.setArchived(request.getArchived());
         return contactMessageRepository.save(message);
     }
 

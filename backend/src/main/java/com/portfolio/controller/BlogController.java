@@ -20,22 +20,28 @@ public class BlogController {
 
     @GetMapping("/blogs")
     public ResponseEntity<ApiResponse<List<Blog>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(blogService.getAllBlogs()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(blogService.getAllBlogs())));
     }
 
     @GetMapping("/blogs/published")
     public ResponseEntity<ApiResponse<List<Blog>>> getPublished() {
-        return ResponseEntity.ok(ApiResponse.success(blogService.getPublishedBlogs()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(blogService.getPublishedBlogs())));
     }
 
     @GetMapping("/blogs/{id}")
     public ResponseEntity<ApiResponse<Blog>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(blogService.getBlogById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(blogService.getBlogById(id))));
     }
 
     @GetMapping("/blogs/slug/{slug}")
     public ResponseEntity<ApiResponse<Blog>> getBySlug(@PathVariable String slug) {
-        return ResponseEntity.ok(ApiResponse.success(blogService.getBlogBySlug(slug)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(blogService.getBlogBySlug(slug))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/blogs")
+    public ResponseEntity<ApiResponse<List<Blog>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(blogService.getAllBlogs()));
     }
 
     @PostMapping("/admin/blogs")

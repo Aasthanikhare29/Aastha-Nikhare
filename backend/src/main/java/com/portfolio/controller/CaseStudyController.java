@@ -20,17 +20,23 @@ public class CaseStudyController {
 
     @GetMapping("/case-studies")
     public ResponseEntity<ApiResponse<List<CaseStudy>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(caseStudyService.getAllCaseStudies()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(caseStudyService.getAllCaseStudies())));
     }
 
     @GetMapping("/case-studies/{id}")
     public ResponseEntity<ApiResponse<CaseStudy>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(caseStudyService.getCaseStudyById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(caseStudyService.getCaseStudyById(id))));
     }
 
     @GetMapping("/case-studies/slug/{slug}")
     public ResponseEntity<ApiResponse<CaseStudy>> getBySlug(@PathVariable String slug) {
-        return ResponseEntity.ok(ApiResponse.success(caseStudyService.getCaseStudyBySlug(slug)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(caseStudyService.getCaseStudyBySlug(slug))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/case-studies")
+    public ResponseEntity<ApiResponse<List<CaseStudy>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(caseStudyService.getAllCaseStudies()));
     }
 
     @PostMapping("/admin/case-studies")

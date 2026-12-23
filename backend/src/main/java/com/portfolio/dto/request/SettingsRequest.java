@@ -1,9 +1,10 @@
 package com.portfolio.dto.request;
 
+import java.util.Set;
 import lombok.*;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class SettingsRequest {
+public class SettingsRequest extends ExtraFieldsRequest {
     private String siteTitle;
     private String siteDescription;
     private String siteLogo;
@@ -24,4 +25,11 @@ public class SettingsRequest {
     private Boolean enableServices;
     private Boolean enableCertificates;
     private String aboutMeHtml;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "homepageSections"
+        );
+    }
 }

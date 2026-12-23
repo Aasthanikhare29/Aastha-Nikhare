@@ -6,7 +6,7 @@ import lombok.*;
 @Entity
 @Table(name = "site_settings")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class SiteSettings {
+public class SiteSettings extends ExtraFields {
     @Id
     private Long id;
 

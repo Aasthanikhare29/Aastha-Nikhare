@@ -64,6 +64,7 @@ public class BlogServiceImpl implements BlogService {
             blog.setTags(resolveTags(request.getTags()));
         }
 
+        blog.mergeExtra(request.extraFields());
         return blogRepository.save(blog);
     }
 
@@ -90,6 +91,7 @@ public class BlogServiceImpl implements BlogService {
             blog.getTags().addAll(resolveTags(request.getTags()));
         }
 
+        blog.mergeExtra(request.extraFields());
         return blogRepository.save(blog);
     }
 

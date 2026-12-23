@@ -42,6 +42,7 @@ public class ProfileServiceImpl implements ProfileService {
         if (request.getShortBio() != null) profile.setShortBio(request.getShortBio());
         if (request.getGreeting() != null) profile.setGreeting(request.getGreeting());
         if (request.getTypingWords() != null) profile.setTypingWords(request.getTypingWords());
+        profile.mergeExtra(request.extraFields());
         return profileRepository.save(profile);
     }
 }

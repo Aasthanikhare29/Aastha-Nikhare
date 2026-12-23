@@ -26,6 +26,10 @@ public class ContactMessage {
     @Column(name = "is_read")
     private Boolean read;
 
+    private Boolean starred;
+
+    private Boolean archived;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 }

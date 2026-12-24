@@ -2,6 +2,23 @@
 // Class names mark the parts that Character.css moves. "limb" and "fine" parts
 // are left out when a character is small.
 
+import {
+  faBehance,
+  faCodepen,
+  faDev,
+  faDiscord,
+  faDribbble,
+  faFacebookF,
+  faFigma,
+  faLinkedinIn,
+  faMedium,
+  faPinterestP,
+  faStackOverflow,
+  faTelegram,
+  faThreads,
+  faWhatsapp,
+} from "@fortawesome/free-brands-svg-icons";
+
 const L='var(--palette-character-lavender)',LS='var(--palette-character-lavender-shade)',PALE='var(--palette-character-pale)',D='var(--palette-character-violet)',G='var(--palette-character-gold)',GS='var(--palette-character-gold-shade)',PAPER='var(--palette-character-paper)',INK='var(--palette-character-ink)',PINK='var(--palette-character-pink)',PINKS='var(--palette-character-pink-shade)',GREEN='var(--palette-character-green)',GREENS='var(--palette-character-green-shade)';
 const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
 const s=(d,c,w=4,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
@@ -203,5 +220,28 @@ add('book',
 
 add('article',
   who(p('M22 12H60L74 26V69Q74 73 70 73H26Q22 73 22 69Z',LS)+p('M22 12H60L74 26V65Q74 69 70 69H26Q22 69 22 65Z',PAPER)+p('M60 12L74 26H60Z',L)+g('type',s('M31 22H49M31 58H62',LS,3))+face(48,40,10,'cat'),{a:[24,48,72,48]}));
+
+// Social platforms. GitHub's cat, X, Instagram's camera and YouTube's screen are the
+// characters themselves. The others are a tile with the logo above the face.
+const cat='M20 13L35 21Q48 18 61 21L76 13Q82 24 79 34Q83 42 81 50Q76 69 48 69Q20 69 15 50Q13 42 17 34Q14 24 20 13Z';
+add('github',
+  who(g('limb',s('M74 62Q88 66 85 54Q83 47 90 45',D,5.5))+p(cat,DARK,'transform="translate(0 4)"')+p(cat,D)+`<ellipse cx="48" cy="49" rx="27" ry="16" fill="${PALE}"/>`+face(48,46,12,'cat'),{a:[18,54,78,54]}), '10 8 76 68');
+
+const WHITE='var(--palette-white)',BLUSH='var(--palette-character-blush)';
+const SOCIAL={behance:'var(--palette-social-behance)',codepen:'var(--palette-social-codepen)',dev:'var(--palette-social-dev)',discord:'var(--palette-social-discord)',dribbble:'var(--palette-social-dribbble)',facebook:'var(--palette-social-facebook)',figma:'var(--palette-social-figma)',instagram:'var(--palette-social-instagram)',linkedin:'var(--palette-social-linkedin)',medium:'var(--palette-social-medium)',pinterest:'var(--palette-social-pinterest)',stackoverflow:'var(--palette-social-stackoverflow)',telegram:'var(--palette-social-telegram)',threads:'var(--palette-social-threads)',whatsapp:'var(--palette-social-whatsapp)',x:'var(--palette-social-x)',youtube:'var(--palette-social-youtube)'};
+const social=name=>SOCIAL[name],shade=color=>`color-mix(in srgb, ${color} 74%, ${INK})`;
+
+add('x',
+  who(s('M75 15L22 69',social('x'),8)+`<path d="M10 12H42L87 70H55Z" fill="${PAPER}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`+face(48,37,7.5,'happy','none'),{l:[24,70,70],a:null}), '8 6 80 72');
+
+add('instagram',
+  who(slab(16,12,64,60,social('instagram'),shade(social('instagram')),16)+circ(48,43,20,BLUSH)+`<circle cx="48" cy="43" r="20" fill="none" stroke="${WHITE}" stroke-width="4"/>`+mv(circ(69,22,4,G),0,0,0,1.7,69,22)+face(48,41,7.5,'open',PINK,.85),{a:[17,46,79,46]}), '12 8 72 68');
+
+add('youtube',
+  who(slab(11,18,74,54,social('youtube'),shade(social('youtube')),14)+mv(p('M42 25V43L58 34Z',WHITE,`stroke="${WHITE}" stroke-width="3" stroke-linejoin="round"`),0,0,0,1.25,48,34)+face(48,53,13,'happy',BLUSH,.85),{a:[12,46,84,46]}), '8 12 80 64');
+
+const badge=(name,{icon:[w,h,,,d]})=>{const k=27/Math.max(w,h),fill=social(name);return who(slab(17,10,62,62,fill,shade(fill),10)+mv(p(d,WHITE,`transform="translate(${48-w*k/2} ${28-h*k/2}) scale(${k.toFixed(4)})"`),0,-2,0,1.18,48,28)+face(48,53,11,'happy',BLUSH,.85),{a:[18,46,78,46]})};
+Object.entries({behance:faBehance,codepen:faCodepen,dev:faDev,discord:faDiscord,dribbble:faDribbble,facebook:faFacebookF,figma:faFigma,linkedin:faLinkedinIn,medium:faMedium,pinterest:faPinterestP,stackoverflow:faStackOverflow,telegram:faTelegram,threads:faThreads,whatsapp:faWhatsapp})
+  .forEach(([name,logo])=>add(name,badge(name,logo),'13 7 70 70'));
 
 export default characters;

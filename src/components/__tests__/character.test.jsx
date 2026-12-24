@@ -6,7 +6,7 @@ import characters from "../icons/characters";
 afterEach(() => vi.useRealTimers());
 
 it("draws every character without a missing part", () => {
-  expect(Object.keys(characters)).toHaveLength(44);
+  expect(Object.keys(characters)).toHaveLength(62);
   for (const [name, { html }] of Object.entries(characters)) expect(html.__html, name).not.toMatch(/undefined|NaN|=>/);
 });
 

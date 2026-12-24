@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, FiGithub, Monitor, Search } from "../components/icons/GeometricIcons";
+import { ArrowLeft, ArrowUpRight, FiGithub, Code, Monitor, Search } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
 import FileNav from "../components/common/FileNav";
 import TagButton from "../components/ui/TagButton";
 import { publicProjectService } from "../admin/services/adminDataService";
+import { resolveTechMeta } from "../data/techStack";
 import { usePublicData } from "../hooks/usePublicData";
 import code from "../components/sections/Hero.module.css";
 import styles from "./ProjectDetailPage.module.css";
@@ -21,6 +22,9 @@ function ProjectFacts({ project }) {
     role: project.role,
     year: project.year || project.startDate?.slice(0, 4),
     duration: project.duration,
+    team: project.team,
+    pullRequests: project.pullRequests,
+    status: realUrl(project.liveUrl) ? "live" : undefined,
   };
   const text = (value) => <span className={code.string}>{JSON.stringify(String(value))}</span>;
   const technologies = project.technologies || [];
@@ -90,6 +94,42 @@ function Row({ title, children }) {
   );
 }
 
+/** Each problem with what was done about it, as removed and added lines in a code change. */
+function Fixes({ items }) {
+  return (
+    <ul className={styles.fixes}>
+      {items.map(({ problem, fix }) => (
+        <li key={problem}>
+          <p className={styles.problem}><span className={styles.sign}>Problem</span>{problem}</p>
+          <p className={styles.fix}><span className={styles.sign}>Fix</span>{fix}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Tools({ names }) {
+  return (
+    <ul className={styles.tools}>
+      {names.map((name) => {
+        const { Icon = Code, color } = resolveTechMeta(name);
+        return <li key={name}><span style={{ color }}><Icon size={24} /></span>{name}</li>;
+      })}
+    </ul>
+  );
+}
+
+/** What was added and when, like a list of commits. */
+function Timeline({ entries }) {
+  return (
+    <ol className={styles.timeline}>
+      {entries.map(({ date, text }) => (
+        <li key={text}><span className={styles.date}>{date}</span><span>{text}</span></li>
+      ))}
+    </ol>
+  );
+}
+
 function NumberedList({ items }) {
   return <ol className={styles.numbered}>{items.map(item => <li key={item}>{item}</li>)}</ol>;
 }
@@ -123,6 +163,9 @@ export default function ProjectDetailPage() {
   const responsibilities = asList(project.responsibilities);
   const features = asList(project.features);
   const highlights = asList(project.highlights);
+  const solved = asList(project.solved);
+  const timeline = asList(project.timeline);
+  const technologies = asList(project.technologies);
   const images = [...new Set([project.coverImage || project.image, ...asList(project.galleryImages)].filter(Boolean))];
 
   const index = projects.findIndex(item => item.id === project.id);
@@ -172,8 +215,15 @@ export default function ProjectDetailPage() {
         {overview && overview !== summary && <Row title="About the project"><p>{overview}</p></Row>}
         {problem && <Row title="The problem"><p>{problem}</p></Row>}
         {solution && <Row title="What I did about it"><p>{solution}</p></Row>}
-        {responsibilities.length > 0 && <Row title="My part"><NumberedList items={responsibilities} /></Row>}
-        {features.length > 0 && <Row title="What it does"><NumberedList items={features} /></Row>}
+        {responsibilities.length > 0 && <Row title="What I did"><NumberedList items={responsibilities} /></Row>}
+        {solved.length > 0 && <Row title="Problems I solved"><Fixes items={solved} /></Row>}
+        {features.length > 0 && (
+          <Row title="What it does">
+            <ul className={styles.features}>{features.map(item => <li key={item}>{item}</li>)}</ul>
+          </Row>
+        )}
+        {timeline.length > 0 && <Row title="How it grew"><Timeline entries={timeline} /></Row>}
+        {technologies.length > 0 && <Row title="Built with"><Tools names={technologies} /></Row>}
         {highlights.length > 0 && <Row title="Highlights"><NumberedList items={highlights} /></Row>}
       </div>
 

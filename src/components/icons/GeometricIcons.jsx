@@ -66,20 +66,14 @@ export const FaGithub = /* @__PURE__ */ logo(logos.FaGithub);
 export const FaLinkedinIn = /* @__PURE__ */ logo(logos.FaLinkedinIn);
 export const FaXTwitter = /* @__PURE__ */ logo(logos.FaXTwitter);
 export const FaFacebookF = /* @__PURE__ */ logo(logos.FaFacebookF);
-export const FaBehance = /* @__PURE__ */ logo(logos.FaBehance);
-export const FaCodepen = /* @__PURE__ */ logo(logos.FaCodepen);
-export const FaDev = /* @__PURE__ */ logo(logos.FaDev);
-export const FaDiscord = /* @__PURE__ */ logo(logos.FaDiscord);
-export const FaDribbble = /* @__PURE__ */ logo(logos.FaDribbble);
-export const FaFigma = /* @__PURE__ */ logo(logos.FaFigma);
-export const FaMedium = /* @__PURE__ */ logo(logos.FaMedium);
-export const FaPinterestP = /* @__PURE__ */ logo(logos.FaPinterestP);
-export const FaStackOverflow = /* @__PURE__ */ logo(logos.FaStackOverflow);
-export const FaTelegram = /* @__PURE__ */ logo(logos.FaTelegram);
-export const FaThreads = /* @__PURE__ */ logo(logos.FaThreads);
-export const FaYoutube = /* @__PURE__ */ logo(logos.FaYoutube);
 export const FaWhatsapp = /* @__PURE__ */ logo(logos.FaWhatsapp);
 export const FiInstagram = /* @__PURE__ */ logo(logos.FiInstagram);
+
+// Social platforms as characters, for links to profiles.
+export const socialCharacters = /* @__PURE__ */ Object.fromEntries([
+  "github", "x", "instagram", "youtube", "behance", "codepen", "dev", "discord", "dribbble",
+  "facebook", "figma", "linkedin", "medium", "pinterest", "stackoverflow", "telegram", "threads", "whatsapp",
+].map((name) => [name, character(name)]));
 
 export const GeometricHeart = Heart;
 export const Mail = GeometricMail;

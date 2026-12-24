@@ -45,9 +45,33 @@
   color: var(--name-color);
 }
 
+.role {
+  margin-top: 28px;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.status {
+  margin-top: 24px;
+  font-size: .9rem;
+  color: var(--text);
+}
+
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
 .description {
   max-width: 44ch;
-  margin: 28px 0 32px;
+  margin: 8px 0 32px;
   font-size: clamp(1rem, 1.2vw, 1.125rem);
   line-height: 1.65;
   color: var(--muted);
@@ -56,6 +80,8 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   text-shadow: none;
 }
 

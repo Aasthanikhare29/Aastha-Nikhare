@@ -57,6 +57,24 @@
   --palette-character-pink: #f4a3c6;
   --palette-character-pink-shade: #dd7ba8;
   --palette-character-violet: #664eae;
+  /* Platform colors, softened a little so they sit with the characters. */
+  --palette-social-behance: #4f7dff;
+  --palette-social-codepen: #8a93a6;
+  --palette-social-dev: #8a93a6;
+  --palette-social-discord: #7c86f7;
+  --palette-social-dribbble: #f06ba0;
+  --palette-social-facebook: #4a8cf5;
+  --palette-social-figma: #f5825a;
+  --palette-social-instagram: #f0659a;
+  --palette-social-linkedin: #4a9be8;
+  --palette-social-medium: #5fc08a;
+  --palette-social-pinterest: #ec4a5c;
+  --palette-social-stackoverflow: #f5a04a;
+  --palette-social-telegram: #4cb6ea;
+  --palette-social-threads: #8a93a6;
+  --palette-social-whatsapp: #4fd07c;
+  --palette-social-x: #8b98a5;
+  --palette-social-youtube: #f4565a;
   --palette-icon-button-background: #403151;
   --palette-icon-button-background-2: #2d2640;
   --palette-icon-button-background-3: #4a3045;

@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { publicSocialService } from "../../admin/services/adminDataService";
-import { usePublicData } from "../../hooks/usePublicData";
 import Copyright from "./Copyright";
 import { workspaceFiles } from "./workspaceFiles";
 import styles from "./WorkspaceBars.module.css";
@@ -29,7 +27,6 @@ export function PathBar() {
 }
 
 export function StatusBar() {
-  const socialLinks = usePublicData(() => publicSocialService.getAll());
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -38,15 +35,7 @@ export function StatusBar() {
   }, []);
 
   return (
-    <aside className={styles.statusBar} aria-label="Quick links">
-      {socialLinks.map(({ id, platform, url }) => {
-        const mail = url.startsWith("mailto:");
-        return (
-          <a key={id || platform} href={url} target={mail ? undefined : "_blank"} rel="noopener noreferrer">
-            {platform}
-          </a>
-        );
-      })}
+    <aside className={styles.statusBar} aria-label="Site details">
       <Copyright className={styles.copyright} />
       <span className={styles.clock}>Nagpur, India {timeFormat.format(now)} IST</span>
     </aside>

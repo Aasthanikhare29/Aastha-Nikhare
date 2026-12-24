@@ -9,7 +9,8 @@ import styles from "./TechStackBuilder.module.css";
 
 function getSkills(grouped) {
   const seen = new Set(DOCK_TOOLS.map(getTechKey));
-  const entries = Object.entries(grouped || {}).map(([category, names]) => [
+  // Core skills first, AI tools last. Soft skills are left to the projects to show.
+  const entries = Object.entries(grouped || {}).filter(([category]) => category !== "Soft Skills").map(([category, names]) => [
     category,
     (names || []).filter((name) => {
       const key = getTechKey(name);
@@ -18,9 +19,9 @@ function getSkills(grouped) {
       return true;
     }),
   ]);
-  const tools = entries.find(([category]) => category === "AI & Tools");
-  if (tools) tools[1].unshift(...DOCK_TOOLS);
-  else entries.unshift(["AI & Tools", DOCK_TOOLS]);
+  const saved = entries.findIndex(([category]) => category === "AI & Tools");
+  const extra = saved < 0 ? [] : entries.splice(saved, 1)[0][1];
+  entries.push(["AI & Tools", [...DOCK_TOOLS, ...extra]]);
   return entries.flatMap(([category, names]) => names.map((name) => ({ name, category })));
 }
 

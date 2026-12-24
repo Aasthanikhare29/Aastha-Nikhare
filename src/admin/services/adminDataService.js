@@ -79,14 +79,16 @@ function read(name) {
 const defaultProfile = {
   fullName: 'Aastha Nikhare',
   professionalTitle: 'UI & Frontend Developer',
-  heroHeading: 'I design thoughtful interfaces and bring them to life with code.',
+  heroHeading: 'I design interfaces in Figma and build them in React.',
   heroSubheading: 'UI and Frontend Developer',
   shortIntro: '',
   aboutDescription: 'Hi there! I\'m Aastha, a UI and Frontend Developer who loves turning ideas into clean, colorful and responsive digital experiences.',
   profileImage: '',
   aboutImage: '',
   location: 'Nagpur, India',
-  email: '',
+  email: 'nikhareaastha@gmail.com',
+  linkedinUrl: 'https://www.linkedin.com/in/aastha-nikhare',
+  twitterUrl: 'https://x.com/AasthaNikhare',
   phone: '',
   availabilityStatus: 'Open to UI & Frontend opportunities',
   yearsOfExperience: '',
@@ -162,7 +164,7 @@ export function socialLinksOf(profile) {
   return [
     ['GitHub', profile.githubUrl || GITHUB_URL],
     ['LinkedIn', profile.linkedinUrl],
-    ['Twitter', profile.twitterUrl],
+    ['X', profile.twitterUrl],
     ['Website', profile.websiteUrl],
     ['Email', profile.email && `mailto:${profile.email}`],
   ]
@@ -192,11 +194,12 @@ export const publicResumeService = {
 
 /* ── Settings ── */
 
+// In the order they appear on the page.
 export const HOMEPAGE_SECTIONS = [
   ['about', 'About'],
+  ['projects', 'Projects'],
   ['expertise', 'What I do best'],
   ['techStack', 'Tech stack'],
-  ['projects', 'Projects'],
   ['github', 'GitHub activity'],
   ['thingsILove', 'Things I love'],
   ['testimonials', 'Testimonials'],
@@ -289,10 +292,21 @@ export function formatDateShort(dateStr) {
 
 /* ── Public content ── */
 
-/* The bundled projects are a copy of the real ones, for when the API can't be reached. */
+/* The bundled projects are a copy of the real ones, for when the API can't be reached.
+   The admin form has no fields for these details, so saved projects take them from the copy. */
+const DETAILS = ["role", "responsibilities", "solved", "timeline", "team", "pullRequests", "year", "galleryImages"];
+const isEmpty = (value) => value == null || value === "" || (Array.isArray(value) && value.length === 0);
+
+function withDetails(project) {
+  const copy = staticProjects.find(p => p.slug === project.slug);
+  if (!copy) return project;
+  const missing = DETAILS.filter(field => isEmpty(project[field]) && copy[field]);
+  return { ...project, ...Object.fromEntries(missing.map(field => [field, copy[field]])) };
+}
+
 function getProjects() {
   const stored = read("projects");
-  return (stored.length > 0 ? stored : staticProjects).filter(p => p.published !== false);
+  return (stored.length > 0 ? stored.map(withDetails) : staticProjects).filter(p => p.published !== false);
 }
 
 export const publicProjectService = {

@@ -120,7 +120,7 @@ Both load from Google Fonts in [index.html](index.html).
 - Import icons from [src/components/icons](src/components/icons) so they stay one family.
 - **Characters** stand for things and ideas: projects, mail, coffee, a bug. Use them in cards, headings and empty states.
 - **Plain controls** stand for actions: arrows, close, menu, check, download. They have a violet stroke, usually with a gold accent, and never a face.
-- **Social logos** keep their real shape in the theme violet. Tech stack logos keep their own colors.
+- **Social links** are characters in their platform's color, softened a little (`--palette-social-*`). GitHub stays violet, and X is cream and gray. The GitHub and share buttons keep plain logos. Tech stack logos keep their own colors.
 - Characters come alive at 40px and up, with arms, legs and a reaction on hover, tap or focus. Smaller ones stay still, and below 20px they lose the face. Keep to one or two moving characters per view. Put one beside a section heading (48px) or standing on the first card with `character-perch` (64px).
 - On a filled button, use a plain control or a one-color icon, so it takes the button's text color.
 - An icon that acts alone needs an accessible name. Decorative icons are hidden from screen readers.

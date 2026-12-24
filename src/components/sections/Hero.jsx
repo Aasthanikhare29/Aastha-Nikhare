@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import TagButton from "../ui/TagButton";
 import { publicProfileService } from "../../admin/services/adminDataService";
 import AsciiField from "./AsciiField";
@@ -42,14 +43,17 @@ export default function Hero() {
         {look.animate && <AsciiField />}
         <div className={styles.content}>
         <h1 className={styles.heading} style={{ fontWeight: look.weight }}>{name}</h1>
-        <p className={styles.description}>
+        <p className={styles.role}>
           {profile.heroSubheading || "UI and Frontend Developer"}
         </p>
+        {profile.heroHeading && <p className={styles.description}>{profile.heroHeading}</p>}
         <div className={styles.buttons}>
           <TagButton className={styles.primaryBtn} onClick={scrollToProjects}>
             {profile.primaryCtaText || "View My Projects"}
           </TagButton>
+          <TagButton as={Link} to="/contact" tone="quiet" className={styles.primaryBtn}>Contact me</TagButton>
         </div>
+        {profile.availabilityStatus && <p className={styles.status}>{profile.availabilityStatus}</p>}
         </div>
       </div>
       <HeroEditor

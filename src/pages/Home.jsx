@@ -17,9 +17,9 @@ export default function Home() {
     <>
       <Hero />
       {show.about && <About />}
+      {show.projects && <Projects />}
       {show.expertise && <AnimatedSection><Expertise /></AnimatedSection>}
       {show.techStack && <AnimatedSection><TechStackBuilder /></AnimatedSection>}
-      {show.projects && <Projects />}
       {show.github && <AnimatedSection><GitHubActivity /></AnimatedSection>}
       {show.thingsILove && <AnimatedSection><ThingsILove /></AnimatedSection>}
       {show.testimonials && <Testimonials />}

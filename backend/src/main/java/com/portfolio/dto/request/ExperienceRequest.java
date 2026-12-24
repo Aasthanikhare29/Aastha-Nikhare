@@ -4,12 +4,13 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.portfolio.util.jackson.LenientLocalDateDeserializer;
 import jakarta.validation.constraints.NotBlank;
+import java.util.Set;
 import lombok.*;
 import java.time.LocalDate;
 import java.util.List;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class ExperienceRequest {
+public class ExperienceRequest extends ExtraFieldsRequest {
     @NotBlank
     private String company;
 
@@ -32,4 +33,11 @@ public class ExperienceRequest {
 
     @JsonAlias("technologies")
     private List<String> skills;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "employmentType", "responsibilities", "visible"
+        );
+    }
 }

@@ -12,7 +12,7 @@ import java.util.Set;
 @Entity
 @Table(name = "blogs")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Blog {
+public class Blog extends ExtraFields {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -52,4 +52,10 @@ public class Blog {
     )
     @Builder.Default
     private Set<BlogTag> tags = new HashSet<>();
+
+    /** Blog posts have a real published column, and stay private until it is set. */
+    @Override
+    public boolean shown() {
+        return Boolean.TRUE.equals(published);
+    }
 }

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Puzzle } from "../components/icons/GeometricIcons";
 import BackToTop from "../components/ui/BackToTop";
 import TagButton from "../components/ui/TagButton";
 import CodeFiles from "./componentLab/CodeFiles";
@@ -42,7 +43,7 @@ function Gallery({ query, onQuery }) {
     <>
       <header className={styles.intro}>
         <div>
-          <h1>Components</h1>
+          <h1><Puzzle size={64} greet /> Components</h1>
           <p>The parts this site is built from. Open one to change its props, watch it update, and copy the code.</p>
         </div>
         <label className={styles.search}>

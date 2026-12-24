@@ -39,6 +39,7 @@ public class SkillServiceImpl implements SkillService {
                 .iconColor(request.getIconColor())
                 .sortOrder(request.getSortOrder())
                 .build();
+        skill.mergeExtra(request.extraFields());
         return skillRepository.save(skill);
     }
 
@@ -52,6 +53,7 @@ public class SkillServiceImpl implements SkillService {
         if (request.getIcon() != null) skill.setIcon(request.getIcon());
         if (request.getIconColor() != null) skill.setIconColor(request.getIconColor());
         if (request.getSortOrder() != null) skill.setSortOrder(request.getSortOrder());
+        skill.mergeExtra(request.extraFields());
         return skillRepository.save(skill);
     }
 

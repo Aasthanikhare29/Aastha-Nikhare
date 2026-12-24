@@ -20,12 +20,18 @@ public class ExperienceController {
 
     @GetMapping("/experiences")
     public ResponseEntity<ApiResponse<List<Experience>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(experienceService.getAllExperiences()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(experienceService.getAllExperiences())));
     }
 
     @GetMapping("/experiences/{id}")
     public ResponseEntity<ApiResponse<Experience>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(experienceService.getExperienceById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(experienceService.getExperienceById(id))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/experiences")
+    public ResponseEntity<ApiResponse<List<Experience>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(experienceService.getAllExperiences()));
     }
 
     @PostMapping("/admin/experiences")

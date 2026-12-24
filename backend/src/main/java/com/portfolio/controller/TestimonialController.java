@@ -20,17 +20,23 @@ public class TestimonialController {
 
     @GetMapping("/testimonials")
     public ResponseEntity<ApiResponse<List<Testimonial>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(testimonialService.getAllTestimonials()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(testimonialService.getAllTestimonials())));
     }
 
     @GetMapping("/testimonials/featured")
     public ResponseEntity<ApiResponse<List<Testimonial>>> getFeatured() {
-        return ResponseEntity.ok(ApiResponse.success(testimonialService.getFeaturedTestimonials()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(testimonialService.getFeaturedTestimonials())));
     }
 
     @GetMapping("/testimonials/{id}")
     public ResponseEntity<ApiResponse<Testimonial>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(testimonialService.getTestimonialById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(testimonialService.getTestimonialById(id))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/testimonials")
+    public ResponseEntity<ApiResponse<List<Testimonial>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(testimonialService.getAllTestimonials()));
     }
 
     @PostMapping("/admin/testimonials")

@@ -7,18 +7,22 @@ import GitHubActivity from "../components/sections/GitHubActivity";
 import ThingsILove from "../components/sections/ThingsILove";
 import Testimonials from "../components/sections/Testimonials";
 import AnimatedSection from "../components/common/AnimatedSection";
+import { usePublicData } from "../hooks/usePublicData";
+import { publicSettingsService } from "../admin/services/adminDataService";
 
 export default function Home() {
+  const { homepageSections: show } = usePublicData(() => publicSettingsService.get());
+
   return (
     <>
       <Hero />
-      <About />
-      <AnimatedSection><Expertise /></AnimatedSection>
-      <AnimatedSection><TechStackBuilder /></AnimatedSection>
-      <Projects />
-      <AnimatedSection><GitHubActivity /></AnimatedSection>
-      <AnimatedSection><ThingsILove /></AnimatedSection>
-      <Testimonials />
+      {show.about && <About />}
+      {show.projects && <Projects />}
+      {show.expertise && <AnimatedSection><Expertise /></AnimatedSection>}
+      {show.techStack && <AnimatedSection><TechStackBuilder /></AnimatedSection>}
+      {show.github && <AnimatedSection><GitHubActivity /></AnimatedSection>}
+      {show.thingsILove && <AnimatedSection><ThingsILove /></AnimatedSection>}
+      {show.testimonials && <Testimonials />}
     </>
   );
 }

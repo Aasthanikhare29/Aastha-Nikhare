@@ -26,7 +26,7 @@ export default function Process() {
     <section className={styles.process} id="process">
       <div className="container">
         <AnimatedSection className={styles.header}>
-          <h2 className={styles.title}>How I Turn Ideas Into Interfaces</h2>
+          <h2 className={styles.title}>How I turn ideas into interfaces</h2>
           <p className={styles.subtitle}>
             A thoughtful approach to turning concepts into polished digital
             experiences.

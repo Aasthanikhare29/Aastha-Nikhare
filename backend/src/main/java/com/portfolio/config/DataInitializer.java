@@ -17,10 +17,10 @@ public class DataInitializer implements CommandLineRunner {
     private final SiteSettingsRepository settingsRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.default-email:admin@portfolio.com}")
+    @Value("${app.admin.default-email:}")
     private String defaultEmail;
 
-    @Value("${app.admin.default-password:admin123}")
+    @Value("${app.admin.default-password:}")
     private String defaultPassword;
 
     @Value("${app.admin.default-name:Admin User}")
@@ -28,14 +28,16 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (userRepository.count() == 0) {
+        if (userRepository.count() == 0 && (defaultEmail.isBlank() || defaultPassword.isBlank())) {
+            System.out.println("No admin user exists. Set APP_ADMIN_EMAIL and APP_ADMIN_PASSWORD, then restart to create one.");
+        } else if (userRepository.count() == 0) {
             User admin = User.builder()
                     .email(defaultEmail)
                     .password(passwordEncoder.encode(defaultPassword))
                     .name(defaultName)
                     .build();
             userRepository.save(admin);
-            System.out.println("Default admin user created: " + defaultEmail);
+            System.out.println("First admin user created");
         }
 
         if (profileRepository.count() == 0) {

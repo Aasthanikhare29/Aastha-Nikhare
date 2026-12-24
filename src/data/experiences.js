@@ -1,5 +1,15 @@
 const experiences = [
   {
+    id: 4,
+    role: "Product Designer",
+    company: "Meeticulous",
+    date: "2026 — Present",
+    location: "Nagpur, India",
+    description:
+      "Designing a booking and payments platform for coaches, clinics and other independent professionals in India. I redesigned the homepage, navigation and feature pages, and I design and build search, reviews and the community in React.",
+    technologies: ["Figma", "React", "JavaScript", "CSS"],
+  },
+  {
     id: 1,
     role: "UI & Frontend Developer",
     company: "Freelance",

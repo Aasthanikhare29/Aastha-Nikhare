@@ -46,14 +46,14 @@ public class SchemaFixRunner implements ApplicationRunner {
     }
 
     private void addUniqueSlugIfMissing(String table, String constraintName) {
-        Integer uniqueIdx = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM pg_indexes WHERE tablename = ? AND indexdef ILIKE '%UNIQUE%(%slug%)%'",
-                Integer.class, table);
-        if (uniqueIdx != null && uniqueIdx > 0) {
-            return;
-        }
-        String ddl = "ALTER TABLE " + table + " ADD CONSTRAINT " + constraintName + " UNIQUE (slug)";
         try {
+            Integer uniqueIdx = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM pg_indexes WHERE tablename = ? AND indexdef ILIKE '%UNIQUE%(%slug%)%'",
+                    Integer.class, table);
+            if (uniqueIdx != null && uniqueIdx > 0) {
+                return;
+            }
+            String ddl = "ALTER TABLE " + table + " ADD CONSTRAINT " + constraintName + " UNIQUE (slug)";
             jdbcTemplate.execute(ddl);
             log.info("Added unique constraint {} on {}.slug", constraintName, table);
         } catch (Exception e) {

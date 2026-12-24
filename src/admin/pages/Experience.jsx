@@ -4,25 +4,25 @@ import {
   Plus, Search, Edit, EyeOff, Eye, Trash2, X, Briefcase,
   MapPin, Calendar, ChevronUp, ChevronDown,
 } from "../../components/icons/SiteIcons";
-import { experienceService, addActivity, formatDate } from "../services/adminDataService";
-import { experienceApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { experienceService, fillForm, moveId } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmationModal from "../components/ConfirmationModal";
 import TagInput from "../components/TagInput";
-import { useToast } from "../context/ToastContext";
 
 const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Contract", "Freelance", "Internship", "Trainee"];
 const emptyForm = {
   role: "", company: "", companyLogo: "", employmentType: "Full-time",
   location: "", startDate: "", endDate: "", current: false,
   description: "", responsibilities: [], technologies: [],
-  order: 1, visible: true,
+  order: "", visible: true,
 };
 
 export default function AdminExperience() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -31,7 +31,7 @@ export default function AdminExperience() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [errors, setErrors] = useState({});
 
-  const { data: experiences, setData: setExperiences } = useApiData(experienceApi.getAll, experienceService.getAll);
+  const { data: experiences, loading, error, reload, save } = useAdminList(experienceService);
 
   const filtered = useMemo(() => {
     let result = [...experiences];
@@ -59,25 +59,20 @@ export default function AdminExperience() {
 
   const handleSave = async () => {
     if (!validate()) return;
+    const payload = { ...form, endDate: form.current ? "" : form.endDate };
     setSaving(true);
-    try {
-      const payload = { ...form, endDate: form.current ? "" : form.endDate };
-      if (editingId) {
-        experienceService.update(editingId, payload);
-        addToast("Experience updated", "success");
-        addActivity("Experience updated", `"${form.role}" at ${form.company} was updated`);
-      } else {
-        const maxOrder = experiences.reduce((max, e) => Math.max(max, e.order || 0), 0);
-        experienceService.add({ ...payload, order: payload.order || maxOrder + 1 });
-        addToast("Experience added", "success");
-        addActivity("Experience added", `"${form.role}" at ${form.company} was added`);
-      }
-      setExperiences(experienceService.getAll());
-      closeModal();
-    } catch {
-      addToast("Failed to save experience", "error");
-    }
+    const saved = await save(
+      () => {
+        if (editingId) return experienceService.update(editingId, payload);
+        const last = Math.max(0, ...experiences.map((item) => item.order || 0));
+        return experienceService.add({ ...payload, order: form.order || last + 1 });
+      },
+      editingId ? "Experience updated" : "Experience added",
+      [editingId ? "Experience updated" : "Experience added", `"${form.role}" at ${form.company}`],
+    );
     setSaving(false);
+    // Keep the form open when saving fails, so nothing typed is lost.
+    if (saved) closeModal();
   };
 
   const closeModal = () => {
@@ -89,46 +84,35 @@ export default function AdminExperience() {
 
   const openEdit = (exp) => {
     setEditingId(exp.id);
-    setForm({ ...exp, responsibilities: exp.responsibilities || [], technologies: exp.technologies || [] });
+    setForm(fillForm(emptyForm, exp));
     setModalOpen(true);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    try {
-      experienceService.delete(deleteTarget.id);
-      setExperiences(experienceService.getAll());
-      addToast("Experience deleted", "success");
-      addActivity("Experience deleted", `"${deleteTarget.role}" at ${deleteTarget.company} was deleted`);
-    } catch { addToast("Failed to delete experience", "error"); }
+    setSaving(true);
+    await save(() => experienceService.delete(deleteTarget.id), "Experience deleted", ["Experience deleted", `"${deleteTarget.role}" at ${deleteTarget.company} was deleted`]);
+    setSaving(false);
     setDeleteTarget(null);
   };
 
-  const handleToggleVisibility = (exp) => {
-    experienceService.toggleVisibility(exp.id);
-    setExperiences(experienceService.getAll());
-    addToast(exp.visible ? "Experience hidden" : "Experience shown", "success");
-  };
+  const handleToggleVisibility = (exp) => save(
+    () => experienceService.toggle(exp, "visible"),
+    exp.visible ? "Experience hidden" : "Experience shown",
+    [`Experience ${exp.visible ? "hidden" : "shown"}`, `"${exp.role}"`],
+  );
 
   const moveItem = (exp, direction) => {
-    const sorted = [...filtered].sort((a, b) => (a.order || 0) - (b.order || 0));
-    const idx = sorted.findIndex((e) => e.id === exp.id);
-    if (idx === -1) return;
-    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= sorted.length) return;
-    const updated = experiences.map((e) => {
-      if (e.id === sorted[idx].id) return { ...e, order: sorted[swapIdx].order };
-      if (e.id === sorted[swapIdx].id) return { ...e, order: sorted[idx].order };
-      return e;
-    });
-    setExperiences(updated);
-    const orderedIds = updated.sort((a, b) => (a.order || 0) - (b.order || 0)).map((e) => e.id);
-    const { reorder } = experienceService;
-    if (reorder) reorder(orderedIds);
-    setExperiences(experienceService.getAll());
+    // Always number the full list, so an active search does not change the hidden rows.
+    const sorted = [...experiences].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const ids = moveId(sorted.map((item) => item.id), exp.id, direction);
+    if (ids) save(() => experienceService.saveOrder(ids), "Order saved");
   };
 
   const handleField = (field, value) => setForm({ ...form, [field]: value });
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>
@@ -272,7 +256,7 @@ export default function AdminExperience() {
               {errors.role && <span className="admin-error-text">{errors.role}</span>}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Company <span className="required">*</span></label>
                 <input className={`admin-input ${errors.company ? "error" : ""}`} value={form.company} onChange={(e) => handleField("company", e.target.value)} placeholder="e.g. Acme Corp" />
@@ -286,7 +270,7 @@ export default function AdminExperience() {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Location</label>
                 <input className="admin-input" value={form.location} onChange={(e) => handleField("location", e.target.value)} placeholder="e.g. San Francisco, CA" />
@@ -297,7 +281,7 @@ export default function AdminExperience() {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-3" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Start Date <span className="required">*</span></label>
                 <input type="date" className={`admin-input ${errors.startDate ? "error" : ""}`} value={form.startDate} onChange={(e) => handleField("startDate", e.target.value)} />

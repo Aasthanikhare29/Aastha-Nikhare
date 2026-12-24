@@ -2,59 +2,46 @@
   padding: var(--space-3xl) 0;
 }
 
-.card {
-  padding: clamp(1rem, 4vw, 2rem);
+.header {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xl);
+}
+
+.header h2 { font-size: var(--section-title); line-height: 1.2; }
+.header p { max-width: 62ch; color: var(--muted); }
+
+/* ── Panel ── */
+
+.panel {
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-mono);
 }
 
-.heading, .summary, .meta, .legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .75rem;
-}
-
-.heading, .meta {
-  justify-content: space-between;
-}
-
-.heading h2, .heading a {
+.profile {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
-}
-
-.heading h2 {
-  font-size: clamp(1.25rem, 3vw, 1.65rem);
-}
-
-.heading a {
+  gap: .4rem;
+  padding-block: 10px;
   color: var(--lavender-deep);
-  font-size: .875rem;
 }
 
-.heading a:hover {
-  text-decoration: underline;
-}
+.profile:hover { text-decoration: underline; }
 
-.summary, .status {
-  margin: .9rem 0 1rem;
+.status {
+  padding: var(--space-2xl) 20px;
   color: var(--muted);
   font-size: .875rem;
 }
 
-.summary strong {
-  color: var(--text);
-}
-
-.summary > span + span {
-  padding-inline-start: .75rem;
-  border-inline-start: 1px solid var(--line);
-}
+/* ── Graph ── */
 
 .scroll {
+  margin: 20px 20px 0;
+  padding-bottom: 8px;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--lavender-deep) var(--surface);
@@ -63,7 +50,10 @@
 .calendar {
   display: block;
   margin-inline: auto;
+  width: 100%;
+  min-width: 790px;
   max-width: none;
+  font-family: var(--font-mono);
   color: var(--muted);
 }
 
@@ -73,20 +63,34 @@
 }
 
 .calendar rect {
+  cursor: crosshair;
   fill: var(--intensity);
 }
 
-.calendar rect:hover {
-  stroke: var(--text);
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 8px 20px 12px;
+  color: var(--light-muted);
+  font-size: .8125rem;
 }
 
-.meta {
-  margin-top: .75rem;
-  color: var(--muted);
-  font-size: .75rem;
+.detail { flex: 1 1 20rem; color: var(--text); }
+.detail::before { content: "> "; color: var(--accent); }
+
+.footer button {
+  min-height: 44px;
+  color: var(--accent);
+  font: inherit;
 }
+
+.footer button:hover { text-decoration: underline; }
 
 .legend {
+  display: inline-flex;
+  align-items: center;
   gap: .25rem;
 }
 
@@ -97,8 +101,27 @@
   background: var(--intensity);
 }
 
-.card [data-level="0"] { --intensity: var(--palette-git-hub-activity-intensity); }
-.card [data-level="1"] { --intensity: var(--palette-git-hub-activity-intensity-2); }
-.card [data-level="2"] { --intensity: var(--palette-git-hub-activity-intensity-3); }
-.card [data-level="3"] { --intensity: var(--palette-git-hub-activity-intensity-4); }
-.card [data-level="4"] { --intensity: var(--lavender-deep); }
+.panel [data-level="0"] { --intensity: var(--surface-raised); }
+.panel [data-level="1"] { --intensity: color-mix(in srgb, var(--surface-raised), var(--lavender-deep) 25%); }
+.panel [data-level="2"] { --intensity: color-mix(in srgb, var(--surface-raised), var(--lavender-deep) 50%); }
+.panel [data-level="3"] { --intensity: color-mix(in srgb, var(--surface-raised), var(--lavender-deep) 75%); }
+.panel [data-level="4"] { --intensity: var(--lavender-deep); }
+
+.calendar rect[data-active="true"] {
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+
+.calendar [data-level] { transition: fill var(--transition-fast); }
+.calendar [data-eaten] { --intensity: var(--surface-raised); }
+
+/* The snake is the one gold thing here. Its speed matches stepMs. */
+.calendar .snake {
+  fill: var(--accent-fill);
+  pointer-events: none;
+  transition: transform 200ms linear;
+}
+
+.calendar[data-restart] .snake { transition: none; }
+
+.scroll:focus-visible { outline-offset: 2px; }

@@ -2,11 +2,12 @@ package com.portfolio.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
+import java.util.Set;
 import lombok.*;
 import java.util.List;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class ServiceRequest {
+public class ServiceRequest extends ExtraFieldsRequest {
     @NotBlank
     private String title;
 
@@ -22,4 +23,11 @@ public class ServiceRequest {
     private Integer sortOrder;
 
     private List<String> features;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "summary", "startingPrice", "ctaLabel", "ctaLink", "visible"
+        );
+    }
 }

@@ -44,6 +44,7 @@ public class SiteSettingsServiceImpl implements SiteSettingsService {
         if (request.getEnableServices() != null) settings.setEnableServices(request.getEnableServices());
         if (request.getEnableCertificates() != null) settings.setEnableCertificates(request.getEnableCertificates());
         if (request.getAboutMeHtml() != null) settings.setAboutMeHtml(request.getAboutMeHtml());
+        settings.mergeExtra(request.extraFields());
         return settingsRepository.save(settings);
     }
 }

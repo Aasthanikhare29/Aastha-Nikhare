@@ -2,11 +2,8 @@ import { useState, useEffect } from "react";
 import {
   Save, User, Camera, BookOpen, BarChart3, List,
 } from "../../components/icons/SiteIcons";
-import {
-  portfolioStorageService,
-  addActivity,
-} from "../services/adminDataService";
-import { profileApi } from "../../services/api";
+import { useProfile } from "../hooks/useProfile";
+import LoadError from "../components/LoadError";
 import ImageUploader from "../components/ImageUploader";
 import TagInput from "../components/TagInput";
 import AdminLoader from "../components/AdminLoader";
@@ -28,14 +25,14 @@ function SectionCard({ title, icon: Icon, children }) {
 
 export default function AdminProfile() {
   const { addToast } = useToast();
+  const { profile, error, reload, save } = useProfile();
   const [form, setForm] = useState(null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    setForm({ ...portfolioStorageService.getProfile() });
-  }, []);
+  useEffect(() => { if (profile) setForm(profile); }, [profile]);
 
+  if (error) return <LoadError message={error} onRetry={reload} />;
   if (!form) return <AdminLoader />;
 
   const handleChange = (field, value) => {
@@ -58,41 +55,15 @@ export default function AdminProfile() {
       addToast("Please fix validation errors", "error");
       return;
     }
-    setSaving(true);
-    try {
-      // Map form fields to API request format
-      const apiData = {
-        name: form.fullName,
-        title: form.professionalTitle,
-        subtitle: form.heroSubheading,
-        bio: form.shortIntro,
-        about: form.aboutDescription,
-        profilePicture: form.profileImage,
-        resumeUrl: form.resumeLink,
-        email: form.email,
-        phone: form.phone,
-        location: form.location,
-        availableForHire: form.availabilityStatus === 'Open to opportunities',
-        greeting: form.heroHeading,
-      };
-      
-      // Update localStorage immediately for instant UI feedback
-      portfolioStorageService.updateProfile(form);
-      
-      // Notify other tabs/components of profile change
-      window.dispatchEvent(new Event('profileUpdated'));
-      
-      // Sync with backend API
-      await profileApi.update(apiData);
-      
-      addToast("Profile updated successfully", "success");
-      addActivity("Profile updated", "Profile information was updated");
-    } catch (error) {
-      console.error("Failed to update profile:", error);
-      addToast("Failed to sync with server", "error");
-    } finally {
-      setSaving(false);
+    // Only what changed is sent, so this never overwrites edits made on another screen.
+    const changes = Object.fromEntries(Object.entries(form).filter(([field, value]) => value !== profile[field]));
+    if (Object.keys(changes).length === 0) {
+      addToast("Nothing has changed", "info");
+      return;
     }
+    setSaving(true);
+    await save(changes, "Profile updated", ["Profile updated", "Profile information was updated"]);
+    setSaving(false);
   };
 
   const inputStyle = (field) => `admin-input ${errors[field] ? "error" : ""}`;
@@ -110,7 +81,7 @@ export default function AdminProfile() {
       </div>
 
       <SectionCard title="Personal Info" icon={User}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+        <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
           <div className="admin-form-group">
             <label className="admin-form-label">Full Name <span className="required">*</span></label>
             <input className={inputStyle("fullName")} type="text" value={form.fullName} onChange={(e) => handleChange("fullName", e.target.value)} placeholder="Your full name" />
@@ -142,7 +113,7 @@ export default function AdminProfile() {
       </SectionCard>
 
       <SectionCard title="Hero Section" icon={Camera}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+        <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
           <div className="admin-form-group" style={{ gridColumn: "1 / -1" }}>
             <label className="admin-form-label">Hero Heading</label>
             <input className="admin-input" type="text" value={form.heroHeading} onChange={(e) => handleChange("heroHeading", e.target.value)} placeholder="Main headline" />
@@ -165,13 +136,13 @@ export default function AdminProfile() {
           </div>
           <div className="admin-form-group">
             <label className="admin-form-label">Secondary CTA Link</label>
-            <input className="admin-input" type="text" value={form.secondaryCtaLink} onChange={(e) => handleChange("secondaryCtaLink", e.target.value)} placeholder="e.g., /resume.pdf" />
+            <input className="admin-input" type="text" value={form.secondaryCtaLink} onChange={(e) => handleChange("secondaryCtaLink", e.target.value)} placeholder="e.g., /contact" />
           </div>
         </div>
       </SectionCard>
 
       <SectionCard title="About Section" icon={BookOpen}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+        <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
           <div className="admin-form-group" style={{ gridColumn: "1 / -1" }}>
             <label className="admin-form-label">Short Intro</label>
             <textarea className="admin-textarea" rows={3} value={form.shortIntro} onChange={(e) => handleChange("shortIntro", e.target.value)} placeholder="Brief introduction" />
@@ -186,7 +157,7 @@ export default function AdminProfile() {
       </SectionCard>
 
       <SectionCard title="Stats" icon={BarChart3}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+        <div className="admin-grid admin-grid-3" style={{ gap: "1rem" }}>
           <div className="admin-form-group">
             <label className="admin-form-label">Years of Experience</label>
             <input className="admin-input" type="number" min="0" value={form.yearsOfExperience} onChange={(e) => handleChange("yearsOfExperience", parseInt(e.target.value) || 0)} />
@@ -197,13 +168,13 @@ export default function AdminProfile() {
           </div>
           <div className="admin-form-group">
             <label className="admin-form-label">Resume Link</label>
-            <input className="admin-input" type="text" value={form.resumeLink} onChange={(e) => handleChange("resumeLink", e.target.value)} placeholder="/resume.pdf" />
+            <input className="admin-input" type="text" value={form.resumeLink} onChange={(e) => handleChange("resumeLink", e.target.value)} placeholder="Set by the Resume page" />
           </div>
         </div>
       </SectionCard>
 
       <SectionCard title="Lists" icon={List}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+        <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
           <TagInput tags={form.funFacts || []} onChange={(tags) => handleChange("funFacts", tags)} label="Fun Facts" placeholder="Add fun fact..." />
           <TagInput tags={form.personalValues || []} onChange={(tags) => handleChange("personalValues", tags)} label="Personal Values" placeholder="Add value..." />
           <TagInput tags={form.interests || []} onChange={(tags) => handleChange("interests", tags)} label="Interests" placeholder="Add interest..." />

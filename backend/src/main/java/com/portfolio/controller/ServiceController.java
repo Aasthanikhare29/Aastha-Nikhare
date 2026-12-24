@@ -20,17 +20,23 @@ public class ServiceController {
 
     @GetMapping("/services")
     public ResponseEntity<ApiResponse<List<PortfolioService>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(serviceService.getAllServices()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(serviceService.getAllServices())));
     }
 
     @GetMapping("/services/featured")
     public ResponseEntity<ApiResponse<List<PortfolioService>>> getFeatured() {
-        return ResponseEntity.ok(ApiResponse.success(serviceService.getFeaturedServices()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(serviceService.getFeaturedServices())));
     }
 
     @GetMapping("/services/{id}")
     public ResponseEntity<ApiResponse<PortfolioService>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(serviceService.getServiceById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(serviceService.getServiceById(id))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/services")
+    public ResponseEntity<ApiResponse<List<PortfolioService>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(serviceService.getAllServices()));
     }
 
     @PostMapping("/admin/services")

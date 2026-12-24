@@ -189,7 +189,7 @@ function HobbyBook() {
   if (!isOpen) {
     return (
       <button ref={coverRef} type="button" className={styles.closedCover}
-        aria-label="Open A Few Things That Make Me Happy" onClick={() => setPage(0)}>
+        aria-label="Open A few things that make me happy" onClick={() => setPage(0)}>
         <BookCover />
       </button>
     );
@@ -228,7 +228,7 @@ export default function ThingsILovePage() {
   return (
     <div className={styles.page}>
       <div className="container">
-        <h1 className="visually-hidden">A Few Things That Make Me Happy</h1>
+        <h1 className="visually-hidden">A few things that make me happy</h1>
         <HobbyBook />
       </div>
     </div>

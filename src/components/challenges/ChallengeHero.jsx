@@ -43,7 +43,7 @@ export default function ChallengeHero({ onScrollToChallenges }) {
           </motion.div>
 
           <motion.h1 className={styles.title} variants={itemVariants}>
-            Blog & Writeups
+            Blog & writeups
           </motion.h1>
 
           <motion.div className={styles.line} variants={lineVariants} />

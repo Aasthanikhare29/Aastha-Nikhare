@@ -55,21 +55,24 @@
     border-top: 1px solid var(--line);
   }
 
+  .copyright {
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .clock {
     margin-left: auto;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  .pathBar a:hover,
-  .statusBar a:hover {
+  .pathBar a:hover {
     color: var(--accent);
   }
 
-  .statusBar a {
-    text-transform: capitalize;
-  }
-
-  .statusBar a:focus-visible,
   .pathBar a:focus-visible {
     outline-offset: 1px;
   }

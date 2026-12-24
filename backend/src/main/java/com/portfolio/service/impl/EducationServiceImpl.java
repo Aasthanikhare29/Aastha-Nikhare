@@ -43,6 +43,7 @@ public class EducationServiceImpl implements EducationService {
                 .institutionLogo(request.getInstitutionLogo())
                 .sortOrder(request.getSortOrder())
                 .build();
+        edu.mergeExtra(request.extraFields());
         return educationRepository.save(edu);
     }
 
@@ -55,11 +56,15 @@ public class EducationServiceImpl implements EducationService {
         if (request.getField() != null) edu.setField(request.getField());
         if (request.getDescription() != null) edu.setDescription(request.getDescription());
         if (request.getLocation() != null) edu.setLocation(request.getLocation());
-        if (request.getStartDate() != null) edu.setStartDate(request.getStartDate());
-        if (request.getEndDate() != null) edu.setEndDate(request.getEndDate());
+        if (request.getStartDate() != null) {
+            // The two dates are sent together, so an empty end date means "still studying".
+            edu.setStartDate(request.getStartDate());
+            edu.setEndDate(request.getEndDate());
+        }
         if (request.getGpa() != null) edu.setGpa(request.getGpa());
         if (request.getInstitutionLogo() != null) edu.setInstitutionLogo(request.getInstitutionLogo());
         if (request.getSortOrder() != null) edu.setSortOrder(request.getSortOrder());
+        edu.mergeExtra(request.extraFields());
         return educationRepository.save(edu);
     }
 

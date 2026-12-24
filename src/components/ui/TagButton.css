@@ -19,6 +19,8 @@
   border: 1px solid var(--accent);
   background: var(--accent-fill);
   color: var(--on-accent-fill);
+  --control-main: currentColor;
+  --control-accent: currentColor;
 }
 
 .tag-button__label {
@@ -40,6 +42,8 @@
   padding: inherit;
   background: var(--selected-fill);
   color: var(--selected-ink);
+  --control-main: currentColor;
+  --control-accent: currentColor;
   clip-path: inset(0 100% 0 0);
   transition: clip-path 260ms steps(14);
   pointer-events: none;

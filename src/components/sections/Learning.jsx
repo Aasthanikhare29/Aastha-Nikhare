@@ -19,7 +19,7 @@ export default function Learning() {
           <AnimatedSection className={styles.left}>
             <h2 className={styles.title}>
               <BookOpen size={28} strokeWidth={1.5} className={styles.titleIcon} />
-              Always Learning, Always Building
+              Always learning, always building
             </h2>
             <p className={styles.note}>
               I believe growth comes from consistent curiosity. Here are the

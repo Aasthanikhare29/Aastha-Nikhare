@@ -10,7 +10,7 @@ import java.util.List;
 @Entity
 @Table(name = "portfolio_services")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class PortfolioService {
+public class PortfolioService extends ExtraFields {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -35,7 +35,7 @@ public class PortfolioService {
 
     @JsonGetter("shortDescription")
     public String getShortDescriptionJson() {
-        return description;
+        return extraFields().get("summary") instanceof String summary && !summary.isBlank() ? summary : description;
     }
 
     @JsonGetter("fullDescription")

@@ -7,12 +7,14 @@ import styles from "./Testimonials.module.css";
 export default function Testimonials() {
   const testimonials = usePublicData(() => publicTestimonialService.getAll());
 
+  if (testimonials.length === 0) return null;
+
   return (
     <section className={styles.testimonials} id="testimonials">
       <div className="container">
         <AnimatedSection className={styles.header}>
           <h2 className={styles.title}>
-            Kind Words From People I've Worked With
+            Kind words from people I've worked with
           </h2>
         </AnimatedSection>
 

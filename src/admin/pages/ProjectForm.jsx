@@ -1,7 +1,12 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Save, Send, ArrowLeft, Plus, X } from "../../components/icons/SiteIcons";
-import { projectService, slugify, addActivity } from "../services/adminDataService";
+import { projectService, fillForm } from "../services/adminContent";
+import { slugify, addActivity } from "../services/adminDataService";
+import { errorMessage } from "../../services/api";
+import { useEditItem } from "../hooks/useEditItem";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import ImageUploader from "../components/ImageUploader";
 import TagInput from "../components/TagInput";
 import { useToast } from "../context/ToastContext";
@@ -21,27 +26,19 @@ export default function ProjectForm() {
   const navigate = useNavigate();
   const { addToast } = useToast();
   const errorsRef = useRef({});
-  const formRef = useRef(defaultProject);
-
-  const [, setTick] = useState(0);
   const [form, setForm] = useState(defaultProject);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (isEdit) {
-      const project = projectService.getById(id);
-      if (project) { setForm(project); formRef.current = project; }
-      else { addToast("Project not found", "error"); navigate("/admin/projects"); }
-    }
-  }, [id, isEdit, navigate, addToast]);
+  // The slug is part of the page address, so changing the title of a saved item leaves it alone.
+  const { status, error: loadError } = useEditItem(projectService, id, (item) =>
+    setForm({ ...fillForm(defaultProject, item), _slugEdited: true }));
 
   const handleChange = useCallback((field, value) => {
     setForm((prev) => {
       const next = { ...prev, [field]: value };
-      if (field === "title" && (!prev.slug || prev.slug === slugify(prev.title) || !prev._slugEdited)) {
+      if (field === "title" && !prev._slugEdited) {
         next.slug = slugify(value);
-        next._slugEdited = false;
       }
       return next;
     });
@@ -62,7 +59,7 @@ export default function ProjectForm() {
     return errs;
   };
 
-  const handleSave = (publish = false) => {
+  const handleSave = async (publish = false) => {
     const errs = validate();
     errorsRef.current = errs;
     setErrors(errs);
@@ -71,35 +68,34 @@ export default function ProjectForm() {
       return;
     }
     setSaving(true);
-    setTimeout(() => {
+    try {
       const data = { ...form, published: publish };
-      if (isEdit) {
-        projectService.update(id, data);
-        addToast("Project updated successfully", "success");
-        addActivity("Project updated", `"${form.title}" was updated`);
-      } else {
-        projectService.add(data);
-        addToast("Project created successfully", "success");
-        addActivity("Project created", `"${form.title}" was created`);
-      }
-      setSaving(false);
+      if (isEdit) await projectService.update(id, data);
+      else await projectService.add(data);
+      const action = isEdit ? "updated" : "created";
+      addToast(`Project ${action}`, "success");
+      addActivity(`Project ${action}`, `"${form.title}" was ${action}`);
       navigate("/admin/projects");
-    }, 500);
+    } catch (err) {
+      addToast(`Not saved. ${errorMessage(err)}`, "error", 8000);
+      setSaving(false);
+    }
   };
 
   const handleAddGallery = (url) => {
     if (url && !form.gallery.includes(url)) {
       setForm((prev) => ({ ...prev, gallery: [...prev.gallery, url] }));
-      setTick((n) => n + 1);
     }
   };
 
   const handleRemoveGallery = (index) => {
     setForm((prev) => ({ ...prev, gallery: prev.gallery.filter((_, i) => i !== index) }));
-    setTick((n) => n + 1);
   };
 
   const inputStyle = (field) => `admin-input ${errorsRef.current[field] ? "error" : ""}`;
+
+  if (status === "loading") return <AdminLoader />;
+  if (status !== "ready") return <LoadError message={loadError} />;
 
   return (
     <div>
@@ -124,9 +120,9 @@ export default function ProjectForm() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1.5rem" }}>
+      <div className="admin-grid admin-grid-main" style={{ gap: "1.5rem" }}>
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
             <div className="admin-form-group" style={{ gridColumn: "1 / -1" }}>
               <label className="admin-form-label">Project Title <span className="required">*</span></label>
               <input className={inputStyle("title")} type="text" value={form.title} onChange={(e) => handleChange("title", e.target.value)} placeholder="Enter project title" />
@@ -164,7 +160,7 @@ export default function ProjectForm() {
 
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
           <h3 className="admin-card-title" style={{ marginBottom: "1rem" }}>Project Details</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-3" style={{ gap: "1rem" }}>
             <div className="admin-form-group">
               <label className="admin-form-label">Client Name</label>
               <input className="admin-input" type="text" value={form.clientName} onChange={(e) => handleChange("clientName", e.target.value)} placeholder="Client name" />
@@ -186,7 +182,7 @@ export default function ProjectForm() {
 
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
           <h3 className="admin-card-title" style={{ marginBottom: "1rem" }}>Links</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-3" style={{ gap: "1rem" }}>
             <div className="admin-form-group">
               <label className="admin-form-label">Live URL</label>
               <input className={inputStyle("liveUrl")} type="url" value={form.liveUrl} onChange={(e) => handleChange("liveUrl", e.target.value)} placeholder="https://..." />
@@ -217,7 +213,7 @@ export default function ProjectForm() {
 
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
           <h3 className="admin-card-title" style={{ marginBottom: "1rem" }}>Detailed Content</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
             <div className="admin-form-group">
               <label className="admin-form-label">Challenges</label>
               <textarea className="admin-textarea" rows={5} value={form.challenges} onChange={(e) => handleChange("challenges", e.target.value)} placeholder="What challenges did you face?" />
@@ -239,7 +235,7 @@ export default function ProjectForm() {
 
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
           <h3 className="admin-card-title" style={{ marginBottom: "1rem" }}>Media</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
             <ImageUploader value={form.image} onChange={(val) => handleChange("image", val)} label="Main Thumbnail" aspectRatio="16/9" />
           </div>
           <div style={{ marginTop: "1rem" }}>
@@ -265,7 +261,7 @@ export default function ProjectForm() {
 
         <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
           <h3 className="admin-card-title" style={{ marginBottom: "1rem" }}>SEO</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
             <div className="admin-form-group">
               <label className="admin-form-label">SEO Title</label>
               <input className="admin-input" type="text" value={form.seoTitle} onChange={(e) => handleChange("seoTitle", e.target.value)} placeholder="SEO title" maxLength={60} />

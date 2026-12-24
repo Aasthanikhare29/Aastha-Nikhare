@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Upload, X, Image, Loader } from "../../components/icons/SiteIcons";
-import { uploadApi } from "../../services/api";
+import { uploadApi, errorMessage } from "../../services/api";
 
-export default function ImageUploader({ value, onChange, label, aspectRatio = "16/9", maxSizeMB = 2, uploadDir }) {
+export default function ImageUploader({ value, onChange, label, aspectRatio = "16/9", maxSizeMB = 2, uploadDir = "images" }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(value || "");
   const [error, setError] = useState("");
@@ -24,31 +24,17 @@ export default function ImageUploader({ value, onChange, label, aspectRatio = "1
       return;
     }
 
-    if (uploadDir) {
-      setUploading(true);
-      try {
-        const result = await uploadApi.upload(file, uploadDir);
-        const url = result?.url || result;
-        setPreview(url);
-        onChange(url);
-      } catch {
-        setError("Upload failed. Using local preview instead.");
-        fallbackPreview(file);
-      } finally {
-        setUploading(false);
-      }
-    } else {
-      fallbackPreview(file);
+    setUploading(true);
+    try {
+      const { url } = await uploadApi.upload(file, uploadDir);
+      setPreview(url);
+      onChange(url);
+    } catch (err) {
+      setError(`Upload failed. ${errorMessage(err)}`);
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
     }
-  };
-
-  const fallbackPreview = (file) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setPreview(e.target.result);
-      onChange(e.target.result);
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleChange = (e) => {

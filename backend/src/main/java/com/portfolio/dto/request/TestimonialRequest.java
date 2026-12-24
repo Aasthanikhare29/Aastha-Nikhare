@@ -2,10 +2,11 @@ package com.portfolio.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
+import java.util.Set;
 import lombok.*;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class TestimonialRequest {
+public class TestimonialRequest extends ExtraFieldsRequest {
     @NotBlank
     private String name;
 
@@ -23,4 +24,11 @@ public class TestimonialRequest {
 
     @JsonAlias("order")
     private Integer sortOrder;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "approved", "visible"
+        );
+    }
 }

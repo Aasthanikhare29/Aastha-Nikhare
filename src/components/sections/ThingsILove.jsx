@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GeometricHeart } from "../icons/GeometricIcons";
-import { Bug, ClipboardList, Coffee, Monitor, Palette } from "../icons/SiteIcons";
+import { Bug, ClipboardList, Coffee, GeometricHeart, Monitor, Palette } from "../icons/GeometricIcons";
 import PaletteToy, { COLOR_DRAG_TYPE } from "./things/PaletteToy";
 import BugCardToy from "./things/BugCardToy";
 import BrowserToy from "./things/BrowserToy";
@@ -126,7 +125,7 @@ export default function ThingsILove() {
       <div className="container">
         <div className={styles.intro}>
           <h2 className={styles.title} id="things-title">
-            <GeometricHeart size={24} /> A Few Things That Make Me Happy
+            <GeometricHeart size={48} /> A few things that make me happy
           </h2>
           <p>Everything here works, so go ahead and play.</p>
         </div>

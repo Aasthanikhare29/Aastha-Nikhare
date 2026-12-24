@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "education")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Education {
+public class Education extends ExtraFields {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 

@@ -5,11 +5,12 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.portfolio.util.jackson.LenientDoubleDeserializer;
 import com.portfolio.util.jackson.LenientLocalDateDeserializer;
 import jakarta.validation.constraints.NotBlank;
+import java.util.Set;
 import lombok.*;
 import java.time.LocalDate;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class EducationRequest {
+public class EducationRequest extends ExtraFieldsRequest {
     @NotBlank
     private String institution;
 
@@ -36,4 +37,11 @@ public class EducationRequest {
 
     @JsonAlias("order")
     private Integer sortOrder;
+
+    @Override
+    protected Set<String> extraNames() {
+        return Set.of(
+            "gradeText", "achievements", "visible"
+        );
+    }
 }

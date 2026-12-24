@@ -1,6 +1,7 @@
 package com.portfolio.controller;
 
 import com.portfolio.dto.request.ContactRequest;
+import com.portfolio.dto.request.MessageFlagsRequest;
 import com.portfolio.dto.response.ApiResponse;
 import com.portfolio.entity.ContactMessage;
 import com.portfolio.service.ContactMessageService;
@@ -38,6 +39,11 @@ public class ContactController {
     public ResponseEntity<ApiResponse<ContactMessage>> markAsRead(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(contactMessageService.markAsRead(id)));
     }
+    @PatchMapping("/admin/contact/messages/{id}")
+    public ResponseEntity<ApiResponse<ContactMessage>> updateFlags(@PathVariable Long id, @RequestBody MessageFlagsRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(contactMessageService.updateFlags(id, request)));
+    }
+
 
     @DeleteMapping("/admin/contact/messages/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMessage(@PathVariable Long id) {

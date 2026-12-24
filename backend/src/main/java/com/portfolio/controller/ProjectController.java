@@ -20,22 +20,28 @@ public class ProjectController {
 
     @GetMapping("/projects")
     public ResponseEntity<ApiResponse<List<Project>>> getAllProjects() {
-        return ResponseEntity.ok(ApiResponse.success(projectService.getAllProjects()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(projectService.getAllProjects())));
     }
 
     @GetMapping("/projects/featured")
     public ResponseEntity<ApiResponse<List<Project>>> getFeaturedProjects() {
-        return ResponseEntity.ok(ApiResponse.success(projectService.getFeaturedProjects()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(projectService.getFeaturedProjects())));
     }
 
     @GetMapping("/projects/{id}")
     public ResponseEntity<ApiResponse<Project>> getProjectById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(projectService.getProjectById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(projectService.getProjectById(id))));
     }
 
     @GetMapping("/projects/slug/{slug}")
     public ResponseEntity<ApiResponse<Project>> getProjectBySlug(@PathVariable String slug) {
-        return ResponseEntity.ok(ApiResponse.success(projectService.getProjectBySlug(slug)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(projectService.getProjectBySlug(slug))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/projects")
+    public ResponseEntity<ApiResponse<List<Project>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(projectService.getAllProjects()));
     }
 
     @PostMapping("/admin/projects")

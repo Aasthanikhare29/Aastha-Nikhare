@@ -129,9 +129,8 @@
 
 .plate {
   display: grid;
-  width: 54px;
+  width: 80px;
   aspect-ratio: 1;
-  padding: 11px;
   place-items: center;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);

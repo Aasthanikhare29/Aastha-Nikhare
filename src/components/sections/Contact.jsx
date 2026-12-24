@@ -84,7 +84,7 @@ export default function Contact() {
     <section className={styles.contact} id="contact">
       <div className="container">
         <AnimatedSection className={styles.header}>
-          <h2 className={styles.title}>Let's Create Something Meaningful</h2>
+          <h2 className={styles.title}>Let's create something meaningful</h2>
           <p className={styles.subtitle}>
             Have a project, opportunity or interesting idea? I'd love to hear
             about it.
@@ -194,11 +194,11 @@ export default function Contact() {
           <AnimatedSection delay={0.15}>
             <div className={styles.contactInfo}>
               {[
-                {
+                profile.email && {
                   icon: FiMail,
                   label: "Email",
-                  value: profile.email || "aastha@example.com",
-                  href: `mailto:${profile.email || "aastha@example.com"}`,
+                  value: profile.email,
+                  href: `mailto:${profile.email}`,
                 },
                 ...(socialLinks
                   .filter((s) => s.platform === "LinkedIn")

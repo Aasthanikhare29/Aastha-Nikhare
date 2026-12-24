@@ -9,7 +9,7 @@ export default function CTA() {
       <div className="container">
         <AnimatedSection className={styles.inner}>
           <h2 className={styles.title}>
-            Let's Create Something <span className={styles.highlight}>Meaningful</span> Together
+            Let's create something <span className={styles.highlight}>meaningful</span> together
           </h2>
           <p className={styles.subtitle}>
             Have a project in mind or just want to say hello? I'd love to hear

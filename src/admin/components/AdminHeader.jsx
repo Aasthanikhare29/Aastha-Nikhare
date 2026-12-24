@@ -52,9 +52,9 @@ export default function AdminHeader({ title, onMenuToggle, collapsed }) {
   };
 
   return (
-    <header style={{
+    <header className="admin-header" style={{
       position: "fixed", top: 0, right: 0, left: collapsed ? "var(--admin-sidebar-collapsed)" : "var(--admin-sidebar-w)",
-      height: "var(--admin-header-h)", background: "var(--palette-white-85)",
+      height: "var(--admin-header-h)", background: "color-mix(in srgb, var(--admin-bg) 85%, transparent)",
       backdropFilter: "blur(12px)", borderBottom: "1px solid var(--admin-border)",
       zIndex: 50, transition: "left 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       display: "flex", alignItems: "center", justifyContent: "space-between",

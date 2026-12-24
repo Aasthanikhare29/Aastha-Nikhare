@@ -3,9 +3,11 @@ import {
   Plus, Search, Star, Edit, Trash2, Eye, EyeOff, Wrench, ChevronDown,
   X,
 } from "../../components/icons/SiteIcons";
-import { serviceService, formatDate, addActivity } from "../services/adminDataService";
-import { serviceApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { serviceService, fillForm } from "../services/adminContent";
+import { formatDate } from "../services/adminDataService";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import { useToast } from "../context/ToastContext";
 import StatusBadge from "../components/StatusBadge";
 import Pagination from "../components/Pagination";
@@ -33,7 +35,7 @@ export default function AdminServices() {
   const [saving, setSaving] = useState(false);
   const perPage = 10;
 
-  const { data: services, setData: setServices } = useApiData(serviceApi.getAll, serviceService.getAll);
+  const { data: services, loading, error, reload, save } = useAdminList(serviceService);
 
   const filtered = useMemo(() => {
     let result = [...services];
@@ -68,7 +70,7 @@ export default function AdminServices() {
 
   const openEdit = (service) => {
     setEditing(service);
-    setForm({ ...service });
+    setForm(fillForm(defaultForm, service));
     setModalOpen(true);
   };
 
@@ -78,56 +80,50 @@ export default function AdminServices() {
       return;
     }
     setSaving(true);
-    try {
-      if (editing) {
-        serviceService.update(editing.id, form);
-        addToast("Service updated successfully", "success");
-        addActivity("Service updated", `"${form.title}" was updated`);
-      } else {
-        serviceService.add({ ...form, order: services.length + 1 });
-        addToast("Service added successfully", "success");
-        addActivity("Service added", `"${form.title}" was added`);
-      }
-      setServices(serviceService.getAll());
-      setModalOpen(false);
-    } catch {
-      addToast("Failed to save service", "error");
-    }
+    const saved = await save(
+      () => {
+        if (editing) return serviceService.update(editing.id, form);
+        const last = Math.max(0, ...services.map((item) => item.order || 0));
+        return serviceService.add({ ...form, order: form.order || last + 1 });
+      },
+      editing ? "Service updated" : "Service added",
+      [editing ? "Service updated" : "Service added", `"${form.title}"`],
+    );
     setSaving(false);
+    // Keep the form open when saving fails, so nothing typed is lost.
+    if (saved) setModalOpen(false);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    try {
-      serviceService.delete(deleteTarget.id);
-      setServices(serviceService.getAll());
-      addToast("Service deleted successfully", "success");
-      addActivity("Service deleted", `"${deleteTarget.title}" was deleted`);
-    } catch {
-      addToast("Failed to delete service", "error");
-    }
+    await save(
+      () => serviceService.delete(deleteTarget.id),
+      "Service deleted",
+      ["Service deleted", `"${deleteTarget.title}" was deleted`],
+    );
     setDeleting(false);
     setDeleteTarget(null);
   };
 
-  const handleToggleFeatured = (s) => {
-    serviceService.toggleFeatured(s.id);
-    setServices(serviceService.getAll());
-    addToast(s.featured ? "Unfeatured service" : "Featured service", "success");
-    addActivity("Service feature toggled", `"${s.title}" was ${s.featured ? "unfeatured" : "featured"}`);
-  };
+  const handleToggleFeatured = (s) => save(
+    () => serviceService.toggle(s, "featured"),
+    s.featured ? "Service unfeatured" : "Service featured",
+    [`Service ${s.featured ? "unfeatured" : "featured"}`, `"${s.title}"`],
+  );
 
-  const handleToggleVisibility = (s) => {
-    serviceService.toggleVisibility(s.id);
-    setServices(serviceService.getAll());
-    addToast(s.visible ? "Service hidden" : "Service shown", "success");
-    addActivity("Service visibility toggled", `"${s.title}" was ${s.visible ? "hidden" : "shown"}`);
-  };
+  const handleToggleVisibility = (s) => save(
+    () => serviceService.toggle(s, "visible"),
+    s.visible ? "Service hidden" : "Service shown",
+    [`Service ${s.visible ? "hidden" : "shown"}`, `"${s.title}"`],
+  );
 
   const iconDisplay = (iconName) => {
     return iconName || "Wrench";
   };
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>
@@ -270,7 +266,7 @@ export default function AdminServices() {
               <label className="admin-form-label">Full Description</label>
               <textarea className="admin-textarea" rows={4} value={form.fullDescription} onChange={(e) => setForm({ ...form, fullDescription: e.target.value })} placeholder="Detailed description of the service" />
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">Icon Name</label>
                 <input className="admin-input" type="text" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} placeholder="e.g. Code, Palette, Wrench" />
@@ -286,7 +282,7 @@ export default function AdminServices() {
               placeholder="Add a feature..."
               label="Features Included"
             />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div className="admin-grid admin-grid-2" style={{ gap: "1rem" }}>
               <div className="admin-form-group">
                 <label className="admin-form-label">CTA Label</label>
                 <input className="admin-input" type="text" value={form.ctaLabel} onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })} placeholder="e.g. Get Started" />

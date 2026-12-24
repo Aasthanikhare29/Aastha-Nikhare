@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Navigate, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, LogIn, Lock, Mail, X } from "../../components/icons/SiteIcons";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import LumaSpin from "../../components/ui/LumaSpin";
@@ -18,10 +18,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  if (isAuthenticated) {
-    navigate(from, { replace: true });
-    return null;
-  }
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   const validate = () => {
     const errs = {};

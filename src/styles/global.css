@@ -3,6 +3,14 @@
 :root {
   color-scheme: dark;
   --canvas: #0C0B13;
+  --sky-duration: 1250ms;
+  --theme-ease: cubic-bezier(.33, 0, .45, 1);
+  --sky-blue: #55acff;
+  --sky-horizon: #e2f4ff;
+  --sky-midnight: #101c38;
+  --sky-twilight: #303e70;
+  --sky-moon: #ffe482;
+  --sky-sun: #ff8900;
   --violet: #664EAE;
   --indigo: #1A0554;
   --accent: #EAC76B;
@@ -10,6 +18,13 @@
   --surface: #13101f;
   --surface-raised: #211938;
   --line: rgb(196 168 255 / 0.2);
+
+  /* Icons. A filled button sets both control colors to currentColor. */
+  --control-main: var(--lavender-deep);
+  --control-accent: var(--accent);
+  --character-limb: #8f74d6;
+  --character-ground: rgb(196 168 255 / 0.13);
+
   --on-accent: var(--canvas);
   /* Filled gold buttons. --accent is the gold that is readable as text. */
   --accent-fill: var(--accent);
@@ -125,6 +140,8 @@
   --palette-git-hub-activity-intensity-4: #7f5cc4;
   --lavender-deep: #58379f;
   --line: rgb(55 30 107 / 19%);
+  --character-limb: var(--violet);
+  --character-ground: rgb(55 30 107 / 10%);
   --text: #1b1330;
   --muted: #514966;
   --light-muted: #685e7c;
@@ -436,11 +453,35 @@ ul {
   place-items: center;
 }
 
-/* Capture the final colors before revealing the new theme. */
-:root[data-theme-swipe] * {
+@property --day-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Keep the live sky separate from the page snapshot. */
+:root[data-theme-swipe] *:not([data-theme-sky]) {
   transition: none !important;
 }
 
+:root[data-theme-swipe] [data-theme-sky] {
+  view-transition-name: theme-sky;
+}
+
+:root[data-theme-swipe]::view-transition {
+  pointer-events: none;
+}
+
+:root[data-theme-swipe]::view-transition-group(theme-sky) {
+  z-index: 1;
+  animation: none;
+}
+
+:root[data-theme-swipe]::view-transition-old(theme-sky) {
+  display: none;
+}
+
+:root[data-theme-swipe]::view-transition-new(theme-sky),
 :root[data-theme-swipe]::view-transition-old(root),
 :root[data-theme-swipe]::view-transition-new(root) {
   animation: none;
@@ -448,10 +489,10 @@ ul {
 }
 
 :root[data-theme-swipe]::view-transition-new(root) {
-  animation: theme-swipe 880ms cubic-bezier(.42, 0, .28, 1) both;
+  animation: theme-reveal var(--sky-duration) var(--theme-ease) both;
 }
 
-@keyframes theme-swipe {
-  from { clip-path: circle(0px at var(--theme-x) var(--theme-y)); }
-  to { clip-path: circle(150% at var(--theme-x) var(--theme-y)); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0px at var(--reveal-origin)); }
+  to { clip-path: circle(var(--reveal-radius) at var(--reveal-origin)); }
 }

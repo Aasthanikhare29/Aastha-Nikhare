@@ -1,10 +1,22 @@
-import { Link2 } from "../icons/GeometricIcons";
+import { useState } from "react";
+import { Check, Link2 } from "../icons/GeometricIcons";
 import { FaLinkedinIn, FaXTwitter, FaFacebookF, FaWhatsapp } from "../icons/GeometricIcons";
 import styles from "./ShareButtons.module.css";
 
 export default function ShareButtons({ url, title, vertical = false }) {
+  const [copied, setCopied] = useState(false);
   const encodedUrl = encodeURIComponent(url || window.location.href);
   const encodedTitle = encodeURIComponent(title || "");
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url || window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // The address bar still has the link.
+    }
+  }
 
   const links = [
     {
@@ -28,9 +40,9 @@ export default function ShareButtons({ url, title, vertical = false }) {
       href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
     },
     {
-      icon: <Link2 size={16} />,
-      label: "Copy Link",
-      onClick: () => navigator.clipboard?.writeText(window.location.href),
+      icon: copied ? <Check size={16} /> : <Link2 size={16} />,
+      label: copied ? "Link copied" : "Copy link",
+      onClick: copyLink,
     },
   ];
 
@@ -43,7 +55,7 @@ export default function ShareButtons({ url, title, vertical = false }) {
       {links.map((link) =>
         link.onClick ? (
           <button
-            key={link.label}
+            key="copy"
             className={styles.button}
             onClick={link.onClick}
             aria-label={link.label}

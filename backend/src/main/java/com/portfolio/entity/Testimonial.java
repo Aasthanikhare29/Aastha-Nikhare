@@ -7,7 +7,7 @@ import lombok.*;
 @Entity
 @Table(name = "testimonials")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Testimonial {
+public class Testimonial extends ExtraFields {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 

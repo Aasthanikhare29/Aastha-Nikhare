@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "../icons/GeometricIcons";
+import { scrollBehavior } from "../../utils/scrollBehavior";
 import styles from "./BackToTop.module.css";
 
 export default function BackToTop() {
@@ -13,7 +14,7 @@ export default function BackToTop() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   return (

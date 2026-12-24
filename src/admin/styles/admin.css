@@ -13,6 +13,11 @@
   --admin-sidebar-hover: var(--palette-white-8);
 }
 
+/* The sidebar text is white in both themes, so the sidebar stays dark. */
+:root[data-theme="light"] {
+  --admin-sidebar-bg: var(--palette-plum);
+}
+
 .admin-body {
   background: var(--admin-bg);
   min-height: 100vh;
@@ -25,6 +30,7 @@
 
 .admin-main {
   flex: 1;
+  min-width: 0;
   margin-left: var(--admin-sidebar-w);
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
@@ -91,6 +97,7 @@
 }
 
 .admin-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.admin-grid-main { grid-template-columns: 2fr 1fr; }
 .admin-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .admin-grid-4 { grid-template-columns: repeat(4, 1fr); }
 
@@ -540,9 +547,10 @@
 @media (max-width: 768px) {
   .admin-main { margin-left: 0 !important; }
   .admin-content { padding: 1rem; }
+  .admin-grid-main,
   .admin-grid-2,
   .admin-grid-3,
-  .admin-grid-4 { grid-template-columns: 1fr; }
+  .admin-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .admin-page-header { flex-direction: column; align-items: flex-start; }
   .admin-search { width: 100%; }
   .admin-filters { flex-direction: column; align-items: stretch; }

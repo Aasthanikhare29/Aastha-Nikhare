@@ -20,12 +20,18 @@ public class EducationController {
 
     @GetMapping("/education")
     public ResponseEntity<ApiResponse<List<Education>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(educationService.getAllEducations()));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.only(educationService.getAllEducations())));
     }
 
     @GetMapping("/education/{id}")
     public ResponseEntity<ApiResponse<Education>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(educationService.getEducationById(id)));
+        return ResponseEntity.ok(ApiResponse.success(PublicContent.require(educationService.getEducationById(id))));
+    }
+
+    /** Everything, including what visitors can't see. */
+    @GetMapping("/admin/education")
+    public ResponseEntity<ApiResponse<List<Education>>> getAllForAdmin() {
+        return ResponseEntity.ok(ApiResponse.success(educationService.getAllEducations()));
     }
 
     @PostMapping("/admin/education")

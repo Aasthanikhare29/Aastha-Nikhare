@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useInView } from "framer-motion";
+import { Terminal } from "../icons/GeometricIcons";
 import { usePublicData } from "../../hooks/usePublicData";
 import { publicProjectService, publicSkillService } from "../../admin/services/adminDataService";
 import { DOCK_TOOLS, getCategoryMeta, getTechKey, resolveTechMeta } from "../../data/techStack";
@@ -8,7 +9,8 @@ import styles from "./TechStackBuilder.module.css";
 
 function getSkills(grouped) {
   const seen = new Set(DOCK_TOOLS.map(getTechKey));
-  const entries = Object.entries(grouped || {}).map(([category, names]) => [
+  // Core skills first, AI tools last. Soft skills are left to the projects to show.
+  const entries = Object.entries(grouped || {}).filter(([category]) => category !== "Soft Skills").map(([category, names]) => [
     category,
     (names || []).filter((name) => {
       const key = getTechKey(name);
@@ -17,9 +19,9 @@ function getSkills(grouped) {
       return true;
     }),
   ]);
-  const tools = entries.find(([category]) => category === "AI & Tools");
-  if (tools) tools[1].unshift(...DOCK_TOOLS);
-  else entries.unshift(["AI & Tools", DOCK_TOOLS]);
+  const saved = entries.findIndex(([category]) => category === "AI & Tools");
+  const extra = saved < 0 ? [] : entries.splice(saved, 1)[0][1];
+  entries.push(["AI & Tools", [...DOCK_TOOLS, ...extra]]);
   return entries.flatMap(([category, names]) => names.map((name) => ({ name, category })));
 }
 
@@ -68,7 +70,7 @@ export default function TechStackBuilder() {
     <section ref={sectionRef} className={styles.section} id="tech-stack-builder" aria-labelledby="tech-stack-title">
       <div className="container">
         <div className={styles.header}>
-          <h2 id="tech-stack-title">Tech Stack</h2>
+          <h2 id="tech-stack-title"><Terminal size={48} /> Tech stack</h2>
           <p>
             Press a key to see where I’ve used it.
             <span className={styles.typingHint}> You can also type its first letter on your own keyboard.</span>

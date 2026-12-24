@@ -20,7 +20,7 @@ export default function JourneyProcess() {
   return (
     <section className={styles.section} aria-labelledby="journey-process-title">
       <div className="container">
-        <h2 className={styles.heading} id="journey-process-title">How I Turn Ideas Into Interfaces</h2>
+        <h2 className={styles.heading} id="journey-process-title">How I turn ideas into interfaces</h2>
         <div className={styles.timeline} style={{ "--accent": `var(--${color}-deep)`, "--tint": `var(--${color})` }}>
           <ol className={styles.steps} role="list" aria-label="Process stages">
             {processSteps.map((step, index) => {
@@ -45,7 +45,7 @@ export default function JourneyProcess() {
               <p>{active.description}</p>
             </div>
             <div className={styles.diagram} aria-hidden="true">
-              <span className={styles.plate}><ActiveIcon size="100%" strokeWidth={1} /></span>
+              <span className={styles.plate}><ActiveIcon key={active.id} size={64} greet /></span>
             </div>
           </div>
         </div>

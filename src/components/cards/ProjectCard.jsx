@@ -14,7 +14,7 @@ export default function ProjectCard({ project, compact = false }) {
   return (
     <article className={styles.card}>
       <Link
-        to={`/projects/${project.id}`}
+        to={`/projects/${project.slug || project.id}`}
         className={styles.cardLink}
         aria-label={`View case study for ${project.title}`}
       >
@@ -25,22 +25,25 @@ export default function ProjectCard({ project, compact = false }) {
             className={styles.image}
             loading="lazy"
           />
+        </div>
+        <div className={styles.content}>
           {label && (
             <span className={styles.category}>
               {project.category ? <GeometricFolder size={16} /> : <Calendar size={16} />}
               {label}
             </span>
           )}
-        </div>
-        <div className={styles.content}>
           <h3 className={styles.title}>{project.title}</h3>
           {!compact && (
             <p className={styles.desc}>{project.shortDescription || project.shortSummary || project.description}</p>
           )}
           <div className={styles.tags}>
-            {(compact ? technologies.slice(0, 3) : technologies).map((tech) => (
+            {technologies.slice(0, 3).map((tech) => (
               <Badge key={tech} variant="soft" color="lavender" size="small">{tech}</Badge>
             ))}
+            {technologies.length > 3 && (
+              <span className={styles.more} aria-label={`and ${technologies.length - 3} more`}>+{technologies.length - 3}</span>
+            )}
           </div>
         </div>
       </Link>

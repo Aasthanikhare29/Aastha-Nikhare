@@ -162,8 +162,55 @@
   cursor: pointer;
 }
 
-.themeSwitch:hover {
-  background: var(--surface-raised);
+.sky {
+  --day-progress: 0;
+  position: relative;
+  display: block;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(var(--sky-blue), var(--sky-horizon));
+  transition: --day-progress var(--sky-duration) linear;
+}
+
+.sky[data-theme-sky="light"] {
+  --day-progress: 1;
+}
+
+.sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.night {
+  color: var(--palette-white);
+  background: linear-gradient(var(--sky-midnight), var(--sky-twilight));
+  opacity: clamp(0, 1.25 - 1.5 * var(--day-progress), 1);
+}
+
+/* Both arcs share a timeline so a second click retraces the same path. */
+.moon {
+  --exit: min(1, var(--day-progress) * 1.55);
+  --fall: calc(var(--exit) * var(--exit));
+  color: var(--sky-moon);
+  filter: drop-shadow(0 0 3px currentColor);
+  transform: translate(calc(-55% * var(--fall)), calc(80% * var(--fall) * var(--fall)))
+    rotate(calc(-55deg * var(--fall)));
+}
+
+.sun {
+  --rise: min(1, (1 - var(--day-progress)) * 1.55);
+  --arc: calc(var(--rise) * var(--rise));
+  color: var(--sky-sun);
+  transform: translate(calc(55% * var(--arc)), calc(80% * var(--arc) * var(--arc)))
+    rotate(calc(90deg * var(--arc))) scale(calc(1 + .06 * sin(var(--arc) * 180deg)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky { transition: none; }
 }
 
 @media (width > 900px) {

@@ -6,12 +6,12 @@ import {
   Paintbrush, Palette, Pen, MousePointer, Smartphone, Layers,
   GitBranch, Terminal, Zap, MessageSquare, Brain, Sparkles,
 } from "../../components/icons/SiteIcons";
-import { skillService, addActivity } from "../services/adminDataService";
-import { skillApi } from "../../services/api";
-import { useApiData } from "../hooks/useApiData";
+import { skillService, fillForm, moveId } from "../services/adminContent";
+import { useAdminList } from "../hooks/useAdminList";
+import AdminLoader from "../components/AdminLoader";
+import LoadError from "../components/LoadError";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmationModal from "../components/ConfirmationModal";
-import { useToast } from "../context/ToastContext";
 
 const CATEGORIES = ["Frontend", "UI/UX", "Tools", "Soft Skills"];
 const ICON_MAP = {
@@ -23,12 +23,11 @@ const COMMON_ICONS = ["Code", "Layout", "Monitor", "Code2", "FileJson", "Paintbr
 
 const emptyForm = {
   name: "", category: "Frontend", proficiency: 80, icon: "Code",
-  order: 1, featured: false, visible: true,
+  order: "", featured: false, visible: true,
 };
 
 export default function AdminSkills() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,7 +36,7 @@ export default function AdminSkills() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [errors, setErrors] = useState({});
 
-  const { data: skills, setData: setSkills, loading } = useApiData(skillApi.getAll, skillService.getAll);
+  const { data: skills, loading, error, reload, save } = useAdminList(skillService);
 
   const grouped = useMemo(() => {
     let filtered = skills;
@@ -69,25 +68,18 @@ export default function AdminSkills() {
   const handleSave = async () => {
     if (!validate()) return;
     setSaving(true);
-    try {
-      if (editingId) {
-        skillService.update(editingId, form);
-        addToast("Skill updated", "success");
-        addActivity("Skill updated", `"${form.name}" was updated`);
-      } else {
-        const maxOrder = skills
-          .filter((s) => s.category === form.category)
-          .reduce((max, s) => Math.max(max, s.order || 0), 0);
-        skillService.add({ ...form, order: form.order || maxOrder + 1 });
-        addToast("Skill added", "success");
-        addActivity("Skill added", `"${form.name}" was added`);
-      }
-      setSkills(skillService.getAll());
-      closeModal();
-    } catch {
-      addToast("Failed to save skill", "error");
-    }
+    const saved = await save(
+      () => {
+        if (editingId) return skillService.update(editingId, form);
+        const last = Math.max(0, ...skills.filter((item) => item.category === form.category).map((item) => item.order || 0));
+        return skillService.add({ ...form, order: form.order || last + 1 });
+      },
+      editingId ? "Skill updated" : "Skill added",
+      [editingId ? "Skill updated" : "Skill added", `"${form.name}"`],
+    );
     setSaving(false);
+    // Keep the form open when saving fails, so nothing typed is lost.
+    if (saved) closeModal();
   };
 
   const closeModal = () => {
@@ -99,49 +91,33 @@ export default function AdminSkills() {
 
   const openEdit = (skill) => {
     setEditingId(skill.id);
-    setForm({ ...skill });
+    setForm(fillForm(emptyForm, skill));
     setModalOpen(true);
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    try {
-      skillService.delete(deleteTarget.id);
-      setSkills(skillService.getAll());
-      addToast("Skill deleted", "success");
-      addActivity("Skill deleted", `"${deleteTarget.name}" was deleted`);
-    } catch { addToast("Failed to delete skill", "error"); }
+    setSaving(true);
+    await save(() => skillService.delete(deleteTarget.id), "Skill deleted", ["Skill deleted", `"${deleteTarget.name}" was deleted`]);
+    setSaving(false);
     setDeleteTarget(null);
   };
 
-  const handleToggleVisibility = (skill) => {
-    skillService.toggleVisibility(skill.id);
-    setSkills(skillService.getAll());
-    addToast(skill.visible ? "Skill hidden" : "Skill shown", "success");
-  };
+  const handleToggleVisibility = (skill) => save(
+    () => skillService.toggle(skill, "visible"),
+    skill.visible ? "Skill hidden" : "Skill shown",
+    [`Skill ${skill.visible ? "hidden" : "shown"}`, `"${skill.name}"`],
+  );
 
-  const handleToggleFeatured = (skill) => {
-    skillService.toggleFeatured(skill.id);
-    setSkills(skillService.getAll());
-    addToast(skill.featured ? "Removed featured" : "Marked featured", "success");
-  };
+  const handleToggleFeatured = (skill) => save(
+    () => skillService.toggle(skill, "featured"),
+    skill.featured ? "Skill unfeatured" : "Skill featured",
+    [`Skill ${skill.featured ? "unfeatured" : "featured"}`, `"${skill.name}"`],
+  );
 
   const moveSkill = (skill, direction) => {
-    const cat = skill.category || "Frontend";
-    const catSkills = grouped[cat].filter((s) => s.visible !== undefined ? true : true);
-    const sorted = [...catSkills].sort((a, b) => (a.order || 0) - (b.order || 0));
-    const idx = sorted.findIndex((s) => s.id === skill.id);
-    if (idx === -1) return;
-    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= sorted.length) return;
-    const orders = skills.map((s) => {
-      if (s.id === sorted[idx].id) return { ...s, order: sorted[swapIdx].order };
-      if (s.id === sorted[swapIdx].id) return { ...s, order: sorted[idx].order };
-      return s;
-    });
-    const orderedIds = orders.sort((a, b) => (a.order || 0) - (b.order || 0)).map((s) => s.id);
-    skillService.reorder(orderedIds);
-    setSkills(skillService.getAll());
+    const ids = moveId(grouped[skill.category || "Frontend"].map((item) => item.id), skill.id, direction);
+    if (ids) save(() => skillService.saveOrder(ids), "Order saved");
   };
 
   const renderForm = () => (
@@ -217,6 +193,9 @@ export default function AdminSkills() {
       </div>
     </div>
   );
+
+  if (loading) return <AdminLoader />;
+  if (error) return <LoadError message={error} onRetry={reload} />;
 
   return (
     <div>

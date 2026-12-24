@@ -7,7 +7,6 @@ import ChallengeCategories from "../components/challenges/ChallengeCategories";
 import ChallengeCard from "../components/challenges/ChallengeCard";
 import EmptyState from "../components/challenges/EmptyState";
 import Pagination from "../components/challenges/Pagination";
-import Newsletter from "../components/challenges/Newsletter";
 import AnimatedSection from "../components/common/AnimatedSection";
 import styles from "./Challenges.module.css";
 
@@ -62,7 +61,7 @@ export default function Challenges() {
 
   return (
     <div className={styles.page}>
-      <h1 className="visually-hidden">Blog &amp; Writeups</h1>
+      <h1 className="visually-hidden">Blog &amp; writeups</h1>
 
       <FeaturedChallenge challenge={featured} />
 
@@ -106,8 +105,6 @@ export default function Challenges() {
           )}
         </div>
       </section>
-
-      <Newsletter />
     </div>
   );
 }

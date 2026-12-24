@@ -57,6 +57,7 @@ public class ExperienceServiceImpl implements ExperienceService {
             exp.setSkills(skills);
         }
 
+        exp.mergeExtra(request.extraFields());
         return experienceRepository.save(exp);
     }
 
@@ -71,6 +72,7 @@ public class ExperienceServiceImpl implements ExperienceService {
         if (request.getStartDate() != null) exp.setStartDate(request.getStartDate());
         if (request.getEndDate() != null) exp.setEndDate(request.getEndDate());
         if (request.getCurrent() != null) exp.setCurrent(request.getCurrent());
+        if (Boolean.TRUE.equals(request.getCurrent())) exp.setEndDate(null);
         if (request.getCompanyLogo() != null) exp.setCompanyLogo(request.getCompanyLogo());
         if (request.getCompanyUrl() != null) exp.setCompanyUrl(request.getCompanyUrl());
         if (request.getSortOrder() != null) exp.setSortOrder(request.getSortOrder());
@@ -87,6 +89,7 @@ public class ExperienceServiceImpl implements ExperienceService {
             exp.getSkills().addAll(skills);
         }
 
+        exp.mergeExtra(request.extraFields());
         return experienceRepository.save(exp);
     }
 

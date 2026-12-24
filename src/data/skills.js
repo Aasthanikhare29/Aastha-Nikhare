@@ -1,10 +1,10 @@
 export const frontendSkills = [
-  "HTML5",
-  "CSS3",
-  "JavaScript",
   "React",
   "Next.js",
+  "JavaScript",
   "Tailwind CSS",
+  "HTML5",
+  "CSS3",
 ];
 
 export const designSkills = [

@@ -18,6 +18,6 @@ public class StoredFile {
     @Id
     private String path;
 
-    @Column(nullable = false, length = 5_000_000)
+    @Column(nullable = false, columnDefinition = "bytea")
     private byte[] data;
 }

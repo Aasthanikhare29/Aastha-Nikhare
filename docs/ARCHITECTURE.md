@@ -1,11 +1,11 @@
 # Architecture
 
-The project has two parts that deploy separately: a React single-page site and a Spring Boot API with a PostgreSQL database.
+The project has two parts that deploy together on Vercel: a React single-page site and a Spring Boot API with a PostgreSQL database.
 
 ```text
 Browser (React)  ->  /api (Spring Boot)  ->  PostgreSQL (Supabase)
-      |                      |
- localStorage          uploads folder
+      |
+ localStorage
 ```
 
 Supabase is used only as a PostgreSQL host. The site never connects to it directly.
@@ -77,7 +77,7 @@ There is no migration tool, so table changes have no history and no rollback.
 
 ## Known limits
 
-- **Uploads are stored on the server's disk** and need permanent storage.
+- **Uploads are stored in the database**, in `stored_files`, because a hosted server's disk is wiped on restart.
 - **Some profile fields aren't shown on the site yet:** years of experience, projects completed, hero heading, short intro, about image, the button link and second button, personal values, interests and achievements.
 - **Extra form fields are stored as JSON.** Fields without their own column go in `extra`, limited to the names each request class allows. They can't be searched or sorted in SQL.
 - **CI doesn't run the backend tests.** Run `mvn test` in `backend`.

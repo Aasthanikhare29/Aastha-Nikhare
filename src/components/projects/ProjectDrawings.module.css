@@ -1,0 +1,56 @@
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Shapes in front hide the lines behind them, as if drawn on the page. */
+.paper { fill: var(--canvas); }
+.screen { fill: var(--surface); }
+.ink { fill: var(--text); stroke: none; }
+.gold { fill: var(--accent-fill); }
+
+.drawing text { stroke: none; font-family: var(--font-mono); font-weight: 600; }
+.code { fill: var(--lavender-deep); text-anchor: middle; }
+.drops { fill: var(--color-info); font-size: 24px; }
+
+.monitor { max-width: 460px; }
+.plant { max-width: 400px; }
+.bulb { width: 104px; }
+.desk { max-width: 280px; }
+
+.tint { fill: var(--surface-raised); }
+.ring { stroke-width: 3; }
+.steam { stroke: var(--lavender-deep); }
+.lines { stroke: var(--lavender-deep); stroke-width: 3; }
+.lines [data-tone="blue"] { stroke: var(--color-info); }
+.lines [data-tone="gold"] { stroke: var(--accent); }
+.lines [data-tone="green"] { stroke: var(--color-success); }
+
+/* ── Rule ── */
+
+.rule {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  color: var(--lavender-deep);
+}
+
+.rule::before,
+.rule::after { content: ""; height: 1px; background: var(--light-muted); }
+.rule[data-tone="blue"] { color: var(--color-info); }
+.rule[data-tone="gold"] { color: var(--accent); }
+
+.rule svg {
+  width: 76px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

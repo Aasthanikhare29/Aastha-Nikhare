@@ -1,0 +1,100 @@
+/* ── Two diamonds ── */
+
+.diamonds {
+  display: grid;
+  grid-template-columns: auto minmax(0, 300px) minmax(0, 300px) auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: var(--space-2xl);
+}
+
+.diamonds span { padding-inline: var(--space-sm); color: var(--accent); font: 600 1.25rem/1.4 var(--font-mono); }
+
+.diamonds svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dashes { stroke-dasharray: 9 7; }
+.diamonds text { fill: var(--text); stroke: none; font: 500 16px var(--font-mono); text-anchor: middle; }
+
+/* ── One step at a time ── */
+
+.steps { position: relative; margin-top: var(--space-xl); padding-top: 72px; }
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  list-style: none;
+}
+
+.steps li { position: relative; padding-inline: 10px; text-align: center; }
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto var(--space-md);
+  background: var(--surface-raised);
+  border-radius: 50%;
+}
+
+/* Arrow to the next step: a line, then its head. */
+.steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 41px;
+  left: calc(50% + 52px);
+  width: calc(100% - 104px);
+  height: 2px;
+  background: var(--text);
+}
+
+.steps li:not(:last-child)::after,
+.loop::before {
+  content: "";
+  position: absolute;
+  top: 37px;
+  right: calc(-50% + 52px);
+  width: 10px;
+  height: 10px;
+  border: solid var(--text);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+
+/* From the last step back to the third, because improving starts another round. */
+.loop {
+  position: absolute;
+  top: 12px;
+  left: calc(100% / var(--steps) * 2.5);
+  right: calc(100% / var(--steps) / 2);
+  height: 50px;
+  border: 2px solid var(--text);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.loop::before { top: auto; right: auto; bottom: 0; left: -6px; rotate: 135deg; }
+
+.steps h3 { font-size: 1rem; line-height: 1.4; }
+.steps p { margin-top: var(--space-sm); color: var(--muted); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+
+@container project (max-width: 760px) {
+  .diamonds { grid-template-columns: minmax(0, 300px); justify-items: center; gap: var(--space-sm); }
+  .loop { display: none; }
+  .steps { padding-top: 0; }
+  .steps ol { grid-template-columns: minmax(0, 1fr); }
+  .steps li { min-height: 120px; padding: 0 0 var(--space-xl) 88px; text-align: left; }
+  .steps li:last-child { min-height: 0; padding-bottom: 0; }
+  .circle { position: absolute; top: 0; left: 0; width: 64px; height: 64px; }
+  .steps li:not(:last-child)::before { top: 72px; bottom: 10px; left: 31px; width: 2px; height: auto; }
+  .steps li:not(:last-child)::after { top: auto; right: auto; bottom: 10px; left: 27px; rotate: 135deg; }
+}

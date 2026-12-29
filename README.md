@@ -82,7 +82,7 @@ Sign in at `/admin/login` on the address Vite printed, such as `http://localhost
 | `npm run test:watch` | Runs the tests as you edit |
 | `npm run lint` | Checks for raw colors, then runs Oxlint |
 
-GitHub Actions runs lint, tests and a build on every push and pull request. Run the backend tests with `mvn test` in `backend`. They use a temporary in-memory database. CI doesn't run them yet.
+GitHub Actions runs lint, tests and a build on every push and pull request. Run the backend tests with `mvn test` in `backend`. They use a temporary in-memory database. CI runs them too, and checks that the container builds.
 
 ## Project structure
 
@@ -102,14 +102,17 @@ scripts/        Project checks
 
 ## Deploy
 
-**Frontend, on Vercel:** import the repository, use the Vite preset and set `VITE_API_BASE_URL` to the deployed API address, including `/api`. Redeploy after changing it, because it is read at build time. [vercel.json](vercel.json) sends every path to the app so that page links work.
+The site and the backend deploy together, as one Vercel project. [vercel.json](vercel.json) sends `/api` and `/uploads` to the backend and everything else to the site. The backend runs from [backend/Dockerfile](backend/Dockerfile), near the database in Tokyo.
 
-**Backend, on any Java host:**
+1. In Vercel, open the project's **Settings > Environment Variables** and add `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD` and `APP_JWT_SECRET`. Use the values from your own `.env`.
+2. If `VITE_API_BASE_URL` is set there, delete it. [.env.production](.env.production) already points to `/api`.
+3. Push a branch to get a test version. Merge to `main` to update the live site.
 
-1. Build with `mvn clean package` in `backend`, then run the JAR from `target`.
-2. Set the four backend variables and your own admin login.
-3. The API accepts requests from localhost and any `vercel.app` address. For your own domain, set `APP_CORS_ALLOWED_ORIGIN_PATTERNS` to a comma-separated list of allowed addresses.
-4. Uploads are saved in an `uploads` folder on the server. Use a host with permanent storage, or they will be lost on redeploy.
+The backend sleeps after five quiet minutes, so the next request takes longer. Until it answers, the site shows its bundled content.
+
+The hosted backend never changes the database tables. Run it locally once after changing an entity, and turn on row level security for any new table.
+
+To host the backend elsewhere, build the same Dockerfile, set `VITE_API_BASE_URL` to its address, including `/api`, and set `APP_CORS_ALLOWED_ORIGIN_PATTERNS` to the site's address.
 
 ## More documentation
 

@@ -8,10 +8,10 @@ export default function ChallengeSearch({ value, onChange }) {
       <input
         type="text"
         className={styles.input}
-        placeholder="Search challenges by title, description, or tags..."
+        placeholder="Search posts by title, description or tag"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-label="Search challenges"
+        aria-label="Search posts"
       />
       {value && (
         <button

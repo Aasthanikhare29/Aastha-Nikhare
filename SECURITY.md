@@ -27,4 +27,4 @@ Only the latest version on `main` is maintained.
 - Admin passwords are stored as BCrypt hashes.
 - Logging in returns a JWT that lasts 24 hours. The browser keeps it in `localStorage`, so preventing script injection matters.
 - Every `/api/admin` endpoint requires that token. Every account is an admin; there are no other roles.
-- Uploads are limited to 10MB and an approved list of file extensions. They are saved under random names, and anyone with the link can open them.
+- Uploads are limited to 4MB and an approved list of file extensions. They are saved under random names, and anyone with the link can open them.

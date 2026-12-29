@@ -1,0 +1,46 @@
+.art {
+  --wash: var(--surface-raised);
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 16px 16px, var(--wash);
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art[data-tone="gold"] { --wash: var(--color-warning-light); }
+.art[data-tone="blue"] { --wash: var(--color-info-light); }
+.art[data-tone="green"] { --wash: var(--color-success-light); }
+
+.paper { fill: var(--surface); }
+.tint { fill: var(--surface-raised); }
+.gold { fill: var(--palette-art-gold); }
+.blue { fill: var(--palette-art-blue); }
+.green { fill: var(--palette-art-green); }
+.red { fill: var(--palette-art-rose); }
+.lavender { fill: var(--palette-art-lavender); }
+
+/* Marks and letters on a filled shape are always dark, in both themes. */
+.art text { fill: var(--text); stroke: none; font-family: var(--font-mono); font-weight: 700; text-anchor: middle; }
+
+.dots { stroke-width: 3.5; }
+.dashed { stroke-dasharray: 5 6; }
+.faint { opacity: .4; stroke-width: 8; stroke: var(--light-muted); }
+.goldLine { stroke: var(--accent); stroke-width: 3; }
+.steam { stroke: var(--light-muted); stroke-width: 2.6; }
+
+.rows { stroke: var(--light-muted); stroke-width: 5; }
+.rows [data-tone="gold"] { stroke: var(--accent); }
+.rows [data-tone="blue"] { stroke: var(--color-info); }
+.rows [data-tone="green"] { stroke: var(--color-success); }
+.rows [data-tone="ink"] { stroke: var(--palette-icon-ink); }
+.rows [data-tone="cream"] { stroke: var(--palette-white); }
+
+/* The two halves of one phone, the same in either theme. */
+.light { fill: var(--palette-white); }
+.dark { fill: var(--palette-icon-ink); }
+.moon { fill: var(--palette-art-lavender); }
+.onLight { stroke: var(--palette-icon-ink); }

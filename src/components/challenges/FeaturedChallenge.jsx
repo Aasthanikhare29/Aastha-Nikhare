@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Clock, ArrowRight, Zap, Trophy } from "../icons/GeometricIcons";
+import { Clock, ArrowRight, Trophy } from "../icons/GeometricIcons";
+import { formatPostDate } from "../../utils/formatPostDate";
+import PostArt from "./PostArt";
 import styles from "./FeaturedChallenge.module.css";
 
 const difficultyColors = {
@@ -12,12 +14,8 @@ const difficultyColors = {
 export default function FeaturedChallenge({ challenge }) {
   if (!challenge) return null;
 
-  const diff = difficultyColors[challenge.difficulty] || difficultyColors.Medium;
-  const formattedDate = new Date(challenge.date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const diff = difficultyColors[challenge.difficulty];
+  const date = challenge.period || formatPostDate(challenge.date);
 
   return (
     <section className={styles.section}>
@@ -42,30 +40,25 @@ export default function FeaturedChallenge({ challenge }) {
         >
           <Link to={`/blog/${challenge.slug}`} className={styles.link}>
             <div className={styles.imageWrap}>
-              {challenge.coverImage && (
+              {challenge.coverImage ? (
                 <img
                   src={challenge.coverImage}
                   alt={challenge.title}
                   className={styles.image}
                 />
-              )}
+              ) : <PostArt post={challenge} className={styles.image} />}
               <div className={styles.imageOverlay} />
             </div>
             <div className={styles.content}>
               <div className={styles.badges}>
-                <span
-                  className={styles.difficulty}
-                  style={{ background: diff.bg, color: diff.color }}
-                >
-                  {challenge.difficulty}
-                </span>
+                {diff && (
+                  <span className={styles.difficulty} style={{ background: diff.bg, color: diff.color }}>
+                    {challenge.difficulty}
+                  </span>
+                )}
                 <span className={styles.readingTime}>
                   <Clock size={12} />
                   {challenge.timeLimit}
-                </span>
-                <span className={styles.points}>
-                  <Zap size={12} />
-                  {challenge.points} pts
                 </span>
               </div>
               <h2 className={styles.title}>{challenge.title}</h2>
@@ -82,11 +75,11 @@ export default function FeaturedChallenge({ challenge }) {
                   )}
                   <div className={styles.authorInfo}>
                     <span className={styles.authorName}>{challenge.author}</span>
-                    <span className={styles.date}>{formattedDate}</span>
+                    <span className={styles.date}>{date}</span>
                   </div>
                 </div>
                 <span className={styles.readMore}>
-                  Solve Now <ArrowRight size={16} />
+                  {diff ? "Solve now" : "Read post"} <ArrowRight size={16} />
                 </span>
               </div>
             </div>

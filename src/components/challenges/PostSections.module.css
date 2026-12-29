@@ -1,0 +1,116 @@
+.heading {
+  font-size: var(--section-title);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  scroll-margin-top: calc(var(--nav-height) + var(--space-lg));
+}
+
+.heading span { color: var(--lavender-deep); }
+
+/* ── Normal text ── */
+
+.text { width: 100%; max-width: 760px; margin-inline: auto; }
+.text .heading { margin-bottom: var(--space-lg); }
+
+/* ── Two short sections, side by side ── */
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2xl) var(--space-xl);
+}
+
+.pair > section { display: flex; flex-direction: column; gap: var(--space-lg); }
+
+.pair .body {
+  flex: 1;
+  padding: var(--space-lg);
+  border: 1.5px dashed var(--accent);
+  border-radius: var(--radius-xl);
+}
+
+/* ── Numbered steps on a winding path ── */
+
+.path .heading { text-align: center; }
+
+.path ol {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  margin-top: var(--space-2xl);
+  list-style: none;
+}
+
+.path li {
+  position: relative;
+  padding-inline: var(--space-sm);
+  text-align: center;
+}
+
+.path li:nth-child(even) { padding-top: 88px; }
+
+/* Dotted arcs from each step to the next: over the top going down, and back up again. */
+.path li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 32px;
+  left: calc(50% + 42px);
+  width: calc(100% - 52px);
+  height: 46px;
+  border: 2px dotted var(--light-muted);
+  border-width: 2px 2px 0 0;
+  border-radius: 0 100% 0 0;
+}
+
+.path li:nth-child(even):not(:last-child)::after {
+  left: calc(50% + 10px);
+  border-width: 2px 0 0 2px;
+  border-radius: 100% 0 0;
+}
+
+.node {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto var(--space-md);
+  background: var(--tint);
+  border-radius: 50%;
+  color: var(--ink);
+  font: 600 1.375rem/1 var(--font-mono);
+}
+
+.path li:nth-child(5n + 1) { --tint: var(--surface-raised); --ink: var(--lavender-deep); }
+.path li:nth-child(5n + 2) { --tint: var(--color-warning-light); --ink: var(--color-warning); }
+.path li:nth-child(5n + 3) { --tint: var(--color-info-light); --ink: var(--color-info); }
+.path li:nth-child(5n + 4) { --tint: var(--color-success-light); --ink: var(--color-success); }
+.path li:nth-child(5n) { --tint: var(--color-error-light); --ink: var(--color-error); }
+
+.path h3 { font-size: 1rem; line-height: 1.4; overflow-wrap: break-word; }
+.path p { margin-top: var(--space-xs); color: var(--muted); font-size: .9375rem; line-height: 1.5; text-wrap: balance; }
+
+@container post (max-width: 720px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .path .heading { text-align: left; }
+  .path ol { grid-template-columns: minmax(0, 1fr); margin-top: var(--space-xl); }
+
+  .path li,
+  .path li:nth-child(even) {
+    min-height: 104px;
+    padding: 0 0 var(--space-lg) 72px;
+    text-align: left;
+  }
+
+  .path li:not(:last-child)::after,
+  .path li:nth-child(even):not(:last-child)::after {
+    top: 54px;
+    bottom: 6px;
+    left: 23px;
+    width: 0;
+    height: auto;
+    border-width: 0 0 0 2px;
+    border-radius: 0;
+  }
+
+  .node { position: absolute; top: 0; left: 0; width: 48px; height: 48px; font-size: 1.125rem; }
+}

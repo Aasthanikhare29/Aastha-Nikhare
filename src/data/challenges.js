@@ -2,6 +2,7 @@ const challenges = [
   {
     id: 1,
     slug: "build-a-debounce-function",
+    art: "debounce",
     title: "Build a Debounce Function",
     subtitle: "Implement a debounce utility from scratch",
     excerpt:
@@ -72,6 +73,7 @@ input.addEventListener('input', (e) => {
   {
     id: 2,
     slug: "react-paginated-list",
+    art: "list",
     title: "React Paginated List",
     subtitle: "Build a paginated data list with infinite scroll",
     excerpt:
@@ -144,6 +146,7 @@ Build a paginated list component that fetches data from an API and supports infi
   {
     id: 3,
     slug: "css-only-accordion",
+    art: "accordion",
     title: "CSS-Only Accordion",
     subtitle: "Build an accordion with zero JavaScript",
     excerpt:
@@ -218,6 +221,7 @@ Build an expandable accordion component using only HTML and CSS. The accordion s
   {
     id: 4,
     slug: "implement-promise-all",
+    art: "promise",
     title: "Implement Promise.all",
     subtitle: "Recreate the native Promise.all from scratch",
     excerpt:
@@ -290,6 +294,7 @@ const [user, posts, comments] = await myPromiseAll(promises);
   {
     id: 5,
     slug: "accessible-modal-dialog",
+    art: "modal",
     title: "Accessible Modal Dialog",
     subtitle: "Build a fully accessible modal with focus trapping",
     excerpt:
@@ -366,6 +371,7 @@ Build an accessible modal dialog component that works for all users, including t
   {
     id: 6,
     slug: "virtual-scroll-list",
+    art: "scroll",
     title: "Virtual Scroll List",
     subtitle: "Render 100k items without breaking the browser",
     excerpt:

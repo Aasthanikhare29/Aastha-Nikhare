@@ -143,7 +143,7 @@ Motion should explain a change or reward curiosity. It should never make someone
 
 - **Small changes:** `--transition-fast` (0.2s) or `--transition` (0.35s).
 - **Sections:** wrap them in `AnimatedSection`, which plays a short fade and rise once.
-- **Signature moments:** the button highlight, the footer letters drawing in, and the sky that spreads out from the theme switch. Keep these special by not adding many more.
+- **Signature moments:** the button highlight, the footer letters drawing in, and the theme change, which rewrites the page line by line behind a gold cursor. Keep these special by not adding many more.
 - **Reduced motion:** always respect it. CSS animations are already shortened globally, but animations written in JavaScript must check `useReducedMotion`.
 
 ## Voice

@@ -8,6 +8,46 @@ import darkLogo from "../../assets/images/an-dark.png";
 import { workspaceFiles } from "./workspaceFiles";
 import styles from "./Navbar.module.css";
 
+const LINES = 14;
+const CARET = 14;
+// Just past the far edge, so the cursor color never shows around the page.
+const EDGE = "calc(100% + 2px)";
+
+/** Where the change has got to: `line` lines are done, and the next is done up to `x`. */
+function changeFrames() {
+  const incoming = [];
+  const outgoing = [];
+  const add = (line, x, offset) => {
+    const top = `${(line / LINES) * 100}%`;
+    const bottom = `${((line + 1) / LINES) * 100}%`;
+    // The gap between the two shapes is the cursor. The old page runs 1px under the new one to hide the seam.
+    const under = (y) => `calc(${y} - 1px)`;
+    const after = `calc(${x} + ${CARET}px)`;
+    incoming.push({ offset, clipPath: `polygon(-2px -2px, ${EDGE} -2px, ${EDGE} ${top}, ${x} ${top}, ${x} ${bottom}, -2px ${bottom})` });
+    outgoing.push({ offset, clipPath: `polygon(${after} ${under(top)}, ${EDGE} ${under(top)}, ${EDGE} ${EDGE}, -2px ${EDGE}, -2px ${under(bottom)}, ${after} ${under(bottom)})` });
+  };
+  for (let line = 0; line < LINES; line++) {
+    add(line, "0%", line / LINES);
+    add(line, "100%", (line + 1) / LINES);
+  }
+  return { incoming, outgoing };
+}
+
+/** Rewrites the page in its new colors line by line, the way a selection moves through text. */
+function playChange(root) {
+  const { incoming, outgoing } = changeFrames();
+  const duration = parseFloat(getComputedStyle(root).getPropertyValue("--theme-duration"));
+  const play = (frames, layer) => root.animate(frames, {
+    duration, fill: "both", pseudoElement: `::view-transition-${layer}(root)`,
+  });
+  return [play(incoming, "new"), play(outgoing, "old")];
+}
+
+// Pixel icons on a 9 by 9 grid. Each run is x, y, width.
+const pixels = (runs) => runs.map(([x, y, width]) => `M${x} ${y}h${width}v1h-${width}z`).join("");
+const MOON = pixels([[3, 0, 2], [2, 1, 2], [1, 2, 3], [1, 3, 3], [1, 4, 3], [1, 5, 4], [7, 5, 1], [2, 6, 6], [3, 7, 4]]);
+const SUN = pixels([[4, 0, 1], [1, 1, 1], [7, 1, 1], [3, 2, 3], [2, 3, 5], [0, 4, 1], [2, 4, 5], [8, 4, 1], [2, 5, 5], [3, 6, 3], [1, 7, 1], [7, 7, 1], [4, 8, 1]]);
+
 function ThemeSwitch() {
   const root = document.documentElement;
   const [theme, setTheme] = useState(() => root.dataset.theme || "dark");
@@ -25,28 +65,22 @@ function ThemeSwitch() {
   }, [root]);
 
   useLayoutEffect(() => {
-    // During a rewind the live page must keep the incoming colors until the mask closes.
+    // During a rewind the live page must keep the incoming colors until the change is undone.
     if (swipe.current?.rewinding) return;
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).getPropertyValue("--canvas").trim();
   }, [root, theme]);
 
-  function toggle(event) {
+  function toggle() {
     root.dataset.themeSaved = "true";
     const running = swipe.current;
     const animate = document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (animate && running?.mask?.playState === "running") {
+    if (animate && running?.layers?.[0].playState === "running") {
       running.rewinding = !running.rewinding;
-      running.mask.reverse();
+      running.layers.forEach((layer) => layer.reverse());
       setTheme(next);
     } else if (animate) {
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      root.style.setProperty("--reveal-origin", x + "px " + y + "px");
-      root.style.setProperty("--reveal-radius", Math.ceil(radius) + "px");
       root.dataset.themeSwipe = next;
       const current = { rewinding: false };
       swipe.current = current;
@@ -54,8 +88,8 @@ function ThemeSwitch() {
         flushSync(() => setTheme(next));
       });
       transition.ready.then(() => {
-        current.mask = document.getAnimations().find(a => a.animationName === "theme-reveal");
-        current.mask?.finished.then(() => {
+        current.layers = playChange(root);
+        current.layers[0].finished.then(() => {
           if (current.rewinding && swipe.current === current) {
             root.dataset.theme = theme;
             const meta = document.querySelector('meta[name="theme-color"]');
@@ -81,21 +115,10 @@ function ThemeSwitch() {
   return (
     <button type="button" className={styles.themeSwitch} onClick={toggle}
       aria-label={`Switch to ${next} mode`}>
-      <span data-theme-sky={theme} className={styles.sky} aria-hidden="true">
-        <svg viewBox="0 0 44 44" className={styles.night}>
-          <path fill="currentColor" d="M10 9l.7 2.3L13 12l-2.3.7L10 15l-.7-2.3L7 12l2.3-.7ZM33 16l.6 2 2 .6-2 .6-.6 2-.6-2-2-.6 2-.6Z" />
-          <circle cx="12" cy="32" r=".7" fill="currentColor" />
-          <circle cx="28" cy="7" r=".7" fill="currentColor" />
-          <circle cx="37" cy="28" r=".6" fill="currentColor" />
-        </svg>
-        <svg viewBox="0 0 44 44" className={styles.moon}>
-          <path fill="currentColor" d="M25 12a10.5 10.5 0 1 0 7 15A10 10 0 0 1 25 12Z" />
-        </svg>
-        <svg viewBox="0 0 44 44" className={styles.sun} stroke="currentColor"
-          strokeWidth="2.5" strokeLinecap="round" fill="none">
-          <circle cx="22" cy="22" r="5.5" />
-          <path d="M22 9v3m0 20v3M9 22h3m20 0h3M13 13l2 2m14 14 2 2M13 31l2-2m14-14 2-2" />
-        </svg>
+      <span data-theme-switch={theme} className={styles.track} aria-hidden="true">
+        <span className={styles.block} />
+        <svg viewBox="0 0 9 9"><path d={MOON} /></svg>
+        <svg viewBox="0 0 9 9"><path d={SUN} /></svg>
       </span>
     </button>
   );

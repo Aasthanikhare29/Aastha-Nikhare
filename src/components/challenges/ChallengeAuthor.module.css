@@ -1,39 +1,30 @@
-.card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-lg);
-  padding: var(--space-lg);
+.author {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xl);
+  padding: var(--space-xl);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
 }
 
-.avatar {
-  flex: none;
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-}
+.portrait { width: 100%; aspect-ratio: 1; border-radius: var(--radius-lg); }
 
-.name { font-size: 1.0625rem; line-height: 1.4; }
-
-.role {
-  color: var(--light-muted);
-  font: .8125rem/1.6 var(--font-mono);
-}
+.author h2 { font-size: clamp(1.25rem, 2.4cqi, 1.5rem); }
 
 .bio {
-  max-width: 52ch;
+  max-width: 60ch;
   margin-top: var(--space-sm);
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-lg);
-  margin-top: var(--space-sm);
+  margin-top: var(--space-xs);
   font: .875rem var(--font-mono);
 }
 
@@ -46,6 +37,17 @@
 
 .links a:hover { text-decoration: underline; }
 
-@media (max-width: 480px) {
-  .card { flex-direction: column; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
+
+.tags li {
+  padding: 4px 10px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-lg);
+  color: var(--lavender-deep);
+  font: .8125rem/1.5 var(--font-mono);
+}
+
+@container post (max-width: 720px) {
+  .author { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding: var(--space-lg); }
+  .portrait { width: 104px; }
 }

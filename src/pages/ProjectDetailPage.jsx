@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, FiGithub, Code, Monitor, Search } from "../components/icons/GeometricIcons";
+import { ArrowLeft, ArrowUpRight, FiGithub, Code, Search } from "../components/icons/GeometricIcons";
 import AnimatedSection from "../components/common/AnimatedSection";
 import FileNav from "../components/common/FileNav";
 import TagButton from "../components/ui/TagButton";
+import { publicBlogService } from "../services/publicBlogService";
 import { publicProjectService } from "../admin/services/adminDataService";
 import { resolveTechMeta } from "../data/techStack";
 import { usePublicData } from "../hooks/usePublicData";
-import code from "../components/sections/Hero.module.css";
+import DesignProcess from "../components/projects/DesignProcess";
+import { BulbDrawing, DeskDrawing, MonitorDrawing, PlantDrawing, Scribble } from "../components/projects/ProjectDrawings";
 import styles from "./ProjectDetailPage.module.css";
 
 const realUrl = (url) => (url && url !== "#" ? url : null);
@@ -15,41 +17,44 @@ const shortUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/,
 const asList = (value) => (Array.isArray(value) ? value : value ? [value] : []);
 const fileName = (path) => decodeURIComponent(path.split(/[?#]/)[0].split("/").pop());
 
-/** The project's facts, written as the object they would be in code. */
-function ProjectFacts({ project }) {
-  const facts = {
-    category: project.category,
-    role: project.role,
-    year: project.year || project.startDate?.slice(0, 4),
-    duration: project.duration,
-    team: project.team,
-    pullRequests: project.pullRequests,
-    status: realUrl(project.liveUrl) ? "live" : undefined,
-  };
-  const text = (value) => <span className={code.string}>{JSON.stringify(String(value))}</span>;
-  const technologies = project.technologies || [];
+/** When it was made: the first and last dates of its timeline, or whatever dates it has. */
+function toDates({ timeline, startDate, year }) {
+  const dates = asList(timeline).map(({ date }) => date).filter(Boolean);
+  if (dates.length) return [...new Set([dates[0], dates.at(-1)])].join(" to ");
+  return year || startDate?.slice(0, 4);
+}
 
-  const lines = [
-    <><span className={code.keyword}>const</span> project = {"{"}</>,
-    ...Object.entries(facts).filter(([, value]) => value)
-      .map(([key, value]) => <>{"  "}{key}: {text(value)},</>),
-    ...(technologies.length ? [
-      <>{"  "}builtWith: [</>,
-      ...technologies.map(name => <>{"    "}{text(name)},</>),
-      <>{"  "}],</>,
-    ] : []),
-    <>{"};"}</>,
-  ];
+/** When it was made, who made it and what with. A column with nothing to say is left out. */
+function ProjectFacts({ project }) {
+  const technologies = asList(project.technologies);
+  const columns = [
+    { title: "Timeline", lines: [toDates(project), project.duration] },
+    {
+      title: project.role ? "Role" : "Team",
+      lines: [project.role, project.team, project.pullRequests && `${project.pullRequests} pull requests`],
+    },
+  ].map(({ title, lines }) => ({ title, lines: lines.filter(Boolean) })).filter(({ lines }) => lines.length);
+
+  if (!columns.length && !technologies.length) return null;
 
   return (
-    <div className={styles.facts} role="group" aria-label="Project details">
-      <div className={code.editorBar}><span>project.js</span></div>
-      <pre className={code.code}>
-        {lines.map((line, i) => (
-          <span key={i} className={code.codeLine}><code>{line}</code></span>
+    <>
+      <Scribble />
+      <div className={styles.facts}>
+        {columns.map(({ title, lines }) => (
+          <section key={title}>
+            <h2><mark>{title}</mark></h2>
+            {lines.map((line) => <p key={line}>{line}</p>)}
+          </section>
         ))}
-      </pre>
-    </div>
+        {technologies.length > 0 && (
+          <section>
+            <h2><mark>Tools</mark></h2>
+            <Tools names={technologies} />
+          </section>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -83,14 +88,12 @@ function Preview({ title, images, url }) {
   );
 }
 
-function Row({ title, children }) {
+function Block({ title, wide, children }) {
   return (
-    <AnimatedSection>
-      <section className={styles.row}>
-        <h2>{title}</h2>
-        <div>{children}</div>
-      </section>
-    </AnimatedSection>
+    <section className={styles.block} data-wide={wide || undefined}>
+      <h2><mark>{title}</mark></h2>
+      {children}
+    </section>
   );
 }
 
@@ -99,9 +102,9 @@ function Fixes({ items }) {
   return (
     <ul className={styles.fixes}>
       {items.map(({ problem, fix }) => (
-        <li key={problem}>
-          <p className={styles.problem}><span className={styles.sign}>Problem</span>{problem}</p>
-          <p className={styles.fix}><span className={styles.sign}>Fix</span>{fix}</p>
+        <li key={problem || fix}>
+          {problem && <p className={styles.problem}><span className={styles.sign}>Problem</span>{problem}</p>}
+          {fix && <p className={styles.fix}><span className={styles.sign}>Fix</span>{fix}</p>}
         </li>
       ))}
     </ul>
@@ -134,10 +137,27 @@ function NumberedList({ items }) {
   return <ol className={styles.numbered}>{items.map(item => <li key={item}>{item}</li>)}</ol>;
 }
 
+function Posts({ posts }) {
+  return (
+    <ul className={styles.posts}>
+      {posts.map(({ slug, title, excerpt, timeLimit }) => (
+        <li key={slug}>
+          <Link to={`/blog/${slug}`}>
+            <h3>{title}</h3>
+            <p>{excerpt}</p>
+            <span>{timeLimit}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function ProjectDetailPage() {
   const { id } = useParams();
   const project = usePublicData(() => publicProjectService.getById(id), [id]);
   const projects = usePublicData(() => publicProjectService.getAll());
+  const posts = usePublicData(() => publicBlogService.getByProject(id), [id]);
 
   useEffect(() => {
     if (project) document.title = `${project.title} | Aastha Nikhare`;
@@ -163,10 +183,15 @@ export default function ProjectDetailPage() {
   const responsibilities = asList(project.responsibilities);
   const features = asList(project.features);
   const highlights = asList(project.highlights);
-  const solved = asList(project.solved);
+  const solved = [
+    ...(problem || solution ? [{ problem, fix: solution }] : []),
+    ...asList(project.solved),
+  ];
   const timeline = asList(project.timeline);
-  const technologies = asList(project.technologies);
   const images = [...new Set([project.coverImage || project.image, ...asList(project.galleryImages)].filter(Boolean))];
+
+  const words = (project.category || "Case study").split(/\s+/);
+  const letters = Math.max(...words.map(({ length }) => length), 6);
 
   const index = projects.findIndex(item => item.id === project.id);
   const neighbor = (offset) => {
@@ -175,60 +200,74 @@ export default function ProjectDetailPage() {
   };
 
   return (
-    <article className={styles.page}>
-      <header className={`container ${styles.header}`}>
-        <div className={styles.intro}>
-          <Link to="/projects" className={styles.back}><ArrowLeft size={16} /> All projects</Link>
-          <h1>{project.title}</h1>
-          <p>{summary}</p>
-          {(liveUrl || githubUrl) && (
-            <div className={styles.actions}>
-              {liveUrl && (
-                <TagButton as="a" href={liveUrl} className={styles.action} target="_blank" rel="noopener noreferrer">
-                  Visit the site
-                </TagButton>
-              )}
-              {githubUrl && (
-                <TagButton as="a" tone={liveUrl ? "quiet" : "primary"} href={githubUrl}
-                  className={styles.action} target="_blank" rel="noopener noreferrer">
-                  {liveUrl && <FiGithub size={16} />} Read the code
-                </TagButton>
-              )}
-            </div>
-          )}
-        </div>
-        <ProjectFacts project={project} />
-      </header>
+    <article className={`container ${styles.article}`}>
+      <div className={styles.page}>
+        <Link to="/projects" className={styles.back}><ArrowLeft size={16} /> All projects</Link>
 
-      {images.length > 0 && (
-        <div className="container">
+        <header className={styles.hero}>
+          <div className={styles.intro}>
+            <MonitorDrawing image={images[0]} title={project.title} />
+            <h1>{project.title}</h1>
+            <p>{summary}</p>
+            {(liveUrl || githubUrl) && (
+              <div className={styles.actions}>
+                {liveUrl && (
+                  <TagButton as="a" href={liveUrl} className={styles.action} target="_blank" rel="noopener noreferrer">
+                    Visit the site
+                  </TagButton>
+                )}
+                {githubUrl && (
+                  <TagButton as="a" tone={liveUrl ? "quiet" : "primary"} href={githubUrl}
+                    className={styles.action} target="_blank" rel="noopener noreferrer">
+                    {liveUrl && <FiGithub size={16} />} Read the code
+                  </TagButton>
+                )}
+              </div>
+            )}
+          </div>
+          <p className={styles.category} style={{ "--letters": letters }}>
+            {words.map((word, i) => <span key={i}>{word} </span>)}
+          </p>
+        </header>
+
+        {overview && overview !== summary && (
           <AnimatedSection>
-            <div className={styles.stage}>
-              <Monitor size={64} className="character-perch" greet />
-              <Preview key={project.id} title={project.title} images={images} url={liveUrl} />
-            </div>
+            <section className={styles.about}>
+              <div>
+                <h2>About {project.title}</h2>
+                <p>{overview}</p>
+                <BulbDrawing />
+              </div>
+              <PlantDrawing />
+            </section>
           </AnimatedSection>
-        </div>
-      )}
-
-      <div className={`container ${styles.rows}`}>
-        {overview && overview !== summary && <Row title="About the project"><p>{overview}</p></Row>}
-        {problem && <Row title="The problem"><p>{problem}</p></Row>}
-        {solution && <Row title="What I did about it"><p>{solution}</p></Row>}
-        {responsibilities.length > 0 && <Row title="What I did"><NumberedList items={responsibilities} /></Row>}
-        {solved.length > 0 && <Row title="Problems I solved"><Fixes items={solved} /></Row>}
-        {features.length > 0 && (
-          <Row title="What it does">
-            <ul className={styles.features}>{features.map(item => <li key={item}>{item}</li>)}</ul>
-          </Row>
         )}
-        {timeline.length > 0 && <Row title="How it grew"><Timeline entries={timeline} /></Row>}
-        {technologies.length > 0 && <Row title="Built with"><Tools names={technologies} /></Row>}
-        {highlights.length > 0 && <Row title="Highlights"><NumberedList items={highlights} /></Row>}
-      </div>
 
-      <div className="container">
-        <FileNav label="More projects" previous={neighbor(-1)} next={neighbor(1)} />
+        <ProjectFacts project={project} />
+
+        <Scribble tone="blue" />
+        <section className={styles.process}>
+          <h2><mark>Design process</mark></h2>
+          <p>How I turn ideas into interfaces.</p>
+          <DesignProcess />
+        </section>
+
+        <Scribble tone="gold" />
+        {images.length > 0 && <Preview key={project.id} title={project.title} images={images} url={liveUrl} />}
+
+        <div className={styles.blocks}>
+          {solved.length > 0 && <Block title="Problems I solved" wide><Fixes items={solved} /></Block>}
+          {responsibilities.length > 0 && <Block title="What I did"><NumberedList items={responsibilities} /></Block>}
+          {features.length > 0 && <Block title="What it does"><NumberedList items={features} /></Block>}
+          {highlights.length > 0 && <Block title="Highlights"><NumberedList items={highlights} /></Block>}
+          {timeline.length > 0 && <Block title="How it grew" wide><Timeline entries={timeline} /></Block>}
+          {posts.length > 0 && <Block title="What I wrote about it" wide><Posts posts={posts} /></Block>}
+        </div>
+
+        <div className={styles.end}>
+          <DeskDrawing />
+          <FileNav label="More projects" previous={neighbor(-1)} next={neighbor(1)} />
+        </div>
       </div>
     </article>
   );

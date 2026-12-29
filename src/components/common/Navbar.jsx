@@ -10,6 +10,8 @@ import styles from "./Navbar.module.css";
 
 const LINES = 14;
 const CARET = 14;
+// In milliseconds. Kept here because the build rewrites times in the stylesheet, such as 900ms to .9s.
+const CHANGE_TIME = 900;
 // Just past the far edge, so the cursor color never shows around the page.
 const EDGE = "calc(100% + 2px)";
 
@@ -36,9 +38,8 @@ function changeFrames() {
 /** Rewrites the page in its new colors line by line, the way a selection moves through text. */
 function playChange(root) {
   const { incoming, outgoing } = changeFrames();
-  const duration = parseFloat(getComputedStyle(root).getPropertyValue("--theme-duration"));
   const play = (frames, layer) => root.animate(frames, {
-    duration, fill: "both", pseudoElement: `::view-transition-${layer}(root)`,
+    duration: CHANGE_TIME, fill: "both", pseudoElement: `::view-transition-${layer}(root)`,
   });
   return [play(incoming, "new"), play(outgoing, "old")];
 }
@@ -73,8 +74,10 @@ function ThemeSwitch() {
   }, [root, theme]);
 
   function toggle() {
-    root.dataset.themeSaved = "true";
     const running = swipe.current;
+    // The last click hasn't shown yet, which can take a moment on a slow device.
+    if (running && !running.layers) return;
+    root.dataset.themeSaved = "true";
     const animate = document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (animate && running?.layers?.[0].playState === "running") {
       running.rewinding = !running.rewinding;
@@ -98,6 +101,7 @@ function ThemeSwitch() {
         }, () => {});
       }, () => {});
       transition.finished.finally(() => {
+        current.layers?.forEach((layer) => layer.cancel());
         if (swipe.current !== current) return;
         swipe.current = null;
         delete root.dataset.themeSwipe;

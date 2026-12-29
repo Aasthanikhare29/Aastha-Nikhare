@@ -1,0 +1,102 @@
+.timeline h2 { text-align: center; }
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(var(--posts), minmax(0, 1fr));
+  margin-top: var(--space-2xl);
+}
+
+/* Each month fills the row, so every box is as tall as the tallest one. */
+.months > section { display: flex; flex-direction: column; grid-column: span var(--span); }
+
+.months h3 {
+  margin-inline: 6px;
+  padding: 12px var(--space-sm);
+  background: var(--accent-fill);
+  border-radius: var(--radius-xl);
+  color: var(--on-accent-fill);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.months ul { flex: 1; display: grid; grid-template-columns: repeat(var(--span), minmax(0, 1fr)); }
+
+.months li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-inline: 6px;
+}
+
+.months time {
+  min-height: 1.5em;
+  margin-top: var(--space-lg);
+  color: var(--muted);
+  font: .875rem/1.5 var(--font-mono);
+  text-align: center;
+}
+
+/* One commit on the line. The filled one is this post. */
+.months time::after {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 12px auto 24px;
+  background: var(--canvas);
+  border: 2px solid var(--lavender-deep);
+  border-radius: 50%;
+}
+
+.months li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-lg) + 1.3125rem + 19px);
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+}
+
+.months time { position: relative; }
+.months [data-here] time::after { background: var(--accent-fill); border-color: var(--accent); }
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  font: .875rem/1.5 var(--font-mono);
+}
+
+.category {
+  padding: 8px 12px;
+  background: var(--surface-raised);
+  color: var(--lavender-deep);
+  overflow-wrap: anywhere;
+}
+
+.title { padding: 12px; color: var(--text); overflow-wrap: break-word; }
+a.card:hover { border-color: var(--lavender-deep); }
+a.card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+.here { margin-top: auto; padding: 0 12px 12px; color: var(--accent); font-size: .8125rem; }
+[data-here] .card { border-color: var(--accent); }
+
+@container post (max-width: 720px) {
+  .timeline h2 { text-align: left; }
+  .months { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .months > section { grid-column: auto; }
+  .months h3 { margin-inline: 0; }
+  .months ul { grid-template-columns: minmax(0, 1fr); }
+
+  /* Stacked boxes can't share a row, so they share a height with room for two lines and the note. */
+  .card { min-height: 142px; }
+  .months li { padding: var(--space-md) 0 0 32px; }
+  .months time { margin: 0 0 var(--space-sm); text-align: left; }
+  .months time::after { position: absolute; top: 3px; left: -32px; margin: 0; }
+  .months li::before { top: 0; left: 7px; width: 2px; height: 100%; }
+}

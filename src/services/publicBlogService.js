@@ -1,8 +1,10 @@
 import { publicPostService } from "../admin/services/adminDataService";
 import staticChallenges from "../data/challenges";
+import workPosts from "../data/workPosts";
 import { headingId } from "../utils/headingId";
 
 const DEFAULT_AUTHOR = "Aastha Nikhare";
+const WORDS_PER_MINUTE = 200;
 
 function parseReadMinutes(readTime) {
   if (typeof readTime === "number") return readTime;
@@ -31,7 +33,8 @@ function normalizeBlog(b) {
     ? b.tags.map(t => (typeof t === "string" ? t : t?.name)).filter(Boolean)
     : [];
   const date = b.publishDate || b.publishedAt || b.createdAt || b.date || null;
-  const minutes = parseReadMinutes(b.readTime ?? b.readingTime);
+  const minutes = parseReadMinutes(b.readTime ?? b.readingTime)
+    ?? Math.max(1, Math.round(content.split(/\s+/).length / WORDS_PER_MINUTE));
 
   return {
     id: b.id,
@@ -44,10 +47,12 @@ function normalizeBlog(b) {
     date,
     category: b.category || tags[0] || "Article",
     tags,
-    difficulty: b.difficulty || "Medium",
-    points: typeof b.points === "number" ? b.points : minutes ? minutes * 2 : 40,
-    timeLimit: b.timeLimit || (minutes ? `${minutes} min read` : "5 min read"),
-    completions: typeof b.completions === "number" ? b.completions : 0,
+    art: b.art || "",
+    period: b.period || "",
+    project: b.project || "",
+    // Only coding challenges have a difficulty. Other posts are for reading.
+    difficulty: b.difficulty || "",
+    timeLimit: b.timeLimit || `${minutes} min read`,
     featured: b.featured || false,
     published: b.published !== false,
     author: b.author || DEFAULT_AUTHOR,
@@ -62,12 +67,14 @@ function normalizeBlog(b) {
 export const publicBlogService = {
   getAll: () => {
     const stored = publicPostService.getAll();
-    const source = stored.length > 0 ? stored : staticChallenges;
+    const source = stored.length > 0 ? stored : [...workPosts, ...staticChallenges];
     return source
       .map(normalizeBlog)
       .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   },
   getBySlug: (slug) => publicBlogService.getAll().find(b => b.slug === slug) || null,
+  /** Posts about one project, newest first. */
+  getByProject: (slug) => publicBlogService.getAll().filter(b => b.project && b.project === slug),
   getFeatured: () => {
     const all = publicBlogService.getAll();
     return all.find(b => b.featured) || all[0] || null;
@@ -76,27 +83,12 @@ export const publicBlogService = {
     const cats = [...new Set(publicBlogService.getAll().map(b => b.category).filter(Boolean))];
     return ["All", ...cats.sort()];
   },
-  getRelated: (current, limit = 3) => {
-    if (!current) return [];
-    const all = publicBlogService.getAll().filter(b => b.slug !== current.slug);
-    const sameCategory = all.filter(b => b.category === current.category);
-    return (sameCategory.length ? sameCategory : all).slice(0, limit);
-  },
-  getAdjacent: (slug) => {
-    const all = publicBlogService.getAll();
+  /** Up to `size` posts around this one, oldest first. */
+  getTimeline: (slug, size = 5) => {
+    const all = publicBlogService.getAll().reverse();
     const index = all.findIndex(b => b.slug === slug);
-    if (index === -1) return { prev: null, next: null };
-    return {
-      prev: index < all.length - 1 ? all[index + 1] : null,
-      next: index > 0 ? all[index - 1] : null,
-    };
-  },
-  getStats: () => {
-    const all = publicBlogService.getAll();
-    return {
-      total: all.length,
-      totalPoints: all.reduce((sum, b) => sum + (b.points || 0), 0),
-      totalCompletions: all.reduce((sum, b) => sum + (b.completions || 0), 0),
-    };
+    if (index === -1) return [];
+    const start = Math.max(0, Math.min(index - Math.floor(size / 2), all.length - size));
+    return all.slice(start, start + size);
   },
 };

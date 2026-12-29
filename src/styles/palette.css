@@ -1,5 +1,11 @@
 /* Fixed illustration, brand and effect colors. Use global.css theme roles for UI. */
 :root {
+  /* Fills for the blog drawings. Mid tones, so dark and light lines both show on them. */
+  --palette-art-gold: #b58a2c;
+  --palette-art-blue: #4a6fb0;
+  --palette-art-green: #3f8a64;
+  --palette-art-rose: #b05a78;
+  --palette-art-lavender: #7a5fc0;
   --palette-admin-background: rgba(237, 228, 255, 0.15);
   --palette-admin-background-2: #d5c2f6;
   --palette-admin-background-3: #7dcca0;
@@ -222,3 +228,10 @@
   initial-value: #422137;
 }
 
+:root[data-theme="light"] {
+  --palette-art-gold: #f3cf6b;
+  --palette-art-blue: #a9c6f5;
+  --palette-art-green: #a5dcbd;
+  --palette-art-rose: #f3b3c7;
+  --palette-art-lavender: #c9b3f5;
+}

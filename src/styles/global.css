@@ -3,14 +3,7 @@
 :root {
   color-scheme: dark;
   --canvas: #0C0B13;
-  --sky-duration: 1250ms;
-  --theme-ease: cubic-bezier(.33, 0, .45, 1);
-  --sky-blue: #55acff;
-  --sky-horizon: #e2f4ff;
-  --sky-midnight: #101c38;
-  --sky-twilight: #303e70;
-  --sky-moon: #ffe482;
-  --sky-sun: #ff8900;
+  --theme-duration: 900ms;
   --violet: #664EAE;
   --indigo: #1A0554;
   --accent: #EAC76B;
@@ -453,46 +446,45 @@ ul {
   place-items: center;
 }
 
-@property --day-progress {
+@property --light {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-/* Keep the live sky separate from the page snapshot. */
-:root[data-theme-swipe] *:not([data-theme-sky]) {
+/* ── Changing theme ── Navbar.jsx moves the edge between the old and new colors. */
+
+/* Keep the live switch separate from the page snapshot. */
+:root[data-theme-swipe] *:not([data-theme-switch]) {
   transition: none !important;
 }
 
-:root[data-theme-swipe] [data-theme-sky] {
-  view-transition-name: theme-sky;
+:root[data-theme-swipe] [data-theme-switch] {
+  view-transition-name: theme-switch;
 }
 
 :root[data-theme-swipe]::view-transition {
   pointer-events: none;
 }
 
-:root[data-theme-swipe]::view-transition-group(theme-sky) {
+/* This shows through the gap between the two layers, as the cursor. */
+:root[data-theme-swipe]::view-transition-group(root) {
+  animation: none;
+  background: var(--accent-fill);
+}
+
+:root[data-theme-swipe]::view-transition-group(theme-switch) {
   z-index: 1;
   animation: none;
 }
 
-:root[data-theme-swipe]::view-transition-old(theme-sky) {
+:root[data-theme-swipe]::view-transition-old(theme-switch) {
   display: none;
 }
 
-:root[data-theme-swipe]::view-transition-new(theme-sky),
+:root[data-theme-swipe]::view-transition-new(theme-switch),
 :root[data-theme-swipe]::view-transition-old(root),
 :root[data-theme-swipe]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-
-:root[data-theme-swipe]::view-transition-new(root) {
-  animation: theme-reveal var(--sky-duration) var(--theme-ease) both;
-}
-
-@keyframes theme-reveal {
-  from { clip-path: circle(0px at var(--reveal-origin)); }
-  to { clip-path: circle(var(--reveal-radius) at var(--reveal-origin)); }
 }

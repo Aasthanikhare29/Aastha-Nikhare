@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { headingId } from "../../utils/headingId";
+import { safeUrl, toBlocks } from "../../utils/postBlocks";
 import code from "../sections/Hero.module.css";
 import styles from "./PostContent.module.css";
 
-const safeUrl = (url) => /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(url);
 const inlinePattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)\s]+\))/g;
 
 /** Bold, italics, code and links inside a line. */
-function Inline({ text }) {
+export function Inline({ text }) {
   return text.split(inlinePattern).map((part, i) => {
     if (/^`.+`$/.test(part)) return <code key={i} className={styles.inlineCode}>{part.slice(1, -1)}</code>;
     if (/^\*\*.+\*\*$/.test(part)) return <strong key={i}>{part.slice(2, -2)}</strong>;
@@ -49,55 +49,6 @@ function CodeBlock({ language, text }) {
   );
 }
 
-/** Splits a post's markdown into blocks, keeping list items and quote lines together. */
-function toBlocks(content) {
-  const blocks = [];
-  let open = null;
-
-  // Adds to the last block if it is the same kind and no blank line came between.
-  const extend = (type, item, extra) => {
-    if (open?.type !== type) {
-      open = { type, items: [], ...extra };
-      blocks.push(open);
-    }
-    open.items.push(item);
-  };
-
-  for (const raw of content.replace(/\r\n/g, "\n").split("\n")) {
-    if (open?.type === "code") {
-      if (raw.trimStart().startsWith("```")) open = null;
-      else open.items.push(raw);
-      continue;
-    }
-
-    const line = raw.trim();
-    const heading = line.match(/^(#{1,4})\s+(.+)$/);
-    const image = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
-    const bullet = line.match(/^[-*]\s+(.+)$/);
-    const number = line.match(/^(\d+)\.\s+(.+)$/);
-
-    if (line.startsWith("```")) {
-      open = { type: "code", language: line.slice(3).trim(), items: [] };
-      blocks.push(open);
-    } else if (!line) {
-      if (open?.type === "quote") open = null;
-    } else if (heading) {
-      open = null;
-      blocks.push({ type: heading[1].length > 2 ? "h3" : "h2", text: heading[2] });
-    } else if (image && safeUrl(image[2])) {
-      open = null;
-      blocks.push({ type: "image", alt: image[1], src: image[2] });
-    } else if (line.startsWith(">")) extend("quote", line.slice(1).trim());
-    else if (bullet) extend("bullets", bullet[1]);
-    else if (number) extend("numbers", number[2], { start: Number(number[1]) });
-    else {
-      open = null;
-      blocks.push({ type: "p", text: line });
-    }
-  }
-  return blocks;
-}
-
 function Block({ block }) {
   const items = () => block.items.map((item, i) => <li key={i}><Inline text={item} /></li>);
   switch (block.type) {
@@ -112,10 +63,11 @@ function Block({ block }) {
   }
 }
 
-export default function PostContent({ content }) {
+/** Shows a post's markdown, or blocks that are already split. */
+export default function PostContent({ content = "", blocks = toBlocks(content) }) {
   return (
     <div className={styles.content}>
-      {toBlocks(content).map((block, i) => <Block key={i} block={block} />)}
+      {blocks.map((block, i) => <Block key={i} block={block} />)}
     </div>
   );
 }

@@ -155,62 +155,55 @@
 .themeSwitch {
   display: grid;
   place-items: center;
-  width: 44px;
   height: 44px;
+  padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
 }
 
-.sky {
-  --day-progress: 0;
+/* Two small tabs, with a block that moves to the one in use. */
+.track {
+  --light: 0;
   position: relative;
-  display: block;
-  width: 38px;
-  height: 38px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: linear-gradient(var(--sky-blue), var(--sky-horizon));
-  transition: --day-progress var(--sky-duration) linear;
+  display: grid;
+  grid-template-columns: repeat(2, 28px);
+  align-items: center;
+  height: 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  transition: --light 260ms cubic-bezier(.3, 0, .2, 1);
 }
 
-.sky[data-theme-sky="light"] {
-  --day-progress: 1;
-}
+.track[data-theme-switch="light"] { --light: 1; }
+.themeSwitch:hover .track { border-color: var(--lavender-deep); }
 
-.sky svg {
+.block {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 24px;
+  background: color-mix(in srgb, var(--accent-fill) calc(var(--light) * 100%), var(--lavender-deep));
+  border-radius: var(--radius-md);
+  transform: translateX(calc(var(--light) * 26px));
 }
 
-.night {
-  color: var(--palette-white);
-  background: linear-gradient(var(--sky-midnight), var(--sky-twilight));
-  opacity: clamp(0, 1.25 - 1.5 * var(--day-progress), 1);
+.track svg {
+  position: relative;
+  justify-self: center;
+  width: 18px;
+  height: 18px;
+  fill: var(--light-muted);
+  shape-rendering: crispEdges;
 }
 
-/* Both arcs share a timeline so a second click retraces the same path. */
-.moon {
-  --exit: min(1, var(--day-progress) * 1.55);
-  --fall: calc(var(--exit) * var(--exit));
-  color: var(--sky-moon);
-  filter: drop-shadow(0 0 3px currentColor);
-  transform: translate(calc(-55% * var(--fall)), calc(80% * var(--fall) * var(--fall)))
-    rotate(calc(-55deg * var(--fall)));
-}
-
-.sun {
-  --rise: min(1, (1 - var(--day-progress)) * 1.55);
-  --arc: calc(var(--rise) * var(--rise));
-  color: var(--sky-sun);
-  transform: translate(calc(55% * var(--arc)), calc(80% * var(--arc) * var(--arc)))
-    rotate(calc(90deg * var(--arc))) scale(calc(1 + .06 * sin(var(--arc) * 180deg)));
-}
+.track[data-theme-switch="dark"] svg:nth-of-type(1),
+.track[data-theme-switch="light"] svg:nth-of-type(2) { fill: var(--on-accent-fill); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky { transition: none; }
+  .track { transition: none; }
 }
 
 @media (width > 900px) {
